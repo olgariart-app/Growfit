@@ -1,12 +1,10 @@
 export type WeightUnit = 'kg' | 'lb'
 export type WeekStart = 'monday' | 'sunday'
-export type MotionPreference = 'system' | 'reduced'
 export type ThemePreference = 'light' | 'dark' | 'system'
 
 export interface Preferences {
   weightUnit: WeightUnit
   weekStart: WeekStart
-  motion: MotionPreference
   theme: ThemePreference
 }
 
@@ -36,7 +34,6 @@ export type SettingsRow = PreferencesRow | ProfileRow | AppStateRow | TrainingPr
 export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',
   weekStart: 'monday',
-  motion: 'system',
   theme: 'light',
 }
 
@@ -143,12 +140,56 @@ export interface RoutineExercise {
   reason?: string
 }
 
+export const ACTIVITY_KINDS = [
+  'swimming',
+  'hiking',
+  'running',
+  'walking',
+  'cycling',
+  'skiing',
+  'volleyball',
+  'padel',
+  'tennis',
+  'football',
+  'basketball',
+  'climbing',
+  'martialArts',
+  'yoga',
+  'dance',
+  'other',
+] as const
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number]
+
+/** Lo habitual en una actividad guardada. Al apuntarla, sale ya escrito y se puede cambiar. */
+export interface ActivityPlan {
+  kind: ActivityKind
+  minutes: number
+  meters?: number
+}
+
+/** Lo que se apunta en lugar de series y peso. La duración sale de la propia sesión. */
+export interface ActivityLog {
+  kind: ActivityKind
+  meters?: number
+  /** Desnivel positivo, en metros. */
+  ascent?: number
+  note?: string
+}
+
+/** Colores que se pueden dar a una rutina. Los tonos están en `tokens.css`. */
+export const TINTS = ['coral', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'violet', 'purple', 'pink'] as const
+export type Tint = (typeof TINTS)[number]
+
 export interface Routine {
   id: string
   name: string
   exercises: RoutineExercise[]
   createdAt: string
-  /** Sin uso desde la 0.7.0: el color sale de los músculos (`routineColors`). Sigue en copias anteriores. */
+  /** El elegido a mano. Sin él, el color sale de los músculos (`routineColors`). */
+  tint?: Tint
+  /** Natación, senderismo o un deporte: se planifica igual que una rutina, pero no lleva ejercicios. */
+  activity?: ActivityPlan
+  /** Sin uso desde la 0.7.0. Sigue en copias anteriores. */
   color?: number
 }
 
@@ -226,6 +267,15 @@ export interface Session {
   /** Falta mientras la sesión está en curso. */
   finishedAt?: string
   exercises: SessionExercise[]
+  /** Si está, la sesión es de otra actividad y no tiene ejercicios. */
+  activity?: ActivityLog
   /** Se guarda con la sesión para que siga bien aunque iOS cierre la app. */
   rest?: RestTimer
+}
+
+/** Peso corporal: uno por día. */
+export interface BodyWeight {
+  day: string
+  /** Siempre en kilos. */
+  weightKg: number
 }

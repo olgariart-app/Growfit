@@ -7,6 +7,8 @@ import { startSession } from './data'
 export function useStartSession() {
   const navigate = useNavigate()
   return async (routine: Routine | null) => {
+    // Una actividad no se registra serie a serie: se apunta al terminar.
+    if (routine?.activity) return navigate(`/entrenamientos/rutina/${routine.id}?apuntar`)
     try {
       const session = await startSession(routine)
       navigate('/entrenamientos/sesion')

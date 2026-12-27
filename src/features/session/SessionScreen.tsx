@@ -8,6 +8,9 @@ import { decimal, formatVolume, plural, splitDuration, whole } from '@/core/lib/
 import { formatSets } from '@/core/lib/sets'
 import { useNow } from '@/core/lib/useNow'
 import { Button, ConfirmDialog, IconButton, Screen, Stepper, TextArea, toast } from '@/design'
+import { updateActivity } from '@/features/activities/data'
+import { ActivityLogSheet } from '@/features/activities/ui/ActivityLogSheet'
+import { ActivitySummary } from '@/features/activities/ui/ActivitySummary'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
@@ -88,7 +91,7 @@ function WeekNote({ session }: { session: Session }) {
       ? `Llevas ${week.done} de ${week.goal} sesiones. Objetivo de la semana cumplido.`
       : `Llevas ${week.done} de ${week.goal} sesiones esta semana.`
     : `Llevas ${plural(week.done, 'sesión', 'sesiones')} esta semana.`
-  return <p>{`${session.title} queda guardado. ${text}`}</p>
+  return <p>{`Sesión de ${session.title} guardada. ${text}`}</p>
 }
 
 function ReadOnly({ session, exercises, unit }: { session: Session; exercises: ExerciseMap; unit: WeightUnit }) {
@@ -217,7 +220,7 @@ export function SessionScreen() {
         )
       }
       footer={
-        editing ? (
+        editing && !session.activity ? (
           <Button block onClick={() => setEditing(false)}>
             Listo
           </Button>
@@ -225,8 +228,29 @@ export function SessionScreen() {
       }
     >
       {justFinished && !editing && <WeekNote session={session} />}
-      <Figures session={session} unit={unit} />
-      {editing ? (
+      {session.activity ? <ActivitySummary session={session} activity={session.activity} /> : <Figures session={session} unit={unit} />}
+      {session.activity ? (
+        <>
+          <Button variant="secondary" icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
+            Borrar sesión
+          </Button>
+          <ActivityLogSheet
+            open={editing}
+            title={`Editar ${session.title}`}
+            kind={session.activity.kind}
+            initial={{
+              day: session.day,
+              minutes: sessionMinutes(session),
+              meters: session.activity.meters ?? 0,
+              ascent: session.activity.ascent ?? 0,
+              note: session.activity.note ?? '',
+            }}
+            submitLabel="Guardar cambios"
+            onSave={(entry) => void updateActivity(session.id, entry).then(() => setEditing(false), failed)}
+            onClose={() => setEditing(false)}
+          />
+        </>
+      ) : editing ? (
         <>
           <Editor session={session} unit={unit} />
           <Button variant="secondary" icon={<Trash size={20} />} onClick={() => setDeleting(true)}>

@@ -100,7 +100,7 @@ svg {
   white-space: nowrap;
 }
 
-/* La preferencia de la app y la del sistema aplican las mismas reglas. */
+/* Se sigue siempre lo que diga el iPhone en Accesibilidad. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -108,9 +108,4 @@ svg {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
-}
-
-:root[data-motion='reduced'] :is(*, *::before, *::after) {
-  animation-duration: 1ms !important;
-  transition-duration: 1ms !important;
 }

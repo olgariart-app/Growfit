@@ -26,34 +26,3 @@ export function ProgressBar({ label, value }: { label: string; value: number }) 
     </div>
   )
 }
-
-export function ProgressRing({ label, value, size = 112 }: { label: string; value: number; size?: number }) {
-  const progress = clamp(value)
-  const percent = Math.round(progress * 100)
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className={css.ring}
-      style={{ width: size, height: size }}
-    >
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="42" className={css.ringTrack} />
-        <motion.circle
-          cx="50"
-          cy="50"
-          r="42"
-          className={css.ringFill}
-          transform="rotate(-90 50 50)"
-          initial={false}
-          animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }}
-          transition={transition}
-        />
-      </svg>
-      <span className={css.ringValue}>{percent} %</span>
-    </div>
-  )
-}

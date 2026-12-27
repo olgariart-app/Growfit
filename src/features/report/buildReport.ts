@@ -2,6 +2,7 @@ import type { jsPDF } from 'jspdf'
 import type { Profile, Session, WeekStart, WeightUnit } from '@/core/db/schema'
 import { formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
 import { decimal, formatVolume, muscleNames, splitDuration, whole } from '@/core/lib/labels'
+import { formatMeters } from '@/features/activities/domain/activities'
 import { periodLabel, type Period } from '@/features/progress/domain/period'
 import { sessionMinutes, sessionSets } from '@/features/session/domain/session'
 import { sessionsByMonth, sessionsIn, summarize, weeklySets } from '@/features/progress/domain/stats'
@@ -138,8 +139,8 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
     y += 8
     text('Día', PAGE.margin, y, 8.5, SOFT)
     text('Entrenamiento', PAGE.margin + 34, y, 8.5, SOFT)
-    text('Duración', RIGHT - 24, y, 8.5, SOFT, { align: 'right' })
-    text('Series', RIGHT, y, 8.5, SOFT, { align: 'right' })
+    text('Duración', RIGHT - 32, y, 8.5, SOFT, { align: 'right' })
+    text('Series o distancia', RIGHT, y, 8.5, SOFT, { align: 'right' })
     y += 2.5
   }
   tableHeader('Sesiones')
@@ -151,13 +152,14 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
     }
     doc.setDrawColor(...TRACK).setLineWidth(0.25).line(PAGE.margin, y, RIGHT, y)
     y += 5.6
-    const sets = sessionSets(session)
+    const { activity } = session
+    const work = activity ? (activity.meters ? formatMeters(activity.meters, activity.kind) : '') : String(sessionSets(session))
     const [year = 0, month = 1, day = 1] = session.day.split('-').map(Number)
     text(rowDate.format(new Date(year, month - 1, day)), PAGE.margin, y, 9.5, SOFT)
     doc.setFont('Hanken', 'bold').setFontSize(9.5)
-    text(fit(session.title, 84), PAGE.margin + 34, y, 9.5, INK, { bold: true })
-    text(`${sessionMinutes(session)} min`, RIGHT - 24, y, 9.5, INK, { align: 'right' })
-    text(String(sets), RIGHT, y, 9.5, INK, { align: 'right' })
+    text(fit(session.title, 78), PAGE.margin + 34, y, 9.5, INK, { bold: true })
+    text(`${sessionMinutes(session)} min`, RIGHT - 32, y, 9.5, INK, { align: 'right' })
+    text(work, RIGHT, y, 9.5, INK, { align: 'right' })
     y += 2.4
   }
 

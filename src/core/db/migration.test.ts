@@ -57,3 +57,16 @@ it('actualiza una base de la versión 3 y conserva rutinas y plan semanal', asyn
   expect(await current.dayPlans.count()).toBe(0)
   await current.delete()
 })
+
+it('actualiza una base de la versión 4 y añade el peso corporal', async () => {
+  const name = 'test-migration-4'
+  const old = new Dexie(name)
+  old.version(4).stores({ settings: 'id', sessions: 'id, day', routines: 'id', schedule: 'weekday', dayPlans: 'day' })
+  await old.table('dayPlans').put({ day: '2026-12-01', routineId: null })
+  old.close()
+
+  const current = new GrowfitDatabase(name)
+  expect(await current.dayPlans.count()).toBe(1)
+  expect(await current.bodyWeights.count()).toBe(0)
+  await current.delete()
+})

@@ -157,7 +157,7 @@ export function ExerciseScreen() {
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="Añadir a una rutina">
         <ListGroup title="Tus rutinas">
-          {routines?.map((routine) => (
+          {routines?.filter(({ activity }) => !activity).map((routine) => (
             <ListRow key={routine.id} label={routine.name} onClick={() => void addTo(routine)} />
           ))}
           <ListRow label="Crear una rutina nueva" onClick={() => void addTo(null)} />

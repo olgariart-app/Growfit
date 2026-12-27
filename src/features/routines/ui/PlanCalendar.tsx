@@ -132,12 +132,6 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
   const selectedKey = toDayKey(selected)
   const planned = selectedKey >= today ? routineOn(selected, plan, routines) : null
   const done = finished.filter(({ day }) => day === selectedKey)
-  const visible = routines.filter((routine) => days.some((day) => {
-      const key = toDayKey(day)
-      const sessionsThatDay = finished.filter((session) => session.day === key)
-      if (sessionsThatDay.length > 0) return sessionsThatDay.some(({ routineId }) => routineId === routine.id)
-      return key >= today && routineOn(day, plan, routines)?.id === routine.id
-    }))
 
   const move = (steps: number) => {
     const next = shiftPeriod(month, steps)
@@ -180,7 +174,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
                 style={{ ...(routine && colorOf(routine, colors)), ...(index === 0 && { gridColumnStart: offset + 1 }) }}
                 className={cx(
                   css.day,
-                  session ? css.trained : routine && css.planned,
+                  routine ? css.painted : session && css.free,
                   key === today && css.today,
                   key === selectedKey && css.selected,
                 )}
@@ -189,22 +183,11 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
                 onClick={() => setSelected(day)}
               >
                 {day.getDate()}
-                {!session && routine && <i />}
+                {session && <Check size={13} weight="bold" aria-hidden="true" />}
               </button>
             )
           })}
         </div>
-
-        {visible.length > 0 && (
-          <ul className={css.legend} aria-label="Rutinas de este mes">
-            {visible.map((routine) => (
-              <li key={routine.id}>
-                <i style={colorOf(routine, colors)} />
-                {routine.name}
-              </li>
-            ))}
-          </ul>
-        )}
 
         <div className={css.detail} aria-live="polite">
           <div>

@@ -1,9 +1,10 @@
 import { Check } from '@phosphor-icons/react'
 import { useState } from 'react'
-import type { Exercise, MuscleGroup, Routine, Session, WeekStart } from '@/core/db/schema'
+import type { ActivityKind, Exercise, MuscleGroup, Routine, Session, WeekStart } from '@/core/db/schema'
 import { fromDayKey, toDayKey, weekDays } from '@/core/lib/dates'
 import { muscleNames, pauseNames, weekdayNames } from '@/core/lib/labels'
 import { Button, cx } from '@/design'
+import { activities } from '@/features/activities/domain/activities'
 import type { WeekProgress } from '@/features/goals/domain/goals'
 import { GoalSheet, PauseSheet } from '@/features/goals/ui/GoalEditor'
 import { sessionMinutes } from '@/features/session/domain/session'
@@ -21,11 +22,15 @@ interface WeekCardsProps {
 interface Stop {
   day: string | null
   done: boolean
-  muscle?: MuscleGroup
+  /** Músculo principal o nombre de la actividad. */
+  label?: string
   detail: string
 }
 
 const ROOMY = 3
+
+const labelFor = (activity?: { kind: ActivityKind }, muscle?: MuscleGroup) =>
+  activity ? activities[activity.kind].name : muscle && muscleNames[muscle]
 
 /** Una pieza de cristal por sesión del objetivo. Nunca señala un día que no se entrenó. */
 export function WeekCards({ now, weekStart, sessions, progress, routineFor, exercises }: WeekCardsProps) {
@@ -41,7 +46,7 @@ export function WeekCards({ now, weekStart, sessions, progress, routineFor, exer
   const stops: Stop[] = trained.map((session) => ({
     day: session.day,
     done: true,
-    muscle: session.exercises[0]?.primaryMuscles[0],
+    label: labelFor(session.activity, session.exercises[0]?.primaryMuscles[0]),
     detail: `${sessionMinutes(session)} min`,
   }))
   for (const day of week) {
@@ -49,7 +54,7 @@ export function WeekCards({ now, weekStart, sessions, progress, routineFor, exer
     const routine = routineFor(fromDayKey(day))
     if (!routine) continue
     const first = exercises.get(routine.exercises[0]?.exerciseId ?? '')
-    stops.push({ day, done: false, muscle: first?.primaryMuscle, detail: day === today ? 'pendiente' : 'previsto' })
+    stops.push({ day, done: false, label: labelFor(routine.activity, first?.primaryMuscle), detail: day === today ? 'pendiente' : 'previsto' })
   }
 
   const nameOf = (day: string | null, index: number) => {
@@ -96,9 +101,9 @@ export function WeekCards({ now, weekStart, sessions, progress, routineFor, exer
                 <strong>{nameOf(stop.day, index)}</strong>
                 {!compact && (
                   <span>
-                    {stop.muscle && (
+                    {stop.label && (
                       <>
-                        {muscleNames[stop.muscle]}
+                        {stop.label}
                         <br />
                       </>
                     )}

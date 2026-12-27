@@ -1,13 +1,16 @@
 import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import type { Goal, Pause, Preferences, Session, TrainingProfile } from '@/core/db/schema'
+import type { BodyWeight, Goal, Pause, Preferences, Session, TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
 import { Screen } from '@/design'
 import { timing } from '@/design/motion'
+import { ActivityTotals } from '@/features/activities/ui/ActivityTotals'
 import { useGoals, usePauses } from '@/features/goals/data'
 import { useSessions } from '@/features/session/data'
+import { useBodyWeights } from '@/features/weight/data'
+import { WeightCard } from '@/features/weight/ui/WeightCard'
 import { comparePeriods, exerciseEvolutions, periodRecords, trainingWeeks } from './domain/evolution'
 import { periodFromKey, periodKey, periodOf, type Period } from './domain/period'
 import { lastTrained, sessionsByMonth, sessionsIn, summarize, weeklySets } from './domain/stats'
@@ -27,12 +30,13 @@ interface StatisticsProps {
   sessions: Session[]
   goals: Goal[]
   pauses: Pause[]
+  weights: BodyWeight[]
   preferences: Preferences
   training: TrainingProfile
   onPeriod: (period: Period) => void
 }
 
-function Statistics({ period, now, sessions, goals, pauses, preferences, training, onPeriod }: StatisticsProps) {
+function Statistics({ period, now, sessions, goals, pauses, weights, preferences, training, onPeriod }: StatisticsProps) {
   const { weightUnit: unit, weekStart } = preferences
   const summary = summarize(sessions, period, now)
   // Recorren todo el historial de cada ejercicio: no hace falta repetirlo cada minuto.
@@ -52,6 +56,7 @@ function Statistics({ period, now, sessions, goals, pauses, preferences, trainin
         weeks={trainingWeeks(period, now, weekStart, { sessions, goals, pauses })}
         detailed={period.kind === 'month'}
       />
+      <ActivityTotals sessions={sessionsIn(sessions, period)} />
       {period.kind === 'year' && (
         <YearChart
           year={period.start.getFullYear()}
@@ -60,6 +65,7 @@ function Statistics({ period, now, sessions, goals, pauses, preferences, trainin
           onSelectMonth={(month) => onPeriod(periodOf('month', month))}
         />
       )}
+      <WeightCard entries={weights} period={period} unit={unit} />
       <Records records={records} unit={unit} />
       <MuscleChart
         shares={weeklySets(sessionsIn(sessions, period), summary.weeks)}
@@ -80,6 +86,7 @@ export function ProgressScreen() {
   const sessions = useSessions()
   const goals = useGoals()
   const pauses = usePauses()
+  const weights = useBodyWeights()
   const [params, setParams] = useSearchParams()
   const key = params.get('ver') ?? periodKey(periodOf('month', now))
   const period = useMemo(() => periodFromKey(key) ?? periodOf('month', new Date()), [key])
@@ -96,10 +103,10 @@ export function ProgressScreen() {
         )}
       </div>
 
-      {sessions && goals && pauses && preferences && training && (
+      {sessions && goals && pauses && weights && preferences && training && (
         <Statistics
           key={periodKey(period)}
-          {...{ period, now, sessions, goals, pauses, preferences, training }}
+          {...{ period, now, sessions, goals, pauses, weights, preferences, training }}
           onPeriod={setPeriod}
         />
       )}

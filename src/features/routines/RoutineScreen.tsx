@@ -1,119 +1,25 @@
-import { Copy, DotsThree, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { DotsThree, Plus, Trash } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Exercise, Routine, RoutineExercise } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
-import { weekDays } from '@/core/lib/dates'
-import { joinMuscles, plural, weekdayNames } from '@/core/lib/labels'
-import { Button, IconButton, ListGroup, ListRow, Screen, Sheet, TextField, toast } from '@/design'
+import { joinMuscles, plural } from '@/core/lib/labels'
+import { Button, IconButton, Screen, toast } from '@/design'
+import { ActivityScreen } from '@/features/activities/ActivityScreen'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
 import { useStartSession } from '@/features/session/useStartSession'
-import { assignRoutine, duplicateRoutine, updateRoutine, useRoutine, usePlan, useRoutines } from './data'
+import { updateRoutine, useRoutine } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
 import { DeleteRoutineDialog } from './ui/DeleteRoutineDialog'
+import { RoutineColorField } from './ui/RoutineColorField'
 import { RoutineItems } from './ui/RoutineItems'
 import { RoutineItemSheet } from './ui/RoutineItemSheet'
+import { RoutineOptions } from './ui/RoutineOptions'
+import { WeekdayPicker } from './ui/WeekdayPicker'
 import css from './ui/Routines.module.css'
 
 const failed = () => toast.error('No se ha podido guardar el cambio.')
-
-function WeekdayPicker({ routine }: { routine: Routine }) {
-  const weekStart = usePreferences()?.weekStart
-  const schedule = usePlan()?.schedule
-  const routines = useRoutines()
-  if (!weekStart || !schedule) return null
-
-  const toggle = async (weekday: number) => {
-    const current = schedule.find((day) => day.weekday === weekday)
-    const replaced = routines?.find(({ id }) => id === current?.routineId && id !== routine.id)
-    try {
-      await assignRoutine(weekday, current?.routineId === routine.id ? null : routine.id)
-      if (replaced) toast.success(`El ${weekdayNames[weekday]?.toLowerCase()} ya no toca ${replaced.name}`)
-    } catch {
-      failed()
-    }
-  }
-
-  return (
-    <section className={css.block}>
-      <h2>Todas las semanas</h2>
-      <div className={css.days}>
-        {weekDays(new Date(), weekStart).map((date) => {
-          const weekday = date.getDay()
-          const name = weekdayNames[weekday] ?? ''
-          return (
-            <button
-              key={weekday}
-              type="button"
-              className={css.dayButton}
-              aria-label={name}
-              aria-pressed={schedule.some((day) => day.weekday === weekday && day.routineId === routine.id)}
-              onClick={() => void toggle(weekday)}
-            >
-              {name.startsWith('Mié') ? 'X' : name.charAt(0)}
-            </button>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
-function RenameForm({ routine, onDone }: { routine: Routine; onDone: () => void }) {
-  const [name, setName] = useState(routine.name)
-  return (
-    <form
-      className={css.stack}
-      onSubmit={(event) => {
-        event.preventDefault()
-        updateRoutine(routine.id, () => ({ name: name.trim() })).then(onDone, failed)
-      }}
-    >
-      <TextField label="Nombre" value={name} maxLength={50} required onChange={(event) => setName(event.target.value)} />
-      <Button type="submit" block disabled={!name.trim()}>
-        Guardar
-      </Button>
-    </form>
-  )
-}
-
-function OptionsSheet({ routine, open, onClose }: { routine: Routine; open: boolean; onClose: () => void }) {
-  const navigate = useNavigate()
-  const [renaming, setRenaming] = useState(false)
-
-  const duplicate = async () => {
-    try {
-      const id = await duplicateRoutine(routine.id)
-      onClose()
-      if (id) navigate(`/entrenamientos/rutina/${id}`, { replace: true })
-      toast.success('Rutina duplicada')
-    } catch {
-      toast.error('No se ha podido duplicar.')
-    }
-  }
-
-  return (
-    <>
-      <Sheet open={open} onClose={onClose} title={routine.name}>
-        <ListGroup title="Opciones">
-          <ListRow
-            icon={<PencilSimple size={22} />}
-            label="Cambiar el nombre"
-            onClick={() => {
-              onClose()
-              setRenaming(true)
-            }}
-          />
-          <ListRow icon={<Copy size={22} />} label="Duplicar" onClick={() => void duplicate()} />
-        </ListGroup>
-      </Sheet>
-      <Sheet open={renaming} onClose={() => setRenaming(false)} title="Nombre de la rutina">
-        <RenameForm routine={routine} onDone={() => setRenaming(false)} />
-      </Sheet>
-    </>
-  )
-}
 
 function Summary({ routine, exercises }: { routine: Routine; exercises: ExerciseMap }) {
   const { primary, secondary } = routineMuscles(routine.exercises, exercises)
@@ -163,6 +69,7 @@ export function RoutineScreen() {
       </Screen>
     )
   }
+  if (routine?.activity) return <ActivityScreen routine={routine} plan={routine.activity} />
   if (!routine || !exercises || !training || !unit) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
 
   const update = (change: (current: Routine) => Routine['exercises']) =>
@@ -239,6 +146,7 @@ export function RoutineScreen() {
       </div>
 
       <WeekdayPicker routine={routine} />
+      <RoutineColorField routine={routine} />
 
       <Button variant="secondary" block icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
         Eliminar rutina
@@ -277,7 +185,7 @@ export function RoutineScreen() {
         onClose={() => setPicking(null)}
         onPick={pick}
       />
-      <OptionsSheet routine={routine} open={options} onClose={() => setOptions(false)} />
+      <RoutineOptions routine={routine} open={options} onClose={() => setOptions(false)} />
     </Screen>
   )
 }

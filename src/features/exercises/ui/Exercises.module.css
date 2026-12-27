@@ -72,19 +72,16 @@
   .animated .art:last-child {
     grid-column: 2;
   }
-}
 
-:root[data-motion='reduced'] .animated {
-  grid-template-columns: 1fr 1fr;
-  aspect-ratio: 1.8;
-}
+  /* Durante la sesión el hueco es pequeño: solo cabe una postura. */
+  .plain.animated {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+  }
 
-:root[data-motion='reduced'] .animated .art {
-  animation: none;
-}
-
-:root[data-motion='reduced'] .animated .art:last-child {
-  grid-column: 2;
+  .plain.animated .art:last-child {
+    display: none;
+  }
 }
 
 /* Buscador y filtros */

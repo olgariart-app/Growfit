@@ -26,8 +26,13 @@ it('dos rutinas de la misma zona no salen iguales', () => {
     exercises: templateExercises(template, exercises, DEFAULT_TRAINING),
   }))
   expect([...routineColors(legs, exercises).values()]).toEqual([
-    { zone: 'legs', shade: 0 },
-    { zone: 'legs', shade: 1 },
+    { tint: 'orange', shade: 0 },
+    { tint: 'orange', shade: 1 },
+  ])
+  const chosen = legs.map((routine, index) => (index === 1 ? { ...routine, tint: 'orange' as const } : routine))
+  expect([...routineColors(chosen, exercises).values()]).toEqual([
+    { tint: 'orange', shade: 1 },
+    { tint: 'orange', shade: 0 },
   ])
   expect(routineZone([], exercises)).toBe('empty')
 })

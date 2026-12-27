@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GrowfitDatabase } from '@/core/db/database'
-import type { DayPlan, Routine, RoutineExercise, ScheduleDay } from '@/core/db/schema'
+import type { ActivityPlan, DayPlan, Routine, RoutineExercise, ScheduleDay } from '@/core/db/schema'
 import { fromDayKey, toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
 
@@ -28,6 +28,12 @@ export async function createRoutine(
 ): Promise<string> {
   const id = newId()
   await database.routines.add({ id, name, exercises, createdAt: new Date().toISOString() })
+  return id
+}
+
+export async function createActivity(name: string, activity: ActivityPlan, database: GrowfitDatabase = db): Promise<string> {
+  const id = newId()
+  await database.routines.add({ id, name, activity, exercises: [], createdAt: new Date().toISOString() })
   return id
 }
 
@@ -84,7 +90,10 @@ export const planDay = (day: string, routineId: string | null, database: Growfit
 
 export const resetDay = (day: string, database: GrowfitDatabase = db) => database.dayPlans.delete(day)
 
-/** Guarda la propuesta del diseñador y, si se pide, la reparte en la semana en lugar del plan anterior. */
+/**
+ * Guarda la propuesta del diseñador y, si se pide, la reparte en la semana en lugar del plan anterior.
+ * Las actividades conservan su día si queda libre: un plan de gimnasio no quita la natación.
+ */
 export async function saveProposal(
   routines: Routine[],
   weekdays: number[] | null,
@@ -93,8 +102,11 @@ export async function saveProposal(
   await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {
     await database.routines.bulkAdd(routines)
     if (!weekdays) return
+    const others = new Set((await database.routines.filter(({ activity }) => Boolean(activity)).toArray()).map(({ id }) => id))
     await database.dayPlans.clear()
-    await database.schedule.clear()
+    await database.schedule
+      .filter(({ weekday, routineId }) => !others.has(routineId) || weekdays.slice(0, routines.length).includes(weekday))
+      .delete()
     await database.schedule.bulkAdd(
       routines.flatMap(({ id }, index) => {
         const weekday = weekdays[index]

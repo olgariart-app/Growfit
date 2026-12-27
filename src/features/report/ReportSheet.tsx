@@ -6,19 +6,19 @@ import { usePreferences, useProfile } from '@/core/db/settings'
 import { saveFile } from '@/core/lib/saveFile'
 import { useNow } from '@/core/lib/useNow'
 import { Button, Sheet, toast } from '@/design'
-import { periodLabel, periodOf, type Period, type PeriodKind } from '@/features/progress/domain/period'
+import { periodLabel, periodOf, type Period } from '@/features/progress/domain/period'
 import { sessionsIn } from '@/features/progress/domain/stats'
 import { PeriodPicker } from '@/features/progress/ui/PeriodPicker'
 import css from './ReportSheet.module.css'
 
 type Status = 'idle' | 'working' | File
 
-function ReportForm({ kind, onClose }: { kind: PeriodKind; onClose: () => void }) {
+function ReportForm({ onClose }: { onClose: () => void }) {
   const now = useNow()
   const profile = useProfile()
   const preferences = usePreferences()
   const sessions = useLiveQuery(() => db.sessions.toArray(), [])
-  const [period, setPeriod] = useState<Period>(() => periodOf(kind, now))
+  const [period, setPeriod] = useState<Period>(() => periodOf('month', now))
   const [status, setStatus] = useState<Status>('idle')
 
   if (!profile || !preferences || !sessions) return null
@@ -84,10 +84,10 @@ function ReportForm({ kind, onClose }: { kind: PeriodKind; onClose: () => void }
   )
 }
 
-export function ReportSheet({ open, kind, onClose }: { open: boolean; kind: PeriodKind; onClose: () => void }) {
+export function ReportSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="PDF con tu progreso">
-      <ReportForm kind={kind} onClose={onClose} />
+      <ReportForm onClose={onClose} />
     </Sheet>
   )
 }

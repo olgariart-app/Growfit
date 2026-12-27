@@ -1,29 +1,27 @@
 import {
   ArrowsClockwise,
+  Barbell,
   CalendarBlank,
   CalendarCheck,
-  CaretRight,
   ChartLineUp,
   DeviceMobile,
   DownloadSimple,
   FilePdf,
-  FilmStrip,
   HardDrives,
   Image,
-  Palette,
   PencilSimple,
   Scales,
   Target,
   UploadSimple,
   type Icon,
 } from '@phosphor-icons/react'
-import { useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useRef, useState, type ReactNode } from 'react'
 import { countRecords } from '@/core/backup/backup'
-import type { MotionPreference, Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
+import type { Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
 import { savePreferences, useAppState, usePreferences, useProfile, useTraining } from '@/core/db/settings'
-import { formatDateTime, startOfWeek } from '@/core/lib/dates'
+import { formatDateTime, formatDay, fromDayKey, startOfWeek } from '@/core/lib/dates'
 import { levelNames, objectiveNames } from '@/core/lib/labels'
+import { formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { isStandalone, useStorageStatus } from '@/core/pwa/platform'
 import { useUpdates } from '@/core/pwa/updates'
@@ -31,19 +29,18 @@ import {
   Button,
   ConfirmDialog,
   IconButton,
-  ListGroup,
   ListRow,
   Screen,
   SegmentedControl,
-  SelectMenu,
   Surface,
   toast,
   type Option,
 } from '@/design'
 import { useGoals } from '@/features/goals/data'
 import { goalForWeek } from '@/features/goals/domain/goals'
-import type { PeriodKind } from '@/features/progress/domain/period'
+import { goalText } from '@/features/goals/ui/GoalEditor'
 import { ReportSheet } from '@/features/report/ReportSheet'
+import { useBodyWeights } from '@/features/weight/data'
 import { CreditsSheet } from './CreditsSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallSheet } from './InstallSheet'
@@ -58,11 +55,6 @@ const weekStarts: Option<WeekStart>[] = [
   { value: 'monday', label: 'Lunes' },
   { value: 'sunday', label: 'Domingo' },
 ]
-const motionOptions: Option<MotionPreference>[] = [
-  { value: 'system', label: 'Según el iPhone' },
-  { value: 'reduced', label: 'Reducidas' },
-]
-
 const themes: Option<ThemePreference>[] = [
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Oscuro' },
@@ -74,10 +66,73 @@ const save = (changes: Partial<Preferences>) =>
 
 const row = (RowIcon: Icon) => <RowIcon size={23} weight="duotone" className={css.rowIcon} aria-hidden="true" />
 
-function AppearanceCard({ theme }: { theme: ThemePreference }) {
+interface CardProps {
+  title: string
+  about: string
+  children: ReactNode
+}
+
+function Card({ title, about, children }: CardProps) {
   return (
     <Surface className={css.card}>
-      <h2>Aspecto</h2>
+      <h2>{title}</h2>
+      <p>{about}</p>
+      {children}
+    </Surface>
+  )
+}
+
+function IdentityCard() {
+  const profile = useProfile()
+  const [editing, setEditing] = useState(false)
+  if (!profile) return null
+
+  return (
+    <>
+      <div className={css.identity}>
+        <span className={css.avatar} aria-hidden="true">
+          {profile.name ? profile.name.charAt(0).toUpperCase() : <PencilSimple size={30} weight="bold" />}
+        </span>
+        <div className={css.identityText}>
+          <h2>{profile.name || 'Tu nombre'}</h2>
+          <p>{profile.username ? `@${profile.username}` : 'Añade tu nombre y tu usuario'}</p>
+        </div>
+        <IconButton label="Editar nombre y usuario" onClick={() => setEditing(true)}>
+          <PencilSimple size={20} weight="bold" />
+        </IconButton>
+      </div>
+      <EditProfileSheet open={editing} profile={profile} onClose={() => setEditing(false)} />
+    </>
+  )
+}
+
+function PersonalCard({ preferences: { weekStart, weightUnit } }: { preferences: Preferences }) {
+  const now = useNow()
+  const training = useTraining()
+  const goals = useGoals()
+  const weight = useBodyWeights()?.at(-1)
+  if (!training || !goals) return null
+  const goal = goalForWeek(goals, startOfWeek(now, weekStart))
+  return (
+    <Card title="Perfil personal" about="El diseñador y los pesos sugeridos parten de aquí.">
+      <div className={css.rows}>
+        <ListRow icon={row(Target)} label="Objetivo" detail={objectiveNames[training.objective]} to="/perfil/entrenamiento" />
+        <ListRow icon={row(ChartLineUp)} label="Nivel" detail={levelNames[training.level]} to="/perfil/entrenamiento" />
+        <ListRow icon={row(CalendarCheck)} label="Objetivo semanal" detail={goalText(goal)} to="/perfil/entrenamiento" />
+        <ListRow
+          icon={row(Scales)}
+          label="Peso corporal"
+          detail={weight ? `${formatWeight(weight.weightKg, weightUnit)}, ${formatDay(fromDayKey(weight.day))}` : 'Sin registros'}
+          to="/progreso/peso"
+        />
+      </div>
+    </Card>
+  )
+}
+
+function CustomCard({ preferences: { theme, weightUnit, weekStart } }: { preferences: Preferences }) {
+  return (
+    <Card title="Personalización" about="Cómo se ve Growfit y en qué unidades mide.">
       <div className={css.themes} role="radiogroup" aria-label="Aspecto">
         {themes.map(({ value, label }) => (
           <label key={value} data-look={value}>
@@ -98,64 +153,48 @@ function AppearanceCard({ theme }: { theme: ThemePreference }) {
           </label>
         ))}
       </div>
-    </Surface>
+      <div className={css.rows}>
+        <ListRow
+          icon={row(Barbell)}
+          label="Unidad de peso"
+          trailing={
+            <SegmentedControl
+              label="Unidad de peso"
+              options={units}
+              value={weightUnit}
+              onChange={(next) => save({ weightUnit: next })}
+            />
+          }
+        />
+        <ListRow
+          icon={row(CalendarBlank)}
+          label="Primer día"
+          detail="De la semana"
+          trailing={
+            <SegmentedControl
+              label="Primer día de la semana"
+              options={weekStarts}
+              value={weekStart}
+              onChange={(next) => save({ weekStart: next })}
+            />
+          }
+        />
+      </div>
+    </Card>
   )
 }
 
-function PreferencesGroup({ preferences }: { preferences: Preferences }) {
-  return (
-    <ListGroup title="Preferencias">
-      <ListRow
-        icon={row(Scales)}
-        label="Unidad de peso"
-        trailing={
-          <SegmentedControl
-            label="Unidad de peso"
-            options={units}
-            value={preferences.weightUnit}
-            onChange={(weightUnit) => save({ weightUnit })}
-          />
-        }
-      />
-      <ListRow
-        icon={row(CalendarBlank)}
-        label="La semana empieza en"
-        trailing={
-          <SelectMenu
-            label="La semana empieza en"
-            options={weekStarts}
-            value={preferences.weekStart}
-            onChange={(weekStart) => save({ weekStart })}
-          />
-        }
-      />
-      <ListRow
-        icon={row(FilmStrip)}
-        label="Animaciones"
-        trailing={
-          <SelectMenu
-            label="Animaciones"
-            options={motionOptions}
-            value={preferences.motion}
-            onChange={(motion) => save({ motion })}
-          />
-        }
-      />
-    </ListGroup>
-  )
-}
-
-function BackupCard() {
+function Backups() {
   const lastBackupAt = useAppState()?.lastBackupAt
   const input = useRef<HTMLInputElement>(null)
   const { pending, exportData, readFile, confirmRestore, cancelRestore } = useBackup()
 
   return (
-    <Surface className={css.card}>
-      <h2>Copias de seguridad</h2>
+    <div className={css.backups}>
+      <h3>Copia de seguridad</h3>
       <p>
-        Tus datos solo están en este dispositivo.{' '}
-        {lastBackupAt ? `Última copia: ${formatDateTime(new Date(lastBackupAt))}.` : 'Todavía no has creado ninguna copia.'}
+        Tus datos solo están en este dispositivo. Guarda una copia de vez en cuando.{' '}
+        {lastBackupAt ? `La última, ${formatDateTime(new Date(lastBackupAt))}.` : 'Todavía no has creado ninguna.'}
       </p>
       <div className={css.pair}>
         <Button icon={<DownloadSimple size={20} weight="bold" />} onClick={() => void exportData()}>
@@ -194,19 +233,21 @@ function BackupCard() {
         onConfirm={() => void confirmRestore()}
         onCancel={cancelRestore}
       />
-    </Surface>
+    </div>
   )
 }
 
 const formatSize = (bytes: number) =>
   `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(bytes / 1_000_000)} MB`
 
-function AppGroup() {
+type DataSheet = 'report' | 'install' | 'credits'
+
+function DataCard() {
   const storage = useStorageStatus()
   const updates = useUpdates()
-  const [installing, setInstalling] = useState(false)
+  const [sheet, setSheet] = useState<DataSheet | null>(null)
   const [checking, setChecking] = useState(false)
-  const [credits, setCredits] = useState(false)
+  const close = () => setSheet(null)
 
   const checkUpdates = async () => {
     if (updates.ready) return updates.apply()
@@ -218,14 +259,21 @@ function AppGroup() {
   }
 
   return (
-    <>
-      <ListGroup title="Aplicación">
+    <Card title="Datos y soporte" about="Tus copias, tus informes y el estado de la app.">
+      <Backups />
+      <div className={css.rows}>
+        <ListRow
+          icon={row(FilePdf)}
+          label="Informe en PDF"
+          detail="Tus progresos de un mes o de un año, para guardar o compartir"
+          onClick={() => setSheet('report')}
+        />
         {!isStandalone() && (
           <ListRow
             icon={row(DeviceMobile)}
             label="Instalar en el iPhone"
             detail="Pantalla completa y sin conexión"
-            onClick={() => setInstalling(true)}
+            onClick={() => setSheet('install')}
           />
         )}
         <ListRow
@@ -248,102 +296,16 @@ function AppGroup() {
           }
         />
         <ListRow
-          icon={row(Palette)}
-          label="Muestrario de diseño"
-          detail="Botones, controles y paneles de la app"
-          to="/perfil/muestrario"
-        />
-        <ListRow
           icon={row(Image)}
           label="Créditos de las ilustraciones"
           detail="Quién dibujó los ejercicios"
-          onClick={() => setCredits(true)}
+          onClick={() => setSheet('credits')}
         />
-      </ListGroup>
-      <CreditsSheet open={credits} onClose={() => setCredits(false)} />
-      <InstallSheet open={installing} onClose={() => setInstalling(false)} />
-    </>
-  )
-}
-
-function IdentityCard() {
-  const profile = useProfile()
-  const [editing, setEditing] = useState(false)
-  if (!profile) return null
-
-  return (
-    <>
-      <div className={css.identity}>
-        <span className={css.avatar} aria-hidden="true">
-          {profile.name ? profile.name.charAt(0).toUpperCase() : <PencilSimple size={30} weight="bold" />}
-        </span>
-        <div className={css.identityText}>
-          <h2>{profile.name || 'Tu nombre'}</h2>
-          <p>{profile.username ? `@${profile.username}` : 'Añade tu nombre y tu usuario'}</p>
-        </div>
-        <IconButton label="Editar nombre y usuario" onClick={() => setEditing(true)}>
-          <PencilSimple size={20} weight="bold" />
-        </IconButton>
       </div>
-      <EditProfileSheet open={editing} profile={profile} onClose={() => setEditing(false)} />
-    </>
-  )
-}
-
-function TrainingCard({ weekStart }: { weekStart: WeekStart }) {
-  const now = useNow()
-  const training = useTraining()
-  const goals = useGoals()
-  if (!training || !goals) return null
-  const goal = goalForWeek(goals, startOfWeek(now, weekStart))
-  const rows: [Icon, string, string][] = [
-    [Target, 'Objetivo', objectiveNames[training.objective]],
-    [CalendarCheck, 'Días por semana', goal === null ? 'Elegir' : String(goal)],
-    [ChartLineUp, 'Nivel', levelNames[training.level]],
-  ]
-  return (
-    <Surface className={css.card}>
-      <h2>Tu entrenamiento</h2>
-      <div className={css.rows}>
-        {rows.map(([RowIcon, label, value]) => (
-          <Link key={label} to="/perfil/entrenamiento">
-            {row(RowIcon)}
-            <strong>{label}</strong>
-            <span>{value}</span>
-            <CaretRight size={16} weight="bold" aria-hidden="true" />
-          </Link>
-        ))}
-      </div>
-    </Surface>
-  )
-}
-
-function ReportCard() {
-  const [open, setOpen] = useState(false)
-  const [kind, setKind] = useState<PeriodKind>('month')
-  const show = (next: PeriodKind) => {
-    setKind(next)
-    setOpen(true)
-  }
-  return (
-    <>
-      <section className={css.report}>
-        <FilePdf size={38} weight="fill" aria-hidden="true" />
-        <div>
-          <h2>Informe en PDF</h2>
-          <p>Tus progresos, listos para compartir</p>
-        </div>
-        <div className={css.pair}>
-          <Button variant="light" onClick={() => show('month')}>
-            Este mes
-          </Button>
-          <Button variant="light" onClick={() => show('year')}>
-            Este año
-          </Button>
-        </div>
-      </section>
-      <ReportSheet open={open} kind={kind} onClose={() => setOpen(false)} />
-    </>
+      <ReportSheet open={sheet === 'report'} onClose={close} />
+      <CreditsSheet open={sheet === 'credits'} onClose={close} />
+      <InstallSheet open={sheet === 'install'} onClose={close} />
+    </Card>
   )
 }
 
@@ -353,14 +315,11 @@ export function ProfileScreen() {
     <Screen title="Perfil" header={<IdentityCard />}>
       {preferences && (
         <div className={css.cards}>
-          <TrainingCard weekStart={preferences.weekStart} />
-          <AppearanceCard theme={preferences.theme} />
-          <ReportCard />
-          <BackupCard />
+          <PersonalCard preferences={preferences} />
+          <CustomCard preferences={preferences} />
+          <DataCard />
         </div>
       )}
-      {preferences && <PreferencesGroup preferences={preferences} />}
-      <AppGroup />
     </Screen>
   )
 }

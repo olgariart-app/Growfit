@@ -1,4 +1,5 @@
-import type { Exercise, MuscleGroup, Routine, RoutineExercise } from '@/core/db/schema'
+import type { Exercise, MuscleGroup, Routine, RoutineExercise, Tint } from '@/core/db/schema'
+import { activities } from '@/features/activities/domain/activities'
 
 /** Zona del cuerpo que da color a una rutina. */
 export type Zone = 'push' | 'back' | 'arms' | 'legs' | 'glutes' | 'core' | 'cardio' | 'full' | 'empty'
@@ -47,22 +48,42 @@ export function routineZone(items: RoutineExercise[], exercises: Map<string, Exe
   return [...totals].sort((a, b) => b[1] - a[1] || TIES.indexOf(a[0]) - TIES.indexOf(b[0]))[0]?.[0] ?? 'empty'
 }
 
+const zoneTint: Record<Zone, Tint | null> = {
+  push: 'blue',
+  back: 'green',
+  arms: 'purple',
+  legs: 'orange',
+  glutes: 'pink',
+  core: 'yellow',
+  cardio: 'coral',
+  full: 'teal',
+  empty: null,
+}
+
+/** El color que le toca a una rutina si no se elige ninguno. */
+export const automaticTint = ({ activity, exercises: items }: Routine, exercises: Map<string, Exercise>) =>
+  activity ? activities[activity.kind].tint : zoneTint[routineZone(items, exercises)]
+
 export interface RoutineColor {
-  zone: Zone
-  /** Tono dentro de la zona, de 0 a 2: dos rutinas de piernas se parecen, pero no son iguales. */
+  /** `null` es gris: aún no tiene ejercicios. */
+  tint: Tint | null
+  /** Tono dentro del color, de 0 a 2: dos rutinas de piernas se parecen, pero no son iguales. */
   shade: number
 }
 
 const SHADES = 3
 
+/** Manda el color elegido. Las demás se reparten los tonos que queden libres en el suyo. */
 export function routineColors(routines: Routine[], exercises: Map<string, Exercise>): Map<string, RoutineColor> {
-  const uses = new Map<Zone, number>()
+  const uses = new Map<Tint | null, number>()
+  for (const { tint } of routines) if (tint) uses.set(tint, 1)
   return new Map(
-    routines.map(({ id, exercises: items }) => {
-      const zone = routineZone(items, exercises)
-      const used = uses.get(zone) ?? 0
-      uses.set(zone, used + 1)
-      return [id, { zone, shade: used % SHADES }]
+    routines.map((routine) => {
+      if (routine.tint) return [routine.id, { tint: routine.tint, shade: 0 }]
+      const tint = automaticTint(routine, exercises)
+      const used = uses.get(tint) ?? 0
+      uses.set(tint, used + 1)
+      return [routine.id, { tint, shade: used % SHADES }]
     }),
   )
 }

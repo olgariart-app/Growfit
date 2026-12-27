@@ -59,44 +59,34 @@
   color: var(--ink);
 }
 
-/* Previsto: fondo neutro y una raya del color de la rutina. */
-.planned {
-  background: var(--fill-soft);
-  color: var(--ink);
+/* Con rutina, el cuadrado entero lleva su color, esté prevista o hecha. Lo hecho lleva además un tick. */
+.painted {
+  background: var(--routine);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  color: var(--routine-ink);
 }
 
-.planned i {
-  width: 18px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--routine-strong);
+/* Entreno libre o de una rutina borrada: el color de la app. */
+.free {
+  background: var(--accent);
+  color: #fff;
 }
 
-/* Hecho: relleno entero. Sin rutina, el color de la app. */
-.trained {
-  background: var(--routine, var(--accent));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 6px 10px -5px rgb(76 70 190 / 0.55);
-  color: var(--routine-ink, #fff);
+.day svg {
+  margin-top: -3px;
 }
 
-.today:not(.trained) {
+.today {
+  box-shadow: inset 0 0 0 3px var(--accent);
+  font-weight: 800;
+}
+
+.today:not(.painted, .free) {
   background: var(--surface-high);
-  box-shadow:
-    inset 0 0 0 3px var(--routine-strong, var(--accent)),
-    0 6px 12px -5px rgb(76 70 190 / 0.5);
   color: var(--ink);
-  font-weight: 700;
 }
 
-.today i {
-  display: none;
-}
-
-.today.trained,
-.selected.trained,
-.selected.planned {
+.selected:is(.painted, .free) {
   outline: 2.5px solid var(--accent);
   outline-offset: 2px;
 }
@@ -114,29 +104,6 @@
   font-size: var(--text-caption);
   font-weight: 700;
   line-height: 1;
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1) var(--s4);
-  padding: var(--s1) var(--s1) 0;
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--routine);
-  box-shadow: inset 0 0 0 2px var(--routine-strong);
 }
 
 .detail {

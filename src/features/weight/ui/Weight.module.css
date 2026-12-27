@@ -1,0 +1,50 @@
+.card {
+  padding: var(--s5) var(--s4);
+}
+
+.card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.card h2 {
+  font-size: 1.1875rem;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.reading {
+  margin: var(--s3) 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.reading strong {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -12px;
+  color: var(--accent-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: var(--s5);
+}

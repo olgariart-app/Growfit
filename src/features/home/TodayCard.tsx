@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import type { Session } from '@/core/db/schema'
 import { plural } from '@/core/lib/labels'
 import { Button } from '@/design'
+import { activities, planText } from '@/features/activities/domain/activities'
 import type { PlannedWorkout } from '@/features/routines/domain/calendar'
 import { routineMinutes } from '@/features/routines/domain/routine'
 import { sessionSets } from '@/features/session/domain/session'
@@ -87,14 +88,21 @@ export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCar
   const { routine } = next
   const page = `/entrenamientos/rutina/${routine.id}`
   const sets = routine.exercises.reduce((total, item) => total + item.sets, 0)
-  const empty = routine.exercises.length === 0
+  const { activity } = routine
+  const empty = !activity && routine.exercises.length === 0
   return (
     <Card
       label={when}
       title={routine.name}
       edit={page}
       detail={
-        empty ? (
+        activity ? (
+          <>
+            {activities[activity.kind].name}
+            <br />
+            {planText(activity)}
+          </>
+        ) : empty ? (
           'Aún no tiene ejercicios.'
         ) : (
           <>
@@ -110,8 +118,8 @@ export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCar
             Añadir ejercicios
           </Button>
         ) : (
-          <Button variant="light" icon={<Play size={17} weight="fill" />} onClick={() => void start(routine)}>
-            {isToday ? 'Empezar' : 'Empezar ya'}
+          <Button variant="light" icon={!activity && <Play size={17} weight="fill" />} onClick={() => void start(routine)}>
+            {activity ? 'Apuntar' : isToday ? 'Empezar' : 'Empezar ya'}
           </Button>
         )
       }

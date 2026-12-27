@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
+  BodyWeight,
   DayPlan,
   Exercise,
   ExerciseNote,
@@ -24,6 +25,7 @@ export class GrowfitDatabase extends Dexie {
   goals!: EntityTable<Goal, 'effectiveFrom'>
   pauses!: EntityTable<Pause, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
+  bodyWeights!: EntityTable<BodyWeight, 'day'>
   exerciseNotes!: EntityTable<ExerciseNote, 'id'>
 
   constructor(name = DB_NAME) {
@@ -53,6 +55,11 @@ export class GrowfitDatabase extends Dexie {
     // Cambios del plan para una fecha concreta.
     this.version(4).stores({
       dayPlans: 'day',
+    })
+
+    // Peso corporal. Las actividades no cambian tablas: son campos opcionales de rutinas y sesiones.
+    this.version(5).stores({
+      bodyWeights: 'day',
     })
   }
 }

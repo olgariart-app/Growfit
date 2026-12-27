@@ -6,6 +6,7 @@ import type {
   MuscleGroup,
   Objective,
   PauseReason,
+  Tint,
   WeightUnit,
 } from '@/core/db/schema'
 import { toUnit } from './units'
@@ -57,6 +58,19 @@ export const roleNames: Record<ExerciseRole, string> = {
   isolation: 'Aislamiento',
   accessory: 'Complementario',
   cardio: 'Cardio',
+}
+
+export const tintNames: Record<Tint, string> = {
+  coral: 'Coral',
+  orange: 'Naranja',
+  yellow: 'Amarillo',
+  lime: 'Lima',
+  green: 'Verde',
+  teal: 'Turquesa',
+  blue: 'Azul',
+  violet: 'Violeta',
+  purple: 'Morado',
+  pink: 'Rosa',
 }
 
 export const difficultyNames: Record<Difficulty, string> = { 1: 'Fácil', 2: 'Media', 3: 'Alta' }

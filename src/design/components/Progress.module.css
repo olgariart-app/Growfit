@@ -14,37 +14,3 @@
   background: var(--fill-accent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
-
-.ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--fill-raised);
-  box-shadow: var(--e2);
-}
-
-.ring svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-
-.ringTrack {
-  fill: none;
-  stroke: var(--ground-deep);
-  stroke-width: 9;
-}
-
-.ringFill {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 9;
-  stroke-linecap: round;
-}
-
-.ringValue {
-  font-size: var(--text-title);
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}

@@ -31,6 +31,18 @@
   --orange-ink: #b93c08;
   --danger: #d02a1e;
 
+  /* Tono de los colores de las rutinas. La claridad la pone `routineStyle`, para que todos dejen leer el texto. */
+  --tint-coral: 25;
+  --tint-orange: 58;
+  --tint-yellow: 98;
+  --tint-lime: 128;
+  --tint-green: 162;
+  --tint-teal: 205;
+  --tint-blue: 245;
+  --tint-violet: 278;
+  --tint-purple: 308;
+  --tint-pink: 352;
+
   /* Rellenos con volumen */
   --fill-raised: linear-gradient(160deg, #ffffff, #eeefff);
   --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.56));

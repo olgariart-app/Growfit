@@ -15,7 +15,7 @@ export function DeleteRoutineDialog({ routine, onDeleted, onCancel }: DeleteRout
     try {
       await deleteRoutine(routine.id)
       onDeleted()
-      toast.success('Rutina eliminada')
+      toast.success(routine.activity ? 'Actividad eliminada' : 'Rutina eliminada')
     } catch {
       toast.error('No se ha podido eliminar.')
     }

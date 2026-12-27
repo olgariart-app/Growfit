@@ -34,6 +34,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 - **Series por músculo:** 1 para el principal y 0,5 para cada secundario.
 - **Sugerencia de peso** (`session/domain/suggest.ts`): máximo de repeticiones en todas las series, sube al siguiente peso; dos sesiones seguidas por debajo del mínimo, baja un paso; en otro caso, repite. Si la última serie fue al límite, no sube.
 - **Diseñador** (`designer/domain/design.ts`): reglas fijas y sin azar. Plantilla según los días, un ejercicio por hueco con puntuación y corte por duración.
+- **Otras actividades:** una actividad guardada es una `Routine` con `activity` y sin ejercicios, y una hecha es una `Session` con `activity`. Así se planifican, cuentan para el objetivo y salen en los calendarios sin código aparte, y no suman series ni volumen.
 - **Qué toca un día:** `routineOn` mira primero `dayPlans` (cambio de una fecha; `null` es descanso) y después `schedule` (todas las semanas). Asignar un día de la semana borra sus cambios sueltos de hoy en adelante.
 - **Plantillas:** `features/templates/domain` guarda solo ids de ejercicio; series y repeticiones salen del perfil al añadirlas.
 - **Pausas:** las semanas que toca una pausa no cuentan para el objetivo.
@@ -54,14 +55,14 @@ Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos nivel
 
 ## Sistema de diseño
 
-Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantallas no definen colores, sombras ni curvas propias. Se puede ver y tocar en Perfil → Muestrario de diseño.
+Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantallas no definen colores, sombras ni curvas propias.
 
 - Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
 - «Raised» sobresale, «inset» está excavado, «glass» flota.
 - El estilo se llama «Cristal»: piezas translúcidas sobre luz azul y violeta. Violeta para la marca y las acciones; el degradado violeta y azul (`--fill-hero`) queda para la pieza principal de cada pantalla.
 - Cultivo y Jardín usan `tone="white"` en `Screen`: fondo casi blanco para que mande la planta, siempre centrada y sin maceta.
 - Los gráficos usan un solo tono (violeta) y siempre muestran su valor en texto. La franja azul es la zona orientativa.
-- El color de una rutina sale de la zona que más trabaja (`routines/domain/zones.ts`) y es un pastel con su tinta oscura (`ui/routineColor.ts`). Dos rutinas de la misma zona cambian de tono. Siempre hay un nombre cerca.
+- El color de una rutina es el elegido (`tint`) o, sin elegir, el de la zona que más trabaja (`routines/domain/zones.ts`). Los tonos están en `tokens.css` y `ui/routineColor.ts` hace de cada uno un pastel con su tinta oscura. En automático, dos rutinas del mismo color cambian de tono. Siempre hay un nombre cerca.
 - El modo oscuro redefine los mismos tokens en `:root[data-theme='dark']`. `index.html` aplica el tema antes de pintar leyendo `growfit-theme` de localStorage; la preferencia real está en la base de datos.
 - En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.
 - Con movimiento reducido (sistema o Perfil) no hay desplazamientos.

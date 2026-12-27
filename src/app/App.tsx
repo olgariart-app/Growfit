@@ -1,9 +1,9 @@
 import { MotionConfig } from 'motion/react'
-import { useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { usePreferences } from '@/core/db/settings'
 import { UpdatesProvider } from '@/core/pwa/updates'
 import { ToastHost } from '@/design'
+import { ActivitiesScreen } from '@/features/activities/ActivitiesScreen'
 import { DesignerScreen } from '@/features/designer/DesignerScreen'
 import { ExerciseScreen } from '@/features/exercises/ExerciseScreen'
 import { MuscleMapScreen } from '@/features/exercises/MuscleMapScreen'
@@ -11,9 +11,9 @@ import { LibraryScreen } from '@/features/exercises/LibraryScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
+import { BodyWeightScreen } from '@/features/weight/BodyWeightScreen'
 import { ExerciseProgressScreen } from '@/features/progress/ExerciseProgressScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
-import { DesignGalleryScreen } from '@/features/profile/DesignGalleryScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
 import { RoutineScreen } from '@/features/routines/RoutineScreen'
@@ -40,16 +40,17 @@ function Screens() {
         <Route path="/entrenamientos/ejercicios/:id" element={<ExerciseScreen />} />
         <Route path="/entrenamientos/mapa" element={<MuscleMapScreen />} />
         <Route path="/entrenamientos/plantillas" element={<TemplatesScreen />} />
+        <Route path="/entrenamientos/actividades" element={<ActivitiesScreen />} />
         <Route path="/entrenamientos/disenador" element={<DesignerScreen />} />
         <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
         <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />
         <Route path="/progreso" element={<ProgressScreen />} />
+        <Route path="/progreso/peso" element={<BodyWeightScreen />} />
         <Route path="/progreso/:id" element={<ExerciseProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />
         <Route path="/perfil/entrenamiento" element={<TrainingProfileScreen />} />
-        <Route path="/perfil/muestrario" element={<DesignGalleryScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ScreenTransition>
@@ -58,16 +59,11 @@ function Screens() {
 
 export function App() {
   const preferences = usePreferences()
-  const reduced = preferences?.motion === 'reduced'
   useTheme(preferences?.theme)
-
-  useEffect(() => {
-    document.documentElement.dataset.motion = reduced ? 'reduced' : 'system'
-  }, [reduced])
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion={reduced ? 'always' : 'user'}>
+      <MotionConfig reducedMotion="user">
         <UpdatesProvider>
           <HashRouter>
             <div className={css.app}>
