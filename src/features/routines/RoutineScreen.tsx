@@ -8,7 +8,6 @@ import { Button, IconButton, Screen, toast } from '@/design'
 import { ActivityScreen } from '@/features/activities/ActivityScreen'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
-import { useStartSession } from '@/features/session/useStartSession'
 import { updateRoutine, useRoutine } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
 import { DeleteRoutineDialog } from './ui/DeleteRoutineDialog'
@@ -50,7 +49,6 @@ export function RoutineScreen() {
   const exercises = useExercises()
   const training = useTraining()
   const unit = usePreferences()?.weightUnit
-  const start = useStartSession()
   const navigate = useNavigate()
   const [options, setOptions] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -116,13 +114,6 @@ export function RoutineScreen() {
         <IconButton label="Opciones de la rutina" onClick={() => setOptions(true)}>
           <DotsThree size={26} weight="bold" />
         </IconButton>
-      }
-      footer={
-        routine.exercises.length > 0 && (
-          <Button block onClick={() => void start(routine)}>
-            Empezar
-          </Button>
-        )
       }
     >
       {routine.exercises.length > 0 ? (

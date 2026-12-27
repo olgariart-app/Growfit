@@ -1,7 +1,72 @@
-.plot {
-  justify-self: center;
-  width: min(100%, 420px);
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: var(--s2) var(--s3) var(--s4);
+  border-radius: 28px;
+  background: var(--fill-white-card);
+  box-shadow: var(--e2);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.card:active {
+  transform: scale(0.97);
+}
+
+.card img {
+  width: 100%;
+  max-width: 150px;
   height: auto;
-  margin: var(--s4) 0;
-  filter: drop-shadow(0 26px 20px rgb(var(--shade-rgb) / 0.26));
+}
+
+.card strong {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.card span,
+.facts {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.facts {
+  text-align: center;
+}
+
+.missing h2 {
+  margin-bottom: var(--s2);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.missing ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.missing li {
+  display: grid;
+  justify-items: center;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.missing img {
+  width: 100%;
+  max-width: 96px;
+  height: auto;
+  filter: brightness(0);
+  opacity: 0.16;
+}
+
+:root[data-theme='dark'] .missing img {
+  filter: brightness(0) invert(1);
 }

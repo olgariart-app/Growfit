@@ -296,6 +296,28 @@ export interface Session extends Example {
   rest?: RestTimer
 }
 
+/** Especies de cultivo, en el orden en que se desbloquean. Se guardan en los datos: no se renombran. */
+export const SPECIES_IDS = ['gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria'] as const
+export type SpeciesId = (typeof SPECIES_IDS)[number]
+
+/** Una planta. Solo puede haber una en Cultivo: la que no tiene `gardenOn`. Su progreso sale de las sesiones. */
+export interface Plant extends Example {
+  id: string
+  species: SpeciesId
+  /** Día en que se plantó. Las sesiones de ese día ya cuentan. */
+  plantedOn: string
+  /** Semanas de objetivo cumplido que pide. Se copia de la especie: cambiarla no altera plantas empezadas. */
+  weeks: number
+  /** Sesiones del mismo día que ya hicieron crecer a la planta anterior. */
+  spent: string[]
+  /** Hasta dónde se ha visto crecer, de 0 a 5. Al abrir Cultivo, la animación sigue desde aquí. */
+  seen: number
+  /** Al completarse se guarda y ya no se recalcula: nada la hace retroceder. */
+  completedOn?: string
+  /** Desde cuándo está en el jardín. */
+  gardenOn?: string
+}
+
 /** Peso corporal: uno por día. */
 export interface BodyWeight extends Example {
   day: string

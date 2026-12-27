@@ -15,6 +15,7 @@ import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress } from '@/features/goals/domain/goals'
+import { GrowthNote } from '@/features/growth/ui/GrowthNote'
 import { deleteSession, updateSession, useSession, useSessions } from './data'
 import { effectiveSets } from './domain/history'
 import { previousOfRoutine, sessionMinutes, sessionRecords, sessionSets, sessionVolume } from './domain/session'
@@ -169,6 +170,7 @@ export function SessionScreen() {
       }
     >
       {justFinished && !editing && <WeekNote session={session} />}
+      {justFinished && !editing && <GrowthNote />}
       {session.activity ? <ActivitySummary session={session} activity={session.activity} /> : <Figures session={session} unit={unit} />}
       {session.activity ? (
         <>

@@ -1,7 +1,15 @@
-import { Books, HandGrabbing, Trophy } from '@phosphor-icons/react'
-import { Screen } from '@/design'
+import { HandGrabbing, Trophy } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { SPECIES_IDS, type Plant } from '@/core/db/schema'
+import { formatDay, formatDayInText, fromDayKey } from '@/core/lib/dates'
+import { plural } from '@/core/lib/labels'
+import { Screen, Sheet } from '@/design'
+import { useCultivation } from '@/features/growth/data'
+import { LAST_STAGE } from '@/features/growth/domain/growth'
+import { species } from '@/features/growth/domain/species'
+import { plantImages } from '@/features/growth/images'
+import { PlantView } from '@/features/growth/ui/PlantView'
 import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePreview'
-import { Plot } from './Plot'
 import css from './GardenScreen.module.css'
 
 const features: PlannedFeature[] = [
@@ -10,14 +18,7 @@ const features: PlannedFeature[] = [
     tone: 'main',
     title: 'Tu composición',
     summary: 'Coloca, mueve y gira cada elemento',
-    details: ['Plantas, árboles, rocas, caminos y macetas', 'Guardar elementos sin perderlos', 'Nuevas parcelas al avanzar'],
-  },
-  {
-    icon: Books,
-    tone: 'second',
-    title: 'Colección',
-    summary: 'Lo que has conseguido y lo que te espera',
-    details: ['Las plantas pendientes se ven como siluetas', 'Nada desaparece si dejas de entrenar'],
+    details: ['Plantas, árboles, rocas y caminos', 'Guardar elementos sin perderlos', 'Nuevas parcelas al avanzar'],
   },
   {
     icon: Trophy,
@@ -28,15 +29,78 @@ const features: PlannedFeature[] = [
   },
 ]
 
-export function GardenScreen() {
+function PlantSheet({ plant, onClose }: { plant: Plant | null; onClose: () => void }) {
+  // Conserva la última mientras el panel se cierra.
+  const [last, setLast] = useState(plant)
+  if (plant && plant !== last) setLast(plant)
+  const name = last && species[last.species].name
   return (
-    <Screen tone="white" title="Tu jardín" subtitle="La parcela está lista. Aún no hay plantas." back="/cultivo">
-      <Plot className={css.plot} alt="Parcela con césped y un sendero de piedra, sin plantas" />
-      <FeaturePreview
-        phase={5}
-        intro="Las plantas que completes entrenando se quedarán aquí para siempre."
-        features={features}
-      />
+    <Sheet open={plant !== null} onClose={onClose} title={name ?? ''}>
+      {last && (
+        <>
+          <PlantView compact species={last.species} size={LAST_STAGE} label={`${name} florecida, en 3D`} />
+          <p className={css.facts}>
+            Plantada el {formatDayInText(fromDayKey(last.plantedOn))}
+            {last.completedOn && ` y completada el ${formatDayInText(fromDayKey(last.completedOn))}`}. Gírala con el dedo.
+          </p>
+        </>
+      )}
+    </Sheet>
+  )
+}
+
+export function GardenScreen() {
+  const cultivation = useCultivation()
+  const [open, setOpen] = useState<Plant | null>(null)
+  if (!cultivation) {
+    return (
+      <Screen tone="white" title="Tu jardín" back="/cultivo">
+        {null}
+      </Screen>
+    )
+  }
+  const { garden } = cultivation
+  const missing = SPECIES_IDS.filter((id) => !garden.some((plant) => plant.species === id))
+
+  return (
+    <Screen
+      tone="white"
+      title="Tu jardín"
+      subtitle={
+        garden.length > 0
+          ? `${plural(garden.length, 'planta completada', 'plantas completadas')}. ${garden.length === 1 ? 'Se queda' : 'Se quedan'} aquí para siempre.`
+          : 'Aquí se quedarán para siempre las plantas que completes.'
+      }
+      back="/cultivo"
+    >
+      {garden.length > 0 && (
+        <ul className={css.grid} aria-label="Plantas de tu jardín">
+          {garden.map((plant) => (
+            <li key={plant.id}>
+              <button type="button" className={css.card} onClick={() => setOpen(plant)}>
+                <img src={plantImages[plant.species]} alt="" width={400} height={400} />
+                <strong>{species[plant.species].name}</strong>
+                {plant.completedOn && <span>{formatDay(fromDayKey(plant.completedOn))}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {missing.length > 0 && (
+        <section className={css.missing}>
+          <h2>Por conseguir</h2>
+          <ul>
+            {missing.map((id) => (
+              <li key={id}>
+                <img src={plantImages[id]} alt="" width={400} height={400} />
+                <span>{species[id].name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <FeaturePreview phase={5} intro="Podrás colocar tus plantas en una parcela en 3D." features={features} />
+      <PlantSheet plant={open} onClose={() => setOpen(null)} />
     </Screen>
   )
 }

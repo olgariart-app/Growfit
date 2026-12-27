@@ -237,12 +237,7 @@
 }
 
 .ways > :active,
-.free:active {
-  transform: scale(0.98);
-}
-
-.ways svg,
-.free svg {
+.ways svg {
   flex-shrink: 0;
   color: var(--accent-ink);
 }
@@ -251,34 +246,15 @@
   margin-bottom: 6px;
 }
 
-.ways strong,
-.free strong {
+.ways strong {
   font-weight: 650;
 }
 
 .ways small,
-.free small,
 .small {
   color: var(--ink-soft);
   font-size: var(--text-caption);
   line-height: 1.35;
-}
-
-.free {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: 68px;
-  padding: 10px var(--s4);
-  border-radius: 24px;
-  background: var(--fill-card);
-  box-shadow: var(--e2);
-  text-align: left;
-  transition: transform var(--t-fast) var(--ease-out);
-}
-
-.free span {
-  display: grid;
 }
 
 .headerActions {

@@ -1,11 +1,9 @@
 import {
   Books,
   ClipboardText,
-  Lightning,
   Palette,
   PencilSimple,
   PersonSimpleSwim,
-  Play,
   Plus,
   SlidersHorizontal,
   Trash,
@@ -15,7 +13,7 @@ import { useNavigate, Link } from 'react-router'
 import { MUSCLE_GROUPS, type Exercise, type Routine } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
-import { Button, IconButton, IconTile, ListGroup, ListRow, Screen, Sheet, toast } from '@/design'
+import { Button, IconButton, Screen, Sheet, toast } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
 import { ActivityIcon } from '@/features/activities/ui/ActivityIcon'
 import { useExercises } from '@/features/exercises/data'
@@ -30,7 +28,6 @@ import { RoutineColorPicker } from '@/features/routines/ui/RoutineColorField'
 import { routineStyle } from '@/features/routines/ui/routineColor'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
-import { useStartSession } from '@/features/session/useStartSession'
 
 const everyMuscle = Object.fromEntries(MUSCLE_GROUPS.map((muscle) => [muscle, 0.6]))
 
@@ -77,7 +74,6 @@ export function TrainingScreen() {
   const sessions = useSessions()
   const routines = useRoutines()
   const exercises = useExercises()
-  const start = useStartSession()
   const [deleting, setDeleting] = useState<Routine | null>(null)
   const [coloring, setColoring] = useState(false)
   const addSection = useRef<HTMLElement>(null)
@@ -92,25 +88,9 @@ export function TrainingScreen() {
 
   if (!weekStart || !plan || !training || !sessions || !routines || !exercises) return <Screen title="Entrenar">{null}</Screen>
   const colors = routineColors(routines, exercises.map)
-  const active = sessions.find(({ finishedAt }) => !finishedAt) ?? null
 
   return (
-    <Screen title="Entrenar" subtitle="Cada día lleva el color de su rutina. Toca un día pasado para apuntar lo que se te olvidó.">
-      {active && (
-        <ListGroup title="Sesión en curso">
-          <ListRow
-            icon={
-              <IconTile tone="main">
-                <Play size={22} weight="fill" />
-              </IconTile>
-            }
-            label={active.title}
-            detail="Continuar donde lo dejaste"
-            to="/entrenamientos/sesion"
-          />
-        </ListGroup>
-      )}
-
+    <Screen title="Entrenar" subtitle="Prepara tus rutinas y decide qué días tocan. Para empezar a entrenar, ve a Inicio.">
       <PlanCalendar
         now={now}
         weekStart={weekStart}
@@ -141,7 +121,7 @@ export function TrainingScreen() {
         <p className={css.small}>
           {routines.length === 0
             ? 'Aún no tienes ninguna. Más abajo puedes añadir la primera.'
-            : 'Toca una para abrirla. Con la paleta cambias sus colores en el calendario.'}
+            : 'Toca una para editarla. Con la paleta cambias sus colores en el calendario.'}
         </p>
         {routines.length > 0 && (
           <ul className={css.squares}>
@@ -155,15 +135,6 @@ export function TrainingScreen() {
               />
             ))}
           </ul>
-        )}
-        {!active && (
-          <button type="button" className={css.free} onClick={() => void start(null)}>
-            <Lightning size={24} weight="fill" aria-hidden="true" />
-            <span>
-              <strong>Entreno libre</strong>
-              <small>Empieza sin rutina y añade ejercicios sobre la marcha</small>
-            </span>
-          </button>
         )}
       </section>
 

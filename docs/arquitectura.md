@@ -50,6 +50,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 - Las estadísticas y el crecimiento se calculan desde las sesiones, no se guardan como contadores.
 - Crecimiento: cada semana aporta `min(1, sesiones / objetivo)`; la planta se completa al sumar las semanas que pide. Una semana sin entrenar no resta.
 - Una planta completada se guarda como tal en el inventario y ya no se recalcula.
+- Las sesiones solo se empiezan desde Inicio (`TodayCard` y `StartOther`). Entrenar sirve para preparar rutinas, planificar y apuntar días pasados.
 - Three.js se carga con `import()` solo al entrar en Cultivo o Jardín.
 
 ## Navegación

@@ -44,7 +44,7 @@ export function ActivityScreen({ routine, plan }: { routine: Routine; plan: Acti
   const [usual, setUsual] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const logging = params.has('apuntar')
-  const showLog = (open: boolean) => setParams(open ? { apuntar: '' } : {}, { replace: true })
+  const closeLog = () => setParams({}, { replace: true })
 
   const log = async (entry: ActivityEntry) => {
     try {
@@ -58,17 +58,12 @@ export function ActivityScreen({ routine, plan }: { routine: Routine; plan: Acti
   return (
     <Screen
       title={routine.name}
-      subtitle="Apúntala cuando la termines. Contará como una sesión."
+      subtitle="Cuando la termines, apúntala desde Inicio. Contará como una sesión."
       back="/entrenamientos"
       action={
         <IconButton label="Opciones de la actividad" onClick={() => setOptions(true)}>
           <DotsThree size={26} weight="bold" />
         </IconButton>
-      }
-      footer={
-        <Button block onClick={() => showLog(true)}>
-          Apuntar sesión
-        </Button>
       }
     >
       <ListGroup title="Lo habitual" note="Es lo que saldrá escrito al apuntarla. Siempre podrás cambiarlo.">
@@ -105,7 +100,7 @@ export function ActivityScreen({ routine, plan }: { routine: Routine; plan: Acti
         initial={{ day: params.get('apuntar') || toDayKey(new Date()), minutes: plan.minutes, meters: plan.meters ?? 0, ascent: 0, note: '' }}
         submitLabel="Guardar sesión"
         onSave={(entry) => void log(entry)}
-        onClose={() => showLog(false)}
+        onClose={closeLog}
       />
       <DeleteRoutineDialog
         routine={deleting ? routine : null}

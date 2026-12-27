@@ -3,6 +3,7 @@ import type {
   Exercise,
   Goal,
   Pause,
+  Plant,
   ProfileRow,
   Routine,
   RoutineExercise,
@@ -14,6 +15,8 @@ import type {
 import { DEFAULT_TRAINING } from '@/core/db/schema'
 import { addDays, startOfWeek, toDayKey } from '@/core/lib/dates'
 import { roundWeight } from '@/core/lib/units'
+import { growthOf } from '@/features/growth/domain/growth'
+import { species } from '@/features/growth/domain/species'
 import { combine, combinedName, type Group } from '@/features/templates/domain/templates'
 import { timesOn } from '@/features/session/domain/session'
 
@@ -25,6 +28,7 @@ export interface Examples {
   pauses: Pause[]
   sessions: Session[]
   bodyWeights: BodyWeight[]
+  plants: Plant[]
 }
 
 const DAYS = 290
@@ -37,6 +41,13 @@ const GYM: Group[][] = [
 ]
 const BASE_KG = { barbell: 30, dumbbell: 7, machine: 28, cable: 14, bodyweight: 0, band: 0, cardio: 0 }
 const STRONG = ['glutes', 'quads', 'hamstrings']
+
+/** Cuántos días hace que se plantó cada una. La última sigue creciendo. */
+const PLANTED = [
+  { id: 'gazania', ago: 150 },
+  { id: 'cosmos', ago: 90 },
+  { id: 'lavender', ago: 17 },
+] as const
 
 /** Siempre los mismos números: los ejemplos no cambian de una vez a otra. */
 const noise = (seed: number) => {
@@ -144,11 +155,27 @@ export function buildExamples(now: Date, exercises: Map<string, Exercise>): Exam
   }
 
   const pausedFrom = startOfWeek(addDays(now, -PAUSED_WEEK * 7), 'monday')
+  const goals: Goal[] = [{ effectiveFrom: toDayKey(startOfWeek(first, 'monday')), sessionsPerWeek: 3, example }]
+  const plants = PLANTED.map(({ id, ago }): Plant => {
+    const plant: Plant = {
+      id: `ejemplo-${id}`,
+      species: id,
+      plantedOn: toDayKey(addDays(now, -ago)),
+      weeks: species[id].weeks,
+      spent: [],
+      seen: 0,
+      example,
+    }
+    const { completedOn } = growthOf(plant, { sessions, goals, weekStart: 'monday' })
+    return completedOn ? { ...plant, seen: 5, completedOn, gardenOn: completedOn } : plant
+  })
+
   return {
     settings: [{ id: 'profile', name: 'Alex', username: 'alex.ejemplo', example }],
     routines: [...gym, swim],
     schedule: plan.map(({ weekday, routine }) => ({ weekday, routineId: routine.id, example })),
-    goals: [{ effectiveFrom: toDayKey(startOfWeek(first, 'monday')), sessionsPerWeek: 3, example }],
+    goals,
+    plants,
     pauses: [
       { id: 'ejemplo-pausa', reason: 'travel', from: toDayKey(pausedFrom), to: toDayKey(addDays(pausedFrom, 6)), example },
     ],

@@ -83,7 +83,7 @@ export default defineConfig({
       workbox: {
         // Otras apps comparten el dominio github.io: el prefijo evita tocar sus cachés.
         cacheId: 'growfit',
-        globPatterns: ['**/*.{js,css,html,svg,woff2,ttf}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,ttf}', 'assets/*.webp'],
         cleanupOutdatedCaches: true,
         navigateFallback: `${base}index.html`,
       },

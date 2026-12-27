@@ -1,78 +1,67 @@
-/* Disco mate visto en perspectiva: el canto y la sombra le dan grosor. */
-.stand {
-  position: relative;
+.caption {
   display: grid;
-  justify-items: center;
-  justify-self: center;
-  width: min(100%, 300px);
-  padding: 96px 0 46px;
+  gap: var(--s1);
+  text-align: center;
 }
 
-.stand::before {
-  content: '';
-  position: absolute;
-  bottom: 24px;
-  width: 280px;
-  height: 70px;
-  border-radius: 50%;
-  background: var(--stand);
-  box-shadow:
-    0 28px 34px -12px rgb(var(--shade-rgb) / 0.34),
-    0 11px 0 -1px var(--stand-edge),
-    inset 0 -3px 5px rgb(var(--shade-rgb) / 0.14);
-}
-
-.stand::after {
-  content: '';
-  position: absolute;
-  bottom: 48px;
-  width: 190px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgb(40 34 60 / 0.42);
-  filter: blur(8px);
-}
-
-.stand img {
-  position: relative;
-  z-index: 1;
-  width: 238px;
-  height: auto;
-}
-
-.garden {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: 84px;
-  padding: var(--s3) var(--s5) var(--s3) var(--s3);
-  border-radius: 28px;
-  background: var(--fill-white-card);
-  box-shadow: var(--e2);
-  transition: transform var(--t-base) var(--ease-out);
-}
-
-.garden:active {
-  transform: scale(0.98);
-}
-
-.plot {
-  width: 84px;
-  height: auto;
-  flex-shrink: 0;
-}
-
-.gardenText {
-  display: grid;
-  flex: 1;
-}
-
-.gardenText strong {
-  font-size: 1.125rem;
+.caption h2 {
+  font-size: var(--text-title);
   font-weight: 700;
 }
 
-.gardenText span {
+.caption p,
+.actions p,
+.progress p,
+.soft {
   color: var(--ink-soft);
   font-size: var(--text-small);
+}
+
+.actions {
+  display: grid;
+  gap: var(--s3);
+  text-align: center;
+}
+
+.caption .unlocked {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+.progress {
+  display: grid;
+  gap: var(--s2);
+}
+
+.progress h2 {
+  font-size: var(--text-heading);
+  font-weight: 650;
+}
+
+/* Un tramo por cada cambio de fase. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: var(--s2);
+}
+
+.stages li {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.stages span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
 }

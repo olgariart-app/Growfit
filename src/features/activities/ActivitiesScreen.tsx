@@ -14,7 +14,14 @@ import css from './ui/Activities.module.css'
 
 const nameFor = (kind: ActivityKind, name: string) => name.trim() || activities[kind].name
 
-function NewActivityForm({ kind, onLog }: { kind: ActivityKind; onLog: (name: string, entry: ActivityEntry) => void }) {
+interface NewActivityFormProps {
+  kind: ActivityKind
+  /** Con día, se apunta en él en lugar de guardarse en Mis rutinas. */
+  day: string | null
+  onLog: (name: string, entry: ActivityEntry) => void
+}
+
+function NewActivityForm({ kind, day, onLog }: NewActivityFormProps) {
   const navigate = useNavigate()
   const [name, setName] = useState(kind === 'other' ? '' : activities[kind].name)
   const [minutes, setMinutes] = useState(activities[kind].minutes)
@@ -36,7 +43,8 @@ function NewActivityForm({ kind, onLog }: { kind: ActivityKind; onLog: (name: st
       className={css.form}
       onSubmit={(event) => {
         event.preventDefault()
-        void save()
+        if (day) onLog(nameFor(kind, name), { day, minutes, meters, ascent: 0, note: '' })
+        else void save()
       }}
     >
       <TextField
@@ -50,16 +58,9 @@ function NewActivityForm({ kind, onLog }: { kind: ActivityKind; onLog: (name: st
       <DistanceField kind={kind} value={distance} onChange={setDistance} />
       <div className={css.choices}>
         <Button type="submit" block>
-          Guardar en Mis rutinas
+          {day ? 'Continuar' : 'Guardar en Mis rutinas'}
         </Button>
-        <p>Podrás elegir sus días y su color, y apuntarla cada vez que la hagas.</p>
-        <Button
-          variant="secondary"
-          block
-          onClick={() => onLog(nameFor(kind, name), { day: toDayKey(new Date()), minutes, meters, ascent: 0, note: '' })}
-        >
-          Solo apuntar una vez
-        </Button>
+        {!day && <p>Podrás elegir sus días y su color, y apuntarla desde Inicio cada vez que la hagas.</p>}
       </div>
     </form>
   )
@@ -67,7 +68,7 @@ function NewActivityForm({ kind, onLog }: { kind: ActivityKind; onLog: (name: st
 
 export function ActivitiesScreen() {
   const navigate = useNavigate()
-  // Desde un día pasado del calendario se llega con la fecha y solo para apuntar.
+  // Con fecha, solo es para apuntar: se llega desde Inicio o desde un día pasado del calendario.
   const day = useSearchParams()[0].get('dia')
   const [kind, setKind] = useState<ActivityKind | null>(null)
   const [once, setOnce] = useState<{ kind: ActivityKind; name: string; entry: ActivityEntry } | null>(null)
@@ -95,7 +96,9 @@ export function ActivitiesScreen() {
       title="Otras actividades"
       subtitle={
         day
-          ? `Elige qué hiciste el ${formatDayInText(fromDayKey(day))}.`
+          ? day === toDayKey(new Date())
+            ? 'Elige qué has hecho hoy.'
+            : `Elige qué hiciste el ${formatDayInText(fromDayKey(day))}.`
           : 'Cuentan como sesión de la semana. No llevan series ni peso.'
       }
       back="/entrenamientos"
@@ -116,9 +119,10 @@ export function ActivitiesScreen() {
         {kind && (
           <NewActivityForm
             kind={kind}
+            day={day}
             onLog={(name, entry) => {
               setKind(null)
-              setOnce({ kind, name, entry: day ? { ...entry, day } : entry })
+              setOnce({ kind, name, entry })
             }}
           />
         )}

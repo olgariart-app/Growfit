@@ -47,8 +47,6 @@
   --fill-hero: radial-gradient(240px 160px at 100% 0%, #e1eeca, transparent), linear-gradient(135deg, #b1dca7, #c7d9a7);
   --white-top: #f9f9f6;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f8f8f5;
-  --stand: linear-gradient(#ffffff, #e8e8e1);
-  --stand-edge: #d7d6cc;
   --rim-top: rgb(255 255 255 / 0.95);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(66 103 58 / 0.05);
   --e1: var(--rim), 0 1px 2px rgb(66 103 58 / 0.07), 0 4px 10px -4px rgb(66 103 58 / 0.1);
@@ -98,8 +96,6 @@
   --ground-light: radial-gradient(420px 320px at 100% 0%, #324a2d, transparent 70%), radial-gradient(420px 380px at 0% 45%, #2e361f, transparent 70%), radial-gradient(380px 320px at 90% 95%, #243620, transparent 70%), #10160e;
   --white-top: #121b10;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #273624, transparent), #111a10;
-  --stand: linear-gradient(#475943, #303f2d);
-  --stand-edge: #212e1e;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
   --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
@@ -146,8 +142,6 @@
   --fill-hero: radial-gradient(240px 160px at 100% 0%, #d3ecfe, transparent), linear-gradient(135deg, #d8c1fd, #a8d8fb);
   --white-top: #f9f8fb;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f8f7fa;
-  --stand: linear-gradient(#ffffff, #e8e6ec);
-  --stand-edge: #d7d4de;
   --rim-top: rgb(255 255 255 / 0.95);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(101 80 130 / 0.05);
   --e1: var(--rim), 0 1px 2px rgb(101 80 130 / 0.07), 0 4px 10px -4px rgb(101 80 130 / 0.1);
@@ -197,8 +191,6 @@
   --ground-light: radial-gradient(420px 320px at 100% 0%, #483b5b, transparent 70%), radial-gradient(420px 380px at 0% 45%, #1f3645, transparent 70%), radial-gradient(380px 320px at 90% 95%, #342b43, transparent 70%), #14121b;
   --white-top: #181622;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #312e43, transparent), #171521;
-  --stand: linear-gradient(#524f69, #3a374c);
-  --stand-edge: #292739;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
   --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
@@ -245,8 +237,6 @@
   --fill-hero: radial-gradient(240px 160px at 100% 0%, #fedee4, transparent), linear-gradient(135deg, #fdbe9e, #fabecb);
   --white-top: #faf8f6;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f9f7f5;
-  --stand: linear-gradient(#ffffff, #ece6e2);
-  --stand-edge: #ddd4cd;
   --rim-top: rgb(255 255 255 / 0.95);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(129 77 49 / 0.05);
   --e1: var(--rim), 0 1px 2px rgb(129 77 49 / 0.07), 0 4px 10px -4px rgb(129 77 49 / 0.1);
@@ -296,8 +286,6 @@
   --ground-light: radial-gradient(420px 320px at 100% 0%, #5a3928, transparent 70%), radial-gradient(420px 380px at 0% 45%, #442a30, transparent 70%), radial-gradient(380px 320px at 90% 95%, #43291c, transparent 70%), #1b110f;
   --white-top: #221412;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #422a26, transparent), #201311;
-  --stand: linear-gradient(#684b46, #4b332f);
-  --stand-edge: #392320;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
   --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);

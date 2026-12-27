@@ -1,0 +1,37 @@
+/* Fila que lleva a otra pantalla, con la planta como imagen. La usan también Cultivo y Jardín. */
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 84px;
+  padding: var(--s2) var(--s5) var(--s2) var(--s3);
+  border-radius: 28px;
+  background: var(--fill-white-card);
+  box-shadow: var(--e2);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.note:active {
+  transform: scale(0.98);
+}
+
+.note img {
+  width: 68px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.note > span {
+  display: grid;
+  flex: 1;
+}
+
+.note strong {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.note > span > span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

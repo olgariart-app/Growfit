@@ -11,7 +11,7 @@ Aplicación personal de entrenamiento con un jardín que crece con tu constancia
 | 1. Base | Proyecto, navegación, sistema de diseño, PWA, preferencias y copias | Hecha |
 | 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Hecha |
 | 3. Estadísticas | Comparación entre periodos, constancia, récords, series por músculo y evolución de cada ejercicio | Terminada |
-| 4. Cultivo | Semillas, crecimiento y modelos 3D | Pendiente |
+| 4. Cultivo | Seis plantas en 3D que crecen con tu objetivo semanal | Terminada |
 | 5. Jardín | Escenario 3D, colección y recompensas | Pendiente |
 | 6. Acabado | Rendimiento, pruebas en iPhone y revisión final | Pendiente |
 
@@ -52,6 +52,8 @@ La ruta base se toma del nombre del repositorio. Al publicar una versión nueva 
 - [Arquitectura y reglas del código](docs/arquitectura.md)
 - [Fase 1: qué incluye y cómo se comprobó](docs/fase-1.md)
 - [Fase 2: qué incluye y cómo se comprobó](docs/fase-2.md)
+- [Fase 3: qué incluye y cómo se comprobó](docs/fase-3.md)
+- [Fase 4: qué incluye y cómo se comprobó](docs/fase-4.md)
 
 ## Ilustraciones
 

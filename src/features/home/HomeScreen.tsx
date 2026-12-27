@@ -16,6 +16,7 @@ import { setsText } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { SessionCalendar } from './SessionCalendar'
+import { StartOther } from './StartOther'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
 import css from './HomeScreen.module.css'
@@ -84,6 +85,7 @@ export function HomeScreen() {
         isToday={isToday}
         hasRoutines={routines.length > 0}
       />
+      {!active && <StartOther routines={routines} today={isToday ? next.routine.id : null} exercises={exercises.map} now={now} />}
       <SessionCalendar now={now} weekStart={weekStart} sessions={sessions} />
 
       {!active && next && next.routine.exercises.length > 0 && (

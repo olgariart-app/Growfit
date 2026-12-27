@@ -23,6 +23,9 @@ it('al empezar de nuevo sustituye todo por ejemplos marcados', async () => {
   }
   const sessions = await database.sessions.toArray()
   expect(sessions.length).toBeGreaterThan(90)
+  const plants = await database.plants.toArray()
+  expect(plants.filter(({ gardenOn }) => gardenOn)).toHaveLength(2)
+  expect(plants.filter(({ gardenOn }) => !gardenOn)).toHaveLength(1)
   expect(sessions.every(({ day, finishedAt }) => day < '2026-12-27' && finishedAt)).toBe(true)
 })
 
