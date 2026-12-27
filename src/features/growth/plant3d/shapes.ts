@@ -11,6 +11,20 @@ export const smooth = (from: number, to: number, value: number) => {
   const t = clamp((value - from) / (to - from || 1))
   return t * t * (3 - 2 * t)
 }
+
+/** Finura de las piezas que se crean dentro de `withDetail`. En el jardín hay muchas a la vez y se ven pequeñas. */
+let fineness = 1
+export function withDetail<T>(detail: number, make: () => T): T {
+  const before = fineness
+  fineness = detail
+  try {
+    return make()
+  } finally {
+    fineness = before
+  }
+}
+const steps = (count: number, least: number) => Math.max(least, Math.round(count * fineness))
+
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 function toGeometry(positions: number[], colors: number[], index: number[]) {
@@ -56,8 +70,8 @@ export interface BladeShape extends Tones {
 /** Hoja o pétalo que nace en el origen y crece hacia +Z, con la cara buena hacia +Y. */
 export function blade(shape: BladeShape): BufferGeometry {
   const { length, width, thickness, widest, point, stalk = 0, stalkRadius = 0.03, crease = 0, bend = 0, cup = 0, edge = 0, tipFrom = 0.45, detail = 1 } = shape
-  const rings = Math.round(24 * detail)
-  const sides = Math.round(26 * detail)
+  const rings = steps(24 * detail, 4)
+  const sides = steps(26 * detail, 6)
   // u^a (1-u)^point tiene su máximo en a / (a + point)
   const a = (widest * point) / (1 - widest)
   const peak = widest ** a * (1 - widest) ** point
@@ -122,7 +136,8 @@ export function blade(shape: BladeShape): BufferGeometry {
 }
 
 /** Sólido de revolución a partir de un perfil [radio, altura], de abajo arriba y con el eje cerrado. */
-export function turned(profile: [number, number][], tones: Tones, sides = 48): BufferGeometry {
+export function turned(profile: [number, number][], tones: Tones, segments = 48): BufferGeometry {
+  const sides = steps(segments, 6)
   const base = new Color(tones.base)
   const main = new Color(tones.main)
   const tip = new Color(tones.tip)
@@ -154,10 +169,10 @@ export function turned(profile: [number, number][], tones: Tones, sides = 48): B
 
 /** Cúpula o bola achatada. `squash` es la altura respecto al radio. */
 export const dome = (radius: number, squash: number, tones: Tones, detail = 1) => {
-  const steps = Math.round(20 * detail)
+  const rows = steps(20 * detail, 4)
   return turned(
-    Array.from({ length: steps + 1 }, (_, i): [number, number] => {
-      const turn = (Math.PI * i) / steps
+    Array.from({ length: rows + 1 }, (_, i): [number, number] => {
+      const turn = (Math.PI * i) / rows
       return [Math.sin(turn) * radius, -Math.cos(turn) * radius * squash]
     }),
     tones,
@@ -180,7 +195,9 @@ export function puck(radius: number, height: number, tones: Tones): BufferGeomet
   return turned(profile, tones, 96)
 }
 
-export function tube(curve: Curve<Vector3>, radius: (t: number) => number, tones: Tones, rings = 22, sides = 14): BufferGeometry {
+export function tube(curve: Curve<Vector3>, radius: (t: number) => number, tones: Tones, ringCount = 22, sideCount = 14): BufferGeometry {
+  const rings = steps(ringCount, 4)
+  const sides = steps(sideCount, 5)
   const frames = curve.computeFrenetFrames(rings)
   const base = new Color(tones.base)
   const main = new Color(tones.main)

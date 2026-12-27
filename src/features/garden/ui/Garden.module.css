@@ -40,33 +40,73 @@
   text-align: center;
 }
 
-.missing h2 {
-  margin-bottom: var(--s2);
+/* Ocupa todo el ancho: el jardín no debe cortarse al girarlo. */
+.view {
+  height: clamp(300px, 44dvh, 520px);
+  margin: calc(-1 * var(--s4)) calc(-1 * var(--gutter)) 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--s3);
+}
+
+.section h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   font-size: var(--text-heading);
   font-weight: 700;
 }
 
-.missing ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s3);
-}
-
-.missing li {
-  display: grid;
-  justify-items: center;
+.section h2 span,
+.soft {
   color: var(--ink-soft);
   font-size: var(--text-small);
+  font-weight: 500;
 }
 
-.missing img {
+.small {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5) var(--s3);
+}
+
+.small li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.small strong {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.small span {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.small img {
   width: 100%;
   max-width: 96px;
   height: auto;
+}
+
+.locked img {
   filter: brightness(0);
   opacity: 0.16;
 }
 
-:root[data-theme='dark'] .missing img {
+.locked strong {
+  color: var(--ink-soft);
+}
+
+:root[data-theme='dark'] .locked img {
   filter: brightness(0) invert(1);
 }

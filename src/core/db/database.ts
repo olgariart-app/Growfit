@@ -1,9 +1,11 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   BodyWeight,
+  ChallengeDone,
   DayPlan,
   Exercise,
   ExerciseNote,
+  GardenPiece,
   Goal,
   Measurement,
   Pause,
@@ -30,6 +32,8 @@ export class GrowfitDatabase extends Dexie {
   bodyWeights!: EntityTable<BodyWeight, 'day'>
   plants!: EntityTable<Plant, 'id'>
   measurements!: EntityTable<Measurement, 'day'>
+  challenges!: EntityTable<ChallengeDone, 'id'>
+  gardenPieces!: EntityTable<GardenPiece, 'id'>
   exerciseNotes!: EntityTable<ExerciseNote, 'id'>
 
   constructor(name = DB_NAME) {
@@ -74,6 +78,25 @@ export class GrowfitDatabase extends Dexie {
     // Medidas para estimar la grasa corporal. La altura va en `settings`, en la fila «body».
     this.version(7).stores({
       measurements: 'day',
+    })
+
+    // Fase 5. Retos conseguidos y piezas puestas en el jardín. Los plazos y lo pendiente se calculan.
+    this.version(8).stores({
+      challenges: 'id',
+      gardenPieces: 'id',
+    }).upgrade(async (transaction) => {
+      // Las plantas que ya estaban en el jardín aparecen puestas, en filas de cuatro.
+      const plants = await transaction.table<Plant>('plants').filter(({ gardenOn }) => gardenOn !== undefined).toArray()
+      await transaction.table<GardenPiece>('gardenPieces').bulkAdd(
+        plants.slice(0, 16).map(({ id, example }, index) => ({
+          id: `planta-${id}`,
+          plantId: id,
+          x: (index % 4) * 1.4 - 2.1,
+          z: Math.floor(index / 4) * 1.4 - 2.1,
+          turn: 0,
+          ...(example && { example }),
+        })),
+      )
     })
   }
 }

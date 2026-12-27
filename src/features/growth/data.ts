@@ -6,6 +6,8 @@ import { readPreferences } from '@/core/db/settings'
 import { startOfWeek, toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
 import { useNow } from '@/core/lib/useNow'
+import { readUnlocked } from '@/features/challenges/data'
+import { addPiece } from '@/features/garden/data'
 import { goalForWeek } from '@/features/goals/domain/goals'
 import { growthOf, newPlant, type Growth } from './domain/growth'
 import { species } from './domain/species'
@@ -15,6 +17,8 @@ export interface Cultivation {
   current: { plant: Plant; growth: Growth } | null
   garden: Plant[]
   completed: number
+  /** Plantas completadas más las especies ganadas en retos: decide cuáles se pueden elegir. */
+  unlocks: number
   /** Objetivo de esta semana. Sin él, la planta no puede crecer. */
   goal: number | null
   /** Ya se ha cumplido: esta semana no crece más. */
@@ -23,12 +27,14 @@ export interface Cultivation {
 }
 
 export async function readCultivation(now = new Date(), database: GrowfitDatabase = db): Promise<Cultivation> {
-  const [plants, sessions, goals, { weekStart }] = await Promise.all([
+  const [plants, sessions, goals, { weekStart }, { species: bonus }] = await Promise.all([
     database.plants.toArray(),
     database.sessions.toArray(),
     database.goals.toArray(),
     readPreferences(database),
+    readUnlocked(database),
   ])
+  const completed = plants.filter(({ completedOn }) => completedOn).length
   const plant = plants.find(({ gardenOn }) => !gardenOn)
   const week = startOfWeek(now, weekStart)
   const goal = goalForWeek(goals, week)
@@ -38,7 +44,8 @@ export async function readCultivation(now = new Date(), database: GrowfitDatabas
   return {
     current: plant ? { plant, growth: growthOf(plant, { sessions, goals, weekStart }) } : null,
     garden: plants.filter(({ gardenOn }) => gardenOn).sort((a, b) => (b.gardenOn ?? '').localeCompare(a.gardenOn ?? '')),
-    completed: plants.filter(({ completedOn }) => completedOn).length,
+    completed,
+    unlocks: completed + bonus,
     goal,
     weekDone: goal !== null && done >= goal,
     weekStart,
@@ -76,5 +83,10 @@ export async function settlePlant(database: GrowfitDatabase = db) {
   if (current && completedOn && !current.plant.completedOn) await database.plants.update(current.plant.id, { completedOn })
 }
 
-export const moveToGarden = (id: string, now = new Date(), database: GrowfitDatabase = db) =>
-  database.plants.update(id, { gardenOn: toDayKey(now) })
+/** Pasa al jardín y queda puesta en un hueco. Si no lo hay, espera en la colección. */
+export async function moveToGarden(id: string, now = new Date(), database: GrowfitDatabase = db) {
+  await database.transaction('rw', database.plants, database.gardenPieces, database.challenges, async () => {
+    await database.plants.update(id, { gardenOn: toDayKey(now) })
+    await addPiece({ plantId: id }, undefined, database)
+  })
+}

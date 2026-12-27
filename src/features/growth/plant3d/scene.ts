@@ -41,7 +41,7 @@ export interface GrowthScene {
 }
 
 /** Estudio: caja de luz grande arriba a la izquierda y suelo que devuelve algo de color. */
-function studio(renderer: WebGLRenderer) {
+export function studio(renderer: WebGLRenderer) {
   const room = new Scene()
   const sky = new ShaderMaterial({
     side: BackSide,

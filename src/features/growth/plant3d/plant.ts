@@ -30,6 +30,8 @@ const discAt = (clock: number) => 0.6 + 0.4 * smooth(0.6, 3.6, clock)
 export interface Plant {
   root: Group
   name: string
+  /** Altura de la peana: la planta nace ahí. */
+  baseHeight: number
   /** Altura visible en una fase, para encuadrar. */
   heightAt: (stage: number) => number
   /** Tamaño de la peana respecto al final, de 0,6 a 1. La sombra del suelo la sigue. */
@@ -46,8 +48,13 @@ interface Moving {
   phase: number
 }
 
+export interface PlantOptions {
+  /** Sin peana, tierra ni florecillas del suelo, para plantarla en el jardín. */
+  bare?: boolean
+}
+
 /** `stage` va de 0 (solo tierra) a 5 (florecida). Sin `colorId`, la original de la especie. */
-export function createPlant(id: SpeciesId, colorId?: string, stage = 0): Plant {
+export function createPlant(id: SpeciesId, colorId?: string, stage = 0, { bare = false }: PlantOptions = {}): Plant {
   const plan = species[id]()
   const color = plantColor(id, colorId)
   recolor(plan, color)
@@ -186,8 +193,10 @@ export function createPlant(id: SpeciesId, colorId?: string, stage = 0): Plant {
 
   setStage(stage)
   rig.updateMatrixWorld(true)
-  const drawn = [...batches].map(([geometry, { finish, nodes }]) => {
+  const base = new Set<Object3D>(bare ? [ground, soil, ...tufts.flatMap(({ flower }) => flower.children)] : [])
+  const drawn = [...batches].map(([geometry, { finish, nodes }]) => ({ geometry, finish, nodes: nodes.filter((node) => !base.has(node)) })).filter(({ nodes }) => nodes.length > 0).map(({ geometry, finish, nodes }) => {
     const mesh = new InstancedMesh(geometry, materials[finish], nodes.length)
+    mesh.userData.finish = finish
     mesh.castShadow = true
     mesh.receiveShadow = true
     mesh.frustumCulled = false
@@ -210,6 +219,7 @@ export function createPlant(id: SpeciesId, colorId?: string, stage = 0): Plant {
   return {
     root,
     name: plan.name,
+    baseHeight: DISC_HEIGHT,
     heightAt: (stage) => {
       return 0.8 + (plan.height - 0.8) * grow(0.4, 4.6, pace(stage))
     },

@@ -337,6 +337,29 @@ export interface Plant extends Example {
   gardenOn?: string
 }
 
+/** Un reto conseguido. Se guarda para siempre: borrar sesiones después no quita la recompensa. */
+export interface ChallengeDone extends Example {
+  id: string
+  /** El día en que se cumplió. */
+  completedOn: string
+  /** Ya se ha enseñado en Retos. */
+  seen?: true
+}
+
+/** Una pieza puesta en el jardín. Lo que no está aquí sigue en la colección: retirar una pieza solo borra su sitio. */
+export interface GardenPiece extends Example {
+  id: string
+  /** Una planta completada, por su id. Solo puede estar una vez. */
+  plantId?: string
+  /** Un elemento decorativo del catálogo. Una vez conseguido, se puede poner tantas veces como se quiera. */
+  item?: string
+  /** Desde el centro de la primera parcela. */
+  x: number
+  z: number
+  /** Giro en radianes. */
+  turn: number
+}
+
 /** Medidas con cinta, siempre en centímetros: una por día. */
 export interface Measurement extends Example {
   day: string

@@ -9,6 +9,9 @@ import { DesignerScreen } from '@/features/designer/DesignerScreen'
 import { ExerciseScreen } from '@/features/exercises/ExerciseScreen'
 import { MuscleMapScreen } from '@/features/exercises/MuscleMapScreen'
 import { LibraryScreen } from '@/features/exercises/LibraryScreen'
+import { ChallengesScreen } from '@/features/challenges/ChallengesScreen'
+import { CollectionScreen } from '@/features/garden/CollectionScreen'
+import { DecorateScreen } from '@/features/garden/DecorateScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
@@ -54,6 +57,9 @@ function Screens() {
         <Route path="/progreso/peso" element={<BodyWeightScreen />} />
         <Route path="/progreso/:id" element={<ExerciseProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
+        <Route path="/jardin/decorar" element={<DecorateScreen />} />
+        <Route path="/jardin/coleccion" element={<CollectionScreen />} />
+        <Route path="/jardin/retos" element={<ChallengesScreen />} />
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />
         <Route path="/perfil/apariencia" element={<AppearanceScreen />} />

@@ -48,7 +48,7 @@ function GoalPrompt({ weekStart, text }: { weekStart: Cultivation['weekStart']; 
   )
 }
 
-function Choosing({ cultivation: { garden, completed, goal, weekStart } }: { cultivation: Cultivation }) {
+function Choosing({ cultivation: { garden, unlocks, goal, weekStart } }: { cultivation: Cultivation }) {
   const [chosen, setChosen] = useState<SpeciesId>(SPECIES_IDS[0])
   const [colorId, setColor] = useState(plantColors[chosen][0].id)
   const [confirming, setConfirming] = useState(false)
@@ -71,7 +71,7 @@ function Choosing({ cultivation: { garden, completed, goal, weekStart } }: { cul
           {about}. Florece con {plural(weeks, 'semana', 'semanas')} de objetivo cumplido, seguidas o no.
         </p>
       </div>
-      <SpeciesPicker value={chosen} completed={completed} onChange={choose} />
+      <SpeciesPicker value={chosen} unlocks={unlocks} onChange={choose} />
       <section className={css.color}>
         <h2>Color</h2>
         <p>Se nota desde el brote, y del todo al florecer.</p>
@@ -125,12 +125,12 @@ function nextStep(plant: Plant, growth: Growth, goal: number, weekDone: boolean)
 }
 
 function Growing({ cultivation }: { cultivation: Cultivation & { current: { plant: Plant; growth: Growth } } }) {
-  const { current, garden, completed, goal, weekDone, weekStart } = cultivation
+  const { current, garden, unlocks, goal, weekDone, weekStart } = cultivation
   const { plant, growth } = current
   const { name } = species[plant.species]
   const navigate = useNavigate()
   const done = growth.completedOn
-  const unlocked = plant.completedOn ? SPECIES_IDS[FIRST_SPECIES + completed - 1] : undefined
+  const unlocked = plant.completedOn ? SPECIES_IDS[FIRST_SPECIES + unlocks - 1] : undefined
 
   const toGarden = () =>
     void moveToGarden(plant.id).then(() => {

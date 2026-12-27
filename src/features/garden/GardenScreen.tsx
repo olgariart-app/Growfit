@@ -1,106 +1,88 @@
-import { HandGrabbing, Trophy } from '@phosphor-icons/react'
+import { PaintBrushBroad, Plant as PlantIcon, Trophy } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { SPECIES_IDS, type Plant } from '@/core/db/schema'
-import { formatDay, formatDayInText, fromDayKey } from '@/core/lib/dates'
+import { useNavigate } from 'react-router'
+import type { Plant } from '@/core/db/schema'
 import { plural } from '@/core/lib/labels'
-import { Screen, Sheet } from '@/design'
-import { useCultivation } from '@/features/growth/data'
-import { LAST_STAGE } from '@/features/growth/domain/growth'
-import { species } from '@/features/growth/domain/species'
-import { plantImage } from '@/features/growth/images'
-import { PlantView } from '@/features/growth/ui/PlantView'
-import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePreview'
-import css from './GardenScreen.module.css'
-
-const features: PlannedFeature[] = [
-  {
-    icon: HandGrabbing,
-    tone: 'main',
-    title: 'Tu composición',
-    summary: 'Coloca, mueve y gira cada elemento',
-    details: ['Plantas, árboles, rocas y caminos', 'Guardar elementos sin perderlos', 'Nuevas parcelas al avanzar'],
-  },
-  {
-    icon: Trophy,
-    tone: 'warm',
-    title: 'Retos y logros',
-    summary: 'Desbloquean decoración y especies nuevas',
-    details: ['Por constancia, por marcas y por sesiones', 'Sin penalizaciones por descansar'],
-  },
-]
-
-function PlantSheet({ plant, onClose }: { plant: Plant | null; onClose: () => void }) {
-  // Conserva la última mientras el panel se cierra.
-  const [last, setLast] = useState(plant)
-  if (plant && plant !== last) setLast(plant)
-  const name = last && species[last.species].name
-  return (
-    <Sheet open={plant !== null} onClose={onClose} title={name ?? ''}>
-      {last && (
-        <>
-          <PlantView compact species={last.species} color={last.color} size={LAST_STAGE} label={`${name} florecida, en 3D`} />
-          <p className={css.facts}>
-            Plantada el {formatDayInText(fromDayKey(last.plantedOn))}
-            {last.completedOn && ` y completada el ${formatDayInText(fromDayKey(last.completedOn))}`}. Gírala con el dedo.
-          </p>
-        </>
-      )}
-    </Sheet>
-  )
-}
+import { Button, IconTile, ListGroup, ListRow, Screen, toast } from '@/design'
+import { useChallenges } from '@/features/challenges/data'
+import { storePiece, useGarden } from './data'
+import { GardenView } from './ui/GardenView'
+import { PlantSheet } from './ui/PlantSheet'
+import css from './ui/Garden.module.css'
 
 export function GardenScreen() {
-  const cultivation = useCultivation()
+  const garden = useGarden()
+  const states = useChallenges()
+  const navigate = useNavigate()
   const [open, setOpen] = useState<Plant | null>(null)
-  if (!cultivation) {
-    return (
-      <Screen tone="white" title="Tu jardín" back="/cultivo">
-        {null}
-      </Screen>
-    )
-  }
-  const { garden } = cultivation
-  const missing = SPECIES_IDS.filter((id) => !garden.some((plant) => plant.species === id))
+  if (!garden || !states) return <Screen tone="white" title="Tu jardín" back="/cultivo">{null}</Screen>
+  const { plants, pieces, unlocked } = garden
+  const done = states.filter((state) => state.done)
+  const fresh = done.filter((state) => !state.done?.seen).length
+  const next = states.filter((state) => !state.done).sort((a, b) => b.progress / b.challenge.target - a.progress / a.challenge.target)[0]
 
   return (
     <Screen
       tone="white"
       title="Tu jardín"
       subtitle={
-        garden.length > 0
-          ? `${plural(garden.length, 'planta completada', 'plantas completadas')}. ${garden.length === 1 ? 'Se queda' : 'Se quedan'} aquí para siempre.`
-          : 'Aquí se quedarán para siempre las plantas que completes.'
+        plants.length > 0
+          ? 'Gíralo con un dedo y acércate con dos. Toca una planta para verla sola.'
+          : 'Aquí vivirán las plantas que completes. Puedes ir preparándolo.'
       }
       back="/cultivo"
     >
-      {garden.length > 0 && (
-        <ul className={css.grid} aria-label="Plantas de tu jardín">
-          {garden.map((plant) => (
-            <li key={plant.id}>
-              <button type="button" className={css.card} onClick={() => setOpen(plant)}>
-                <img src={plantImage(plant.species, plant.color)} alt="" width={400} height={400} />
-                <strong>{species[plant.species].name}</strong>
-                {plant.completedOn && <span>{formatDay(fromDayKey(plant.completedOn))}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {missing.length > 0 && (
-        <section className={css.missing}>
-          <h2>Por conseguir</h2>
-          <ul>
-            {missing.map((id) => (
-              <li key={id}>
-                <img src={plantImage(id)} alt="" width={400} height={400} />
-                <span>{species[id].name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <FeaturePreview phase={5} intro="Podrás colocar tus plantas en una parcela en 3D." features={features} />
-      <PlantSheet plant={open} onClose={() => setOpen(null)} />
+      <GardenView
+        className={css.view}
+        garden={garden}
+        label={`Tu jardín en 3D, con ${plural(pieces.length, 'pieza', 'piezas')}`}
+        onTap={(id) => {
+          const plantId = pieces.find((piece) => piece.id === id)?.plantId
+          const plant = plants.find((one) => one.id === plantId)
+          if (plant) setOpen(plant)
+        }}
+      />
+      <Button block size="large" icon={<PaintBrushBroad size={21} weight="fill" />} onClick={() => void navigate('/jardin/decorar')}>
+        Decorar
+      </Button>
+      <ListGroup>
+        <ListRow
+          icon={
+            <IconTile tone="warm">
+              <Trophy size={22} weight="duotone" />
+            </IconTile>
+          }
+          label="Retos"
+          detail={
+            fresh > 0
+              ? plural(fresh, 'reto nuevo conseguido', 'retos nuevos conseguidos')
+              : next
+                ? `${next.challenge.name}: ${next.progress} de ${next.challenge.target}`
+                : 'Los has conseguido todos'
+          }
+          to="/jardin/retos"
+        />
+        <ListRow
+          icon={
+            <IconTile tone="main">
+              <PlantIcon size={22} weight="duotone" />
+            </IconTile>
+          }
+          label="Colección"
+          detail={`${plural(plants.length, 'planta', 'plantas')} y ${plural(unlocked.items.length, 'elemento', 'elementos')}`}
+          to="/jardin/coleccion"
+        />
+      </ListGroup>
+      <PlantSheet
+        plant={open}
+        placed
+        onToggle={(plant) => {
+          setOpen(null)
+          const piece = pieces.find(({ plantId }) => plantId === plant.id)
+          if (piece) void storePiece(piece.id).then(() => toast.success('Guardada en tu colección'), () => toast.error('No se ha podido guardar el cambio.'))
+        }}
+        onClose={() => setOpen(null)}
+      />
     </Screen>
   )
 }

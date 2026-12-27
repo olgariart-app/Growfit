@@ -70,3 +70,18 @@ it('actualiza una base de la versión 4 y añade el peso corporal', async () => 
   expect(await current.bodyWeights.count()).toBe(0)
   await current.delete()
 })
+
+it('actualiza una base de la versión 7 y coloca las plantas que ya estaban en el jardín', async () => {
+  const name = 'test-migration-7'
+  const old = new Dexie(name)
+  old.version(7).stores({ settings: 'id', sessions: 'id, day', plants: 'id', measurements: 'day' })
+  const plant = { species: 'tulip', plantedOn: '2026-08-01', weeks: 6, spent: [], seen: 5, completedOn: '2026-09-20' }
+  await old.table('plants').bulkPut([{ ...plant, id: 'a', gardenOn: '2026-09-21' }, { ...plant, id: 'b' }])
+  old.close()
+
+  const current = new GrowfitDatabase(name)
+  expect(await current.plants.count()).toBe(2)
+  expect((await current.gardenPieces.toArray()).map(({ id, plantId }) => [id, plantId])).toEqual([['planta-a', 'a']])
+  expect(await current.challenges.count()).toBe(0)
+  await current.delete()
+})

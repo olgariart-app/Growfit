@@ -2,6 +2,7 @@ import type {
   BodyRow,
   BodyWeight,
   Exercise,
+  GardenPiece,
   Goal,
   Measurement,
   Pause,
@@ -17,6 +18,7 @@ import type {
 import { DEFAULT_TRAINING } from '@/core/db/schema'
 import { addDays, startOfWeek, toDayKey } from '@/core/lib/dates'
 import { roundWeight } from '@/core/lib/units'
+import type { ItemId } from '@/features/garden/domain/catalog'
 import { growthOf } from '@/features/growth/domain/growth'
 import { species } from '@/features/growth/domain/species'
 import { combine, combinedName, type Group } from '@/features/templates/domain/templates'
@@ -31,8 +33,47 @@ export interface Examples {
   sessions: Session[]
   bodyWeights: BodyWeight[]
   plants: Plant[]
+  gardenPieces: GardenPiece[]
   measurements: Measurement[]
 }
+
+/** Solo con lo que desbloquean los retos que cumplen los propios ejemplos. Los giros van en grados. */
+const GARDEN: [item: ItemId, x: number, z: number, turn?: number][] = [
+  ...[8.4, 7.4, 6.4, 5.4, 4.4, 3.4, 2.4].map((z): [ItemId, number, number] => ['gravel', 3, z]),
+  ['bench', 3, 1],
+  ['lantern', 1.9, 1.2],
+  ['lantern', 4.1, 6.2],
+  ['cherry', 5, -1],
+  ['cherry', -1.6, 3.6, 120],
+  ['olive', -1.6, -1.5],
+  ['pine', 1, -2],
+  ['pine', -0.3, -0.4, 70],
+  ['pine', 7.9, -2, 200],
+  ['bush', 6.4, -1.9],
+  ['bush', -2.2, 1.2, 60],
+  ['flower-bush', 2, -0.8],
+  ['flower-bush', 4.3, 1.4, 90],
+  ['pond', 6.6, 2.4, 20],
+  ['rocks', 8, 0.9, -30],
+  ['rock', 5, 3.4, 40],
+  ['bluebells', 7.8, 4],
+  ['bluebells', 8.3, 3.2, 80],
+  ['mushrooms', -0.6, 1],
+  ['birdbath', 0.2, 6.2],
+  ['daisies', 1.2, 7],
+  ['daisies', -0.9, 7],
+  ['daisies', 0.4, 5.1, 50],
+  ['planter', 6.4, 5.4],
+  ['clay-pot', 4.1, 8],
+  ['clay-pot', 1.9, 8, 60],
+  ['stepping-stones', 7.1, 6.8, 30],
+  ['stepping-stones', 6.2, 7.5, 75],
+  ...[7.8, 6.8, 5.8].map((z): [ItemId, number, number, number] => ['fence', -2.5, z, 90]),
+]
+const GARDEN_PLANTS: [x: number, z: number][] = [
+  [1.4, 3.7],
+  [7.9, 7.9],
+]
 
 const DAYS = 290
 const WEEKS = Math.ceil(DAYS / 7)
@@ -182,6 +223,15 @@ export function buildExamples(now: Date, exercises: Map<string, Exercise>): Exam
     schedule: plan.map(({ weekday, routine }) => ({ weekday, routineId: routine.id, example })),
     goals,
     plants,
+    gardenPieces: [
+      ...plants
+        .filter(({ gardenOn }) => gardenOn)
+        .flatMap(({ id }, index) => {
+          const spot = GARDEN_PLANTS[index]
+          return spot ? [{ id: `planta-${id}`, plantId: id, x: spot[0], z: spot[1], turn: Math.PI / 4, example } as const] : []
+        }),
+      ...GARDEN.map(([item, x, z, degrees = 0], index) => ({ id: `ejemplo-pieza-${index + 1}`, item, x, z, turn: (degrees * Math.PI) / 180, example })),
+    ],
     pauses: [
       { id: 'ejemplo-pausa', reason: 'travel', from: toDayKey(pausedFrom), to: toDayKey(addDays(pausedFrom, 6)), example },
     ],

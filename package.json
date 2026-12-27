@@ -1,7 +1,7 @@
 {
   "name": "growfit",
   "private": true,
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -14,7 +14,7 @@
     "lint": "oxlint src scripts",
     "test": "vitest run",
     "assets": "node scripts/generate-assets.mjs",
-    "images:plants": "node scripts/plant-images.mjs"
+    "images:models": "node scripts/model-images.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",

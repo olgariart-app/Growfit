@@ -1,0 +1,112 @@
+.stage {
+  position: absolute;
+  inset: calc(var(--safe-top) + 96px) 0 calc(max(var(--safe-bottom), var(--s4)) + 150px);
+}
+
+.panel {
+  border-radius: 28px;
+  background: var(--fill-white-card);
+  box-shadow: var(--e3, var(--e2));
+}
+
+.shelf {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+}
+
+.kinds,
+.options {
+  display: flex;
+  gap: var(--s2);
+  padding: 2px var(--s4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.kinds::-webkit-scrollbar,
+.options::-webkit-scrollbar {
+  display: none;
+}
+
+.kinds button {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.kinds button[aria-pressed='true'] {
+  background: var(--fill-tint);
+  color: var(--accent-ink);
+}
+
+.options li {
+  flex: 0 0 84px;
+}
+
+.options button,
+.more {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  min-height: 98px;
+  border-radius: 18px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.options button:active {
+  transform: scale(0.94);
+}
+
+.options img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+}
+
+.more {
+  align-content: center;
+  padding: var(--s2);
+  color: var(--accent-ink);
+}
+
+.empty {
+  display: grid;
+  align-items: center;
+  min-height: 102px;
+  padding: 0 var(--s5);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.tools {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+
+.tools strong {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.tools > div > :last-child {
+  margin-left: auto;
+}

@@ -6,7 +6,7 @@
 - **Color (0.18.0):** cuatro por especie (`growth/domain/colors.ts`). Tiñe la yema, el tallo y las hojas desde el brote, y los pétalos al florecer.
 - **Crecer:** empieza como tierra vacía y pasa por brote, pequeña, en desarrollo, adulta y florecida. Al abrir Cultivo se ve crecer desde la última vez que se miró.
 - **Completar:** la planta espera en Cultivo hasta que se lleva al jardín. Entonces se puede plantar otra.
-- **Jardín:** colección con las plantas completadas. Al tocar una se ve en 3D. Colocarlas en una parcela llega en la fase 5.
+- **Jardín:** colección con las plantas completadas. Al tocar una se ve en 3D. Colocarlas y decorar: [fase 5](fase-5.md).
 - **Al terminar de entrenar:** el resumen avisa si la planta ha crecido.
 
 ## Reglas
@@ -22,7 +22,7 @@
 - `growth/domain`: reglas, sin interfaz. `growth/data.ts`: lectura y cambios (tabla `plants`, versión 6 de la base).
 - `growth/plant3d`: modelos hechos por código con Three.js. Solo depende de `three` y se carga con `import()`.
 - `growth/ui/PlantView.tsx`: une la escena con React. Suelta el lienzo al salir, porque Safari limita cuántos puede haber.
-- `growth/images`: los mismos modelos como imagen, para tarjetas y siluetas. Al cambiar un modelo o un color: `npm run images:plants`.
+- `growth/images`: los mismos modelos como imagen, para tarjetas y siluetas. Al cambiar un modelo o un color: `npm run images:models`.
 
 ## Comprobaciones
 

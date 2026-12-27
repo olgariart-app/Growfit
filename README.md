@@ -12,10 +12,8 @@ Aplicación personal de entrenamiento con un jardín que crece con tu constancia
 | 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Hecha |
 | 3. Estadísticas | Comparación entre periodos, constancia, récords, series por músculo y evolución de cada ejercicio | Terminada |
 | 4. Cultivo | Seis plantas en 3D que crecen con tu objetivo semanal | Terminada |
-| 5. Jardín | Escenario 3D, colección y recompensas | Pendiente |
+| 5. Jardín | Escenario 3D, colección, retos y recompensas | Terminada |
 | 6. Acabado | Rendimiento, pruebas en iPhone y revisión final | Pendiente |
-
-Lo que aún no existe aparece en la app marcado con «Llega en la fase N».
 
 ## Instalar en el iPhone
 
@@ -54,6 +52,7 @@ La ruta base se toma del nombre del repositorio. Al publicar una versión nueva 
 - [Fase 2: qué incluye y cómo se comprobó](docs/fase-2.md)
 - [Fase 3: qué incluye y cómo se comprobó](docs/fase-3.md)
 - [Fase 4: qué incluye y cómo se comprobó](docs/fase-4.md)
+- [Fase 5: qué incluye y cómo se comprobó](docs/fase-5.md)
 
 ## Ilustraciones
 

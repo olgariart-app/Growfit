@@ -8,14 +8,14 @@ import css from './SpeciesPicker.module.css'
 
 interface SpeciesPickerProps {
   value: SpeciesId
-  /** Plantas completadas hasta ahora. */
-  completed: number
+  /** Plantas completadas y especies ganadas en retos. */
+  unlocks: number
   onChange: (id: SpeciesId) => void
 }
 
 /** Las que faltan por desbloquear se ven como siluetas y dicen qué piden. */
-export function SpeciesPicker({ value, completed, onChange }: SpeciesPickerProps) {
-  const unlocked = unlockedSpecies(completed)
+export function SpeciesPicker({ value, unlocks, onChange }: SpeciesPickerProps) {
+  const unlocked = unlockedSpecies(unlocks)
   return (
     <ul className={css.grid} aria-label="Plantas">
       {SPECIES_IDS.map((id) => {
@@ -28,7 +28,7 @@ export function SpeciesPicker({ value, completed, onChange }: SpeciesPickerProps
               <strong>
                 <LockSimple size={14} weight="fill" aria-label="Bloqueada" /> {name}
               </strong>
-              <span>Completa {plural(plantsToUnlock(id) - completed, 'planta', 'plantas')} más</span>
+              <span>Completa {plural(plantsToUnlock(id) - unlocks, 'planta', 'plantas')} más</span>
             </li>
           )
         }

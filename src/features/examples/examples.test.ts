@@ -2,6 +2,9 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { GrowfitDatabase } from '@/core/db/database'
 import { saveProfile } from '@/core/db/settings'
 import { duplicateRoutine } from '@/features/routines/data'
+import { isItem } from '@/features/garden/domain/catalog'
+import { fits } from '@/features/garden/domain/placement'
+import { unlockedBy } from '@/features/challenges/domain/challenges'
 import { hasExamples, removeExamples, resetWithExamples } from './data'
 
 let database: GrowfitDatabase
@@ -27,6 +30,15 @@ it('al empezar de nuevo sustituye todo por ejemplos marcados', async () => {
   expect(plants.filter(({ gardenOn }) => gardenOn)).toHaveLength(2)
   expect(plants.filter(({ gardenOn }) => !gardenOn)).toHaveLength(1)
   expect(sessions.every(({ day, finishedAt }) => day < '2026-12-27' && finishedAt)).toBe(true)
+})
+
+it('el jardín de ejemplo solo usa lo conseguido y todo cabe', async () => {
+  await resetWithExamples(now, database)
+  const pieces = await database.gardenPieces.toArray()
+  const unlocked = unlockedBy(await database.challenges.toArray())
+  expect(pieces.filter(({ plantId }) => plantId)).toHaveLength(2)
+  expect(pieces.filter(({ item }) => isItem(item) && !unlocked.items.includes(item))).toEqual([])
+  expect(pieces.filter((piece) => !fits(piece, pieces, unlocked.plots)).map(({ id, item, plantId }) => [id, item ?? plantId])).toEqual([])
 })
 
 it('al quitarlos no queda nada si no se apuntó nada', async () => {

@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { eraseData } from '@/core/backup/backup'
 import { db, type GrowfitDatabase } from '@/core/db/database'
+import { markChallengesSeen, settleChallenges } from '@/features/challenges/data'
 import { readExercises } from '@/features/exercises/data'
+import { pruneGarden } from '@/features/garden/data'
 import { buildExamples } from './domain/examples'
 
 const isExample = (row: { example?: true }) => row.example === true
@@ -12,6 +14,9 @@ export async function resetWithExamples(now = new Date(), database: GrowfitDatab
     await eraseData(database)
     const examples = buildExamples(now, await readExercises(database))
     for (const [table, rows] of Object.entries(examples)) await database.table(table).bulkAdd(rows)
+    // Los retos salen de esas mismas sesiones, y no se anuncian como recién conseguidos.
+    await settleChallenges(now, database)
+    await markChallengesSeen(database)
   })
 }
 
@@ -24,6 +29,7 @@ export async function removeExamples(database: GrowfitDatabase = db) {
     const orphan = ({ routineId }: { routineId: string | null }) => routineId !== null && !routines.has(routineId)
     await database.schedule.filter(orphan).delete()
     await database.dayPlans.filter(orphan).delete()
+    await pruneGarden(database)
   })
 }
 

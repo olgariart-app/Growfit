@@ -21,7 +21,7 @@
   flex-shrink: 0;
 }
 
-.note > span {
+.note > span:last-of-type {
   display: grid;
   flex: 1;
 }
@@ -31,7 +31,7 @@
   font-weight: 700;
 }
 
-.note > span > span {
+.note > span:last-of-type > span {
   color: var(--ink-soft);
   font-size: var(--text-small);
 }
