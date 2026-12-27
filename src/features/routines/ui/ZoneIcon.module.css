@@ -1,0 +1,22 @@
+/* Recuadro claro con el cuerpo recortado en la zona. Los colores salen de `routineStyle`. */
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 31%;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--routine-worked);
+}
+
+.icon > svg {
+  display: block;
+}
+
+.worked {
+  fill: var(--routine-worked);
+}
+
+.rest {
+  fill: var(--routine-rest);
+}

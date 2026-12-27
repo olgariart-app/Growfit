@@ -12,6 +12,7 @@ Todo está a la vista en Progreso, por mes o por año. El calendario de sesiones
 
 - **Otras actividades (0.9.0):** sesiones, tiempo y distancia de natación, senderismo o deportes. Suman sesiones y tiempo, nunca series ni volumen.
 - **Peso corporal (0.9.0):** un registro por día, con gráfica del periodo y pantalla propia para ver, corregir y borrar. Entra en las copias de seguridad. El cambio se dice sin valorarlo.
+- **Altura e índices (0.17.0):** la altura se edita en Perfil y en Peso corporal. Con el último peso da el índice de masa corporal. Con cuello, cintura y cadera se estima la grasa y la masa magra. Nada aparece hasta tener los datos que necesita.
 
 ## Cómo se calcula
 
@@ -20,6 +21,8 @@ Todo está a la vista en Progreso, por mes o por año. El calendario de sesiones
 - Una semana pertenece al mes en el que cae su día central. Las semanas en pausa no cuentan, y la que está en curso solo suma si ya está cumplida.
 - El cambio de un ejercicio va de la última vez antes del periodo a la más reciente. Primero se mira el peso; si es el mismo, las repeticiones de la mejor serie.
 - En una máquina asistida, menos ayuda es una mejora. Esa ayuda no suma volumen.
+- Índice de masa corporal: peso entre altura al cuadrado. Referencia de 18,5 a 25 para mayores de 20 años ([CDC](https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html)).
+- Grasa corporal: fórmula de la Marina de EE. UU. (Hodgdon y Beckett, 1984). Su error habitual es de 3 a 4 puntos y suele quedar por debajo de una densitometría ([comparación](https://pmc.ncbi.nlm.nih.gov/articles/PMC10282178)). La masa magra usa el peso que había el día de las medidas.
 - No hay puntuación de fuerza ni calorías: son estimaciones que no se pueden comprobar.
 
 El cálculo está en `src/features/progress/domain` y no depende de la interfaz.

@@ -14,6 +14,9 @@ export const fromUnit = (value: number, unit: WeightUnit) => (unit === 'kg' ? va
 const format = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
 export const formatWeight = (kg: number, unit: WeightUnit) => `${format.format(displayWeight(kg, unit))} ${unit}`
 
+const formatTenth = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 })
+export const formatCm = (cm: number) => `${formatTenth.format(cm)} cm`
+
 /** Salto habitual entre un peso y el siguiente en un gimnasio, en la unidad elegida. */
 export function weightStep(equipment: Equipment, kg: number, unit: WeightUnit): number {
   const value = displayWeight(kg, unit)

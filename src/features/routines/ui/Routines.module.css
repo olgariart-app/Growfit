@@ -320,7 +320,6 @@
 }
 
 .square a {
-  --drawing: var(--routine-ink);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -329,16 +328,6 @@
 
 .square a > span:first-child {
   margin-bottom: auto;
-  background: rgb(255 255 255 / 0.55);
-  color: inherit;
-}
-
-.activity {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
 }
 
 .square strong {

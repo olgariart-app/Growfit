@@ -51,7 +51,20 @@ export interface PhotoRow extends ProfilePhoto {
   id: 'photo'
 }
 
-export type SettingsRow = PreferencesRow | ProfileRow | PhotoRow | AppStateRow | TrainingProfileRow
+/** Fórmula con la que se estima la grasa corporal. Cambia las medidas que pide y dónde se toman. */
+export type BodyFormula = 'female' | 'male'
+
+/** Lo que apenas cambia. El peso y las medidas van por días, cada uno en su tabla. */
+export interface BodyProfile {
+  heightCm?: number
+  formula?: BodyFormula
+}
+
+export interface BodyRow extends BodyProfile, Example {
+  id: 'body'
+}
+
+export type SettingsRow = PreferencesRow | ProfileRow | BodyRow | PhotoRow | AppStateRow | TrainingProfileRow
 
 export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',
@@ -316,6 +329,15 @@ export interface Plant extends Example {
   completedOn?: string
   /** Desde cuándo está en el jardín. */
   gardenOn?: string
+}
+
+/** Medidas con cinta, siempre en centímetros: una por día. */
+export interface Measurement extends Example {
+  day: string
+  neckCm: number
+  waistCm: number
+  /** Solo la pide la fórmula de mujer. */
+  hipCm?: number
 }
 
 /** Peso corporal: uno por día. */

@@ -9,6 +9,11 @@
   gap: var(--s3);
 }
 
+.card header button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .card h2 {
   font-size: 1.1875rem;
 }
@@ -47,4 +52,49 @@
 .form {
   display: grid;
   gap: var(--s5);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--s4);
+  margin: var(--s4) 0 var(--s3);
+}
+
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.figures dt {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+.figures dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.figures small {
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.card .note + .note {
+  margin-top: var(--s2);
+}
+
+.card > button {
+  margin-top: var(--s4);
+}
+
+.formula {
+  display: grid;
+  gap: var(--s2);
 }

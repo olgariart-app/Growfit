@@ -46,12 +46,10 @@ export function WeightCard({ entries, period, unit }: WeightCardProps) {
               : 'Un registro por semana, a la misma hora, basta para ver la tendencia.'}
       </p>
       {trend && <WeightChart points={trend.points} unit={unit} />}
-      {entries.length > 0 && (
-        <Link to="/progreso/peso" className={css.link}>
-          Ver todos los registros
-          <CaretRight size={14} weight="bold" aria-hidden="true" />
-        </Link>
-      )}
+      <Link to="/progreso/peso" className={css.link}>
+        Registros, altura e índices
+        <CaretRight size={14} weight="bold" aria-hidden="true" />
+      </Link>
       <WeightSheet open={adding} entries={entries} unit={unit} onClose={() => setAdding(false)} />
     </Surface>
   )

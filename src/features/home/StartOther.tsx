@@ -2,12 +2,14 @@ import { CaretRight, Lightning, PersonSimpleSwim } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Exercise, Routine } from '@/core/db/schema'
+import { useTraining } from '@/core/db/settings'
 import { toDayKey } from '@/core/lib/dates'
 import { IconTile, ListGroup, ListRow, Sheet } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
-import { ActivityIcon } from '@/features/activities/ui/ActivityIcon'
-import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { routineMinutes } from '@/features/routines/domain/routine'
+import { routineColors } from '@/features/routines/domain/zones'
+import { routineStyle } from '@/features/routines/ui/routineColor'
+import { ZoneIcon } from '@/features/routines/ui/ZoneIcon'
 import { useStartSession } from '@/features/session/useStartSession'
 import css from './HomeScreen.module.css'
 
@@ -24,6 +26,8 @@ export function StartOther({ routines, today, exercises, now }: StartOtherProps)
   const navigate = useNavigate()
   const start = useStartSession()
   const [open, setOpen] = useState(false)
+  const figure = useTraining()?.bodyFigure ?? 'a'
+  const colors = routineColors(routines, exercises)
   const options = routines.filter(({ id, activity, exercises: items }) => id !== today && (activity || items.length > 0))
 
   return (
@@ -40,13 +44,9 @@ export function StartOther({ routines, today, exercises, now }: StartOtherProps)
               <ListRow
                 key={routine.id}
                 icon={
-                  routine.activity ? (
-                    <IconTile tone="main">
-                      <ActivityIcon kind={routine.activity.kind} size={24} />
-                    </IconTile>
-                  ) : (
-                    <ExerciseThumb exercise={exercises.get(routine.exercises[0]?.exerciseId ?? '')} size={44} />
-                  )
+                  <span className={css.mark} style={routineStyle(colors.get(routine.id) ?? { tint: null, shade: 0 })}>
+                    <ZoneIcon routine={routine} exercises={exercises} figure={figure} size={48} />
+                  </span>
                 }
                 label={routine.name}
                 detail={routine.activity ? planText(routine.activity) : `${routineMinutes(routine.exercises)} min aprox.`}

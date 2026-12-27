@@ -9,21 +9,20 @@ import {
 } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router'
-import { MUSCLE_GROUPS, type Exercise, type Routine } from '@/core/db/schema'
+import { MUSCLE_GROUPS, type Exercise, type Routine, type TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
 import { Button, Screen, toast } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
-import { ActivityIcon } from '@/features/activities/ui/ActivityIcon'
 import { useExercises } from '@/features/exercises/data'
 import { BodyShape } from '@/features/exercises/map/BodyShape'
-import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { createRoutine, usePlan, useRoutines } from '@/features/routines/data'
 import { routineMinutes } from '@/features/routines/domain/routine'
 import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
 import { routineColors, routineZone, zoneNames, type RoutineColor } from '@/features/routines/domain/zones'
 import { PlanCalendar } from '@/features/routines/ui/PlanCalendar'
 import { routineStyle } from '@/features/routines/ui/routineColor'
+import { ZoneIcon } from '@/features/routines/ui/ZoneIcon'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
 
@@ -33,10 +32,11 @@ interface RoutineCardProps {
   routine: Routine
   color: RoutineColor
   exercises: Map<string, Exercise>
+  figure: TrainingProfile['bodyFigure']
   onDelete: () => void
 }
 
-function RoutineCard({ routine, color, exercises, onDelete }: RoutineCardProps) {
+function RoutineCard({ routine, color, exercises, figure, onDelete }: RoutineCardProps) {
   const { activity, exercises: items } = routine
   const detail = activity
     ? planText(activity)
@@ -46,13 +46,7 @@ function RoutineCard({ routine, color, exercises, onDelete }: RoutineCardProps) 
   return (
     <li className={css.square} style={routineStyle(color)}>
       <Link to={`/entrenamientos/rutina/${routine.id}`}>
-        {activity ? (
-          <span className={css.activity}>
-            <ActivityIcon kind={activity.kind} size={32} />
-          </span>
-        ) : (
-          <ExerciseThumb exercise={exercises.get(items[0]?.exerciseId ?? '')} size={62} />
-        )}
+        <ZoneIcon routine={routine} exercises={exercises} figure={figure} />
         <strong>{routine.name}</strong>
         <span>{detail}</span>
       </Link>
@@ -121,6 +115,7 @@ export function TrainingScreen() {
                 routine={routine}
                 color={colors.get(routine.id) ?? { tint: null, shade: 0 }}
                 exercises={exercises.map}
+                figure={training.bodyFigure}
                 onDelete={() => setDeleting(routine)}
               />
             ))}

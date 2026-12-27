@@ -5,6 +5,7 @@ import {
   DEFAULT_TRAINING,
   PALETTES,
   type AppStateRow,
+  type BodyProfile,
   type Preferences,
   type Profile,
   type ProfileRow,
@@ -50,6 +51,18 @@ export async function saveProfile(profile: Profile, database: GrowfitDatabase = 
   await database.settings.put(row)
 }
 
+export async function readBody(database: GrowfitDatabase = db): Promise<BodyProfile> {
+  const row = await database.settings.get('body')
+  return row?.id === 'body' ? { heightCm: row.heightCm, formula: row.formula } : {}
+}
+
+export async function saveBody(changes: BodyProfile, database: GrowfitDatabase = db) {
+  await database.transaction('rw', database.settings, async () => {
+    const current = await readBody(database)
+    await database.settings.put({ ...current, ...changes, id: 'body' })
+  })
+}
+
 export async function readTraining(database: GrowfitDatabase = db): Promise<TrainingProfile> {
   const row = await database.settings.get('training')
   if (row?.id !== 'training') return DEFAULT_TRAINING
@@ -77,4 +90,5 @@ export const cleanUsername = (text: string) =>
 export const usePreferences = () => useLiveQuery(() => readPreferences(), [])
 export const useAppState = () => useLiveQuery(() => readAppState(), [])
 export const useProfile = () => useLiveQuery(() => readProfile(), [])
+export const useBody = () => useLiveQuery(() => readBody(), [])
 export const useTraining = () => useLiveQuery(() => readTraining(), [])

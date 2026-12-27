@@ -5,6 +5,7 @@ import type {
   Exercise,
   ExerciseNote,
   Goal,
+  Measurement,
   Pause,
   Plant,
   Routine,
@@ -28,6 +29,7 @@ export class GrowfitDatabase extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>
   bodyWeights!: EntityTable<BodyWeight, 'day'>
   plants!: EntityTable<Plant, 'id'>
+  measurements!: EntityTable<Measurement, 'day'>
   exerciseNotes!: EntityTable<ExerciseNote, 'id'>
 
   constructor(name = DB_NAME) {
@@ -67,6 +69,11 @@ export class GrowfitDatabase extends Dexie {
     // Fase 4. El crecimiento no se guarda: se calcula desde las sesiones.
     this.version(6).stores({
       plants: 'id',
+    })
+
+    // Medidas para estimar la grasa corporal. La altura va en `settings`, en la fila «body».
+    this.version(7).stores({
+      measurements: 'day',
     })
   }
 }

@@ -7,16 +7,17 @@ import {
   Image,
   Palette,
   PencilSimple,
+  Ruler,
   Scales,
   Target,
   type Icon,
 } from '@phosphor-icons/react'
 import { useState, type ReactNode } from 'react'
 import type { Preferences, WeekStart, WeightUnit } from '@/core/db/schema'
-import { savePreferences, useAppState, usePreferences, useProfile, useTraining } from '@/core/db/settings'
+import { savePreferences, useAppState, useBody, usePreferences, useProfile, useTraining } from '@/core/db/settings'
 import { formatDay, fromDayKey, startOfWeek } from '@/core/lib/dates'
 import { levelNames, objectiveNames, paletteNames, themeNames } from '@/core/lib/labels'
-import { formatWeight } from '@/core/lib/units'
+import { formatCm, formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { isStandalone } from '@/core/pwa/platform'
 import { IconButton, ListRow, Screen, SegmentedControl, Surface, toast, type Option } from '@/design'
@@ -25,6 +26,7 @@ import { goalForWeek } from '@/features/goals/domain/goals'
 import { goalText } from '@/features/goals/ui/GoalEditor'
 import { ReportSheet } from '@/features/report/ReportSheet'
 import { useBodyWeights } from '@/features/weight/data'
+import { HeightSheet } from '@/features/weight/ui/HeightSheet'
 import { CreditsSheet } from './CreditsSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallSheet } from './InstallSheet'
@@ -84,7 +86,9 @@ function PersonalCard({ preferences: { weekStart, weightUnit } }: { preferences:
   const training = useTraining()
   const goals = useGoals()
   const weight = useBodyWeights()?.at(-1)
-  if (!training || !goals) return null
+  const body = useBody()
+  const [measuring, setMeasuring] = useState(false)
+  if (!training || !goals || !body) return null
   const goal = goalForWeek(goals, startOfWeek(now, weekStart))
   return (
     <Card title="Perfil personal">
@@ -100,6 +104,13 @@ function PersonalCard({ preferences: { weekStart, weightUnit } }: { preferences:
         detail={weight ? `${formatWeight(weight.weightKg, weightUnit)}, ${formatDay(fromDayKey(weight.day))}` : 'Sin registros'}
         to="/progreso/peso"
       />
+      <ListRow
+        icon={row(Ruler)}
+        label="Altura"
+        detail={body.heightCm ? formatCm(body.heightCm) : 'Sin indicar'}
+        onClick={() => setMeasuring(true)}
+      />
+      <HeightSheet open={measuring} heightCm={body.heightCm} onClose={() => setMeasuring(false)} />
     </Card>
   )
 }

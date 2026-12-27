@@ -162,6 +162,12 @@
   transform: scale(0.98);
 }
 
+.mark {
+  display: grid;
+  border-radius: 15px;
+  background: var(--routine);
+}
+
 /* Toda la tarjeta abre la rutina; el botón queda por encima. */
 .cover {
   position: absolute;

@@ -1,7 +1,9 @@
 import type {
+  BodyRow,
   BodyWeight,
   Exercise,
   Goal,
+  Measurement,
   Pause,
   Plant,
   ProfileRow,
@@ -21,7 +23,7 @@ import { combine, combinedName, type Group } from '@/features/templates/domain/t
 import { timesOn } from '@/features/session/domain/session'
 
 export interface Examples {
-  settings: ProfileRow[]
+  settings: (ProfileRow | BodyRow)[]
   routines: Routine[]
   schedule: ScheduleDay[]
   goals: Goal[]
@@ -29,6 +31,7 @@ export interface Examples {
   sessions: Session[]
   bodyWeights: BodyWeight[]
   plants: Plant[]
+  measurements: Measurement[]
 }
 
 const DAYS = 290
@@ -171,7 +174,10 @@ export function buildExamples(now: Date, exercises: Map<string, Exercise>): Exam
   })
 
   return {
-    settings: [{ id: 'profile', name: 'Alex', username: 'alex.ejemplo', example }],
+    settings: [
+      { id: 'profile', name: 'Alex', username: 'alex.ejemplo', example },
+      { id: 'body', heightCm: 168, formula: 'female', example },
+    ],
     routines: [...gym, swim],
     schedule: plan.map(({ weekday, routine }) => ({ weekday, routineId: routine.id, example })),
     goals,
@@ -180,6 +186,13 @@ export function buildExamples(now: Date, exercises: Map<string, Exercise>): Exam
       { id: 'ejemplo-pausa', reason: 'travel', from: toDayKey(pausedFrom), to: toDayKey(addDays(pausedFrom, 6)), example },
     ],
     sessions,
+    measurements: [240, 160, 80, 6].map((ago, index) => ({
+      day: toDayKey(addDays(now, -ago)),
+      neckCm: 32.5,
+      waistCm: 76 - index * 0.7,
+      hipCm: 99 - index * 0.4,
+      example,
+    })),
     bodyWeights: Array.from({ length: Math.floor(DAYS / 9) }, (_, index) => ({
       day: toDayKey(addDays(first, index * 9 + 5)),
       weightKg: Math.round((68 - index * 0.11 + noise(index) * 0.8) * 10) / 10,

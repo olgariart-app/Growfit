@@ -5,6 +5,7 @@ import { formatDay, fromDayKey } from '@/core/lib/dates'
 import { formatWeight } from '@/core/lib/units'
 import { Button, ListGroup, ListRow, Screen, Surface } from '@/design'
 import { useBodyWeights } from './data'
+import { BodyIndexes } from './ui/BodyIndexes'
 import { WeightChart } from './ui/WeightChart'
 import { WeightSheet } from './ui/WeightSheet'
 import css from './ui/Weight.module.css'
@@ -31,7 +32,8 @@ export function BodyWeightScreen() {
           <Surface className={css.card}>
             <WeightChart points={entries} unit={unit} />
           </Surface>
-          <ListGroup title="Registros" note="Toca uno para corregirlo o borrarlo.">
+          <BodyIndexes entries={entries} unit={unit} />
+          <ListGroup title="Pesos apuntados" note="Toca uno para corregirlo o borrarlo.">
             {entries.toReversed().map((entry) => (
               <ListRow
                 key={entry.day}
@@ -43,7 +45,10 @@ export function BodyWeightScreen() {
           </ListGroup>
         </>
       ) : (
-        <p className={css.note}>Aún no hay registros.</p>
+        <>
+          <p className={css.note}>Aún no hay registros.</p>
+          <BodyIndexes entries={entries} unit={unit} />
+        </>
       )}
       <WeightSheet open={sheet !== null} entries={entries} unit={unit} editing={sheet?.editing} onClose={() => setSheet(null)} />
     </Screen>
