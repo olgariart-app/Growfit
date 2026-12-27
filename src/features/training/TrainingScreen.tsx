@@ -3,17 +3,17 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { MUSCLE_GROUPS, type Exercise, type Routine } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
-import { plural } from '@/core/lib/labels'
 import { useNow } from '@/core/lib/useNow'
-import { Button, IconButton, IconTile, ListGroup, ListRow, Screen, toast } from '@/design'
+import { Button, IconTile, ListGroup, ListRow, Screen, toast } from '@/design'
 import { useExercises } from '@/features/exercises/data'
 import { BodyShape } from '@/features/exercises/map/BodyShape'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
-import { routineColor } from '@/features/routines/domain/calendar'
 import { createRoutine, usePlan, useRoutines } from '@/features/routines/data'
 import { routineMinutes } from '@/features/routines/domain/routine'
 import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
+import { routineColors, zoneNames, type RoutineColor } from '@/features/routines/domain/zones'
 import { PlanCalendar } from '@/features/routines/ui/PlanCalendar'
+import { routineStyle } from '@/features/routines/ui/routineColor'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
 import { useStartSession } from '@/features/session/useStartSession'
@@ -22,44 +22,35 @@ const everyMuscle = Object.fromEntries(MUSCLE_GROUPS.map((muscle) => [muscle, 0.
 
 interface RoutineCardProps {
   routine: Routine
-  /** Número de su color en el calendario. */
-  color: number
+  color: RoutineColor
   exercises: Map<string, Exercise>
   onDelete: () => void
 }
 
 function RoutineCard({ routine, color, exercises, onDelete }: RoutineCardProps) {
+  const { length } = routine.exercises
   return (
-    <div className={css.card}>
-      <Link to={`/entrenamientos/rutina/${routine.id}`} className={css.cardMain}>
-        <span className={css.cardArt}>
-          <ExerciseThumb exercise={exercises.get(routine.exercises[0]?.exerciseId ?? '')} size={70} />
-          <i style={{ background: `var(--routine-${color})` }} />
-        </span>
-        <span className={css.cardText}>
-          <strong>{routine.name}</strong>
-          <span>
-            {routine.exercises.length === 0
-              ? 'Sin ejercicios todavía'
-              : `${plural(routine.exercises.length, 'ejercicio', 'ejercicios')}, ${routineMinutes(routine.exercises)} min`}
-          </span>
-        </span>
+    <li className={css.square} style={routineStyle(color)}>
+      <Link to={`/entrenamientos/rutina/${routine.id}`}>
+        <ExerciseThumb exercise={exercises.get(routine.exercises[0]?.exerciseId ?? '')} size={62} />
+        <strong>{routine.name}</strong>
+        <span>{length === 0 ? 'Sin ejercicios' : `${zoneNames[color.zone]}, ${routineMinutes(routine.exercises)}\u00a0min`}</span>
       </Link>
-      <IconButton className={css.delete} label={`Eliminar ${routine.name}`} onClick={onDelete}>
+      <button type="button" aria-label={`Eliminar ${routine.name}`} onClick={onDelete}>
         <Trash size={20} />
-      </IconButton>
-    </div>
+      </button>
+    </li>
   )
 }
 
 export function TrainingScreen() {
-  const now = useNow()
   const navigate = useNavigate()
+  const now = useNow()
   const weekStart = usePreferences()?.weekStart
+  const plan = usePlan()
   const training = useTraining()
   const sessions = useSessions()
   const routines = useRoutines()
-  const plan = usePlan()
   const exercises = useExercises()
   const start = useStartSession()
   const [deleting, setDeleting] = useState<Routine | null>(null)
@@ -72,18 +63,12 @@ export function TrainingScreen() {
     }
   }
 
-  if (!weekStart || !training || !sessions || !routines || !plan || !exercises) return <Screen title="Entrenar">{null}</Screen>
+  if (!weekStart || !plan || !training || !sessions || !routines || !exercises) return <Screen title="Entrenar">{null}</Screen>
+  const colors = routineColors(routines, exercises.map)
   const active = sessions.find(({ finishedAt }) => !finishedAt) ?? null
 
   return (
-    <Screen
-      title="Entrenar"
-      action={
-        <IconButton className={css.create} label="Crear rutina" onClick={() => void create()}>
-          <Plus size={24} weight="bold" />
-        </IconButton>
-      }
-    >
+    <Screen title="Entrenar">
       {active && (
         <ListGroup title="Sesión en curso">
           <ListRow
@@ -112,25 +97,34 @@ export function TrainingScreen() {
         </Link>
       </div>
 
-      <PlanCalendar now={now} weekStart={weekStart} routines={routines} plan={plan} sessions={sessions} />
+      <PlanCalendar
+        now={now}
+        weekStart={weekStart}
+        routines={routines}
+        plan={plan}
+        sessions={sessions}
+        exercises={exercises.map}
+      />
 
       <section className={css.block}>
-        <h2>Mis rutinas</h2>
-        {routines.length === 0 && <p className={css.soft}>Añade una preparada o crea la tuya desde cero.</p>}
-        {routines.map((routine) => (
-          <RoutineCard
-            key={routine.id}
-            routine={routine}
-            color={routineColor(routine, routines)}
-            exercises={exercises.map}
-            onDelete={() => setDeleting(routine)}
-          />
-        ))}
-        {routines.length === 0 && (
-          <Button variant="secondary" block icon={<Plus size={20} weight="bold" />} onClick={() => void create()}>
-            Crear rutina
+        <header className={css.blockHeader}>
+          <h2>Mis rutinas</h2>
+          <Button size="compact" icon={<Plus size={18} weight="bold" />} onClick={() => void create()}>
+            Añadir
           </Button>
-        )}
+        </header>
+        {routines.length === 0 && <p className={css.soft}>Añade una preparada o crea la tuya desde cero.</p>}
+        <ul className={css.squares}>
+          {routines.map((routine) => (
+            <RoutineCard
+              key={routine.id}
+              routine={routine}
+              color={colors.get(routine.id) ?? { zone: 'empty', shade: 0 }}
+              exercises={exercises.map}
+              onDelete={() => setDeleting(routine)}
+            />
+          ))}
+        </ul>
       </section>
 
       <nav className={css.shortcuts} aria-label="Más formas de entrenar">

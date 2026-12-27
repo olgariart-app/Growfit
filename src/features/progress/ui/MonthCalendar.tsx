@@ -1,5 +1,5 @@
 import { CaretRight } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Session, WeekStart } from '@/core/db/schema'
 import { formatLongDate, formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
@@ -12,9 +12,10 @@ interface MonthCalendarProps {
   now: Date
   weekStart: WeekStart
   sessions: Session[]
+  header?: ReactNode
 }
 
-export function MonthCalendar({ month, now, weekStart, sessions }: MonthCalendarProps) {
+export function MonthCalendar({ month, now, weekStart, sessions, header }: MonthCalendarProps) {
   const [selected, setSelected] = useState<string | null>(null)
   const today = toDayKey(now)
   const trained = new Set(sessions.map((session) => session.day))
@@ -26,6 +27,7 @@ export function MonthCalendar({ month, now, weekStart, sessions }: MonthCalendar
 
   return (
     <Surface className={css.card}>
+      {header}
       <div className={css.weekdays} aria-hidden="true">
         {weekDays(month, weekStart).map((day) => (
           <span key={day.getDay()}>{formatWeekday(day)}</span>

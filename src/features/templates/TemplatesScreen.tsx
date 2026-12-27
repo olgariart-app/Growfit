@@ -1,5 +1,5 @@
 import { CalendarCheck, CaretRight, Plus } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Routine, RoutineExercise } from '@/core/db/schema'
 import { useTraining } from '@/core/db/settings'
@@ -26,6 +26,7 @@ import {
   type Group,
   type Split,
   type Template,
+  withReps,
 } from './domain/templates'
 import css from './Templates.module.css'
 
@@ -43,7 +44,30 @@ const templateGroups: { value: Template['group']; label: string }[] = [
   ...groupOptions,
 ]
 
+type Reps = 'profile' | '8' | '12'
+const repsOptions: { value: Reps; label: string }[] = [
+  { value: 'profile', label: 'Mi perfil' },
+  { value: '8', label: '8' },
+  { value: '12', label: '12' },
+]
+
+interface RepsPickerProps {
+  value: Reps
+  onChange: (reps: Reps) => void
+}
+
+function RepsPicker({ value, onChange }: RepsPickerProps) {
+  return (
+    <div className={css.reps}>
+      <span>Repeticiones por serie</span>
+      <SegmentedControl<Reps> label="Repeticiones por serie" options={repsOptions} value={value} onChange={onChange} />
+    </div>
+  )
+}
+
 interface ViewProps {
+  /** `null` deja las que tocan por objetivo y nivel. */
+  reps: number | null
   exercises: ExerciseMap
   profile: Profile
 }
@@ -84,23 +108,25 @@ function useAddRoutine() {
   }
 }
 
-function Ready({ exercises, profile }: ViewProps) {
+function Ready({ exercises, profile, reps, picker }: ViewProps & { picker: ReactNode }) {
   const [group, setGroup] = useState<Template['group']>('full')
-  const [preview, setPreview] = useState<{ template: Template; items: RoutineExercise[] } | null>(null)
+  const [preview, setPreview] = useState<Template | null>(null)
   const add = useAddRoutine()
+  const itemsOf = (template: Template) => withReps(templateExercises(template, exercises, profile), reps)
+  const items = preview ? itemsOf(preview) : []
   return (
     <>
       <SingleChips label="Tipo de rutina" options={templateGroups} value={group} onChange={setGroup} />
       <div className={css.stack}>
         {TEMPLATES.filter((template) => template.group === group).map((template) => {
-          const items = templateExercises(template, exercises, profile)
+          const items = itemsOf(template)
           return (
             <button
               key={template.id}
               type="button"
               className={css.card}
               disabled={items.length === 0}
-              onClick={() => setPreview({ template, items })}
+              onClick={() => setPreview(template)}
             >
               <ExerciseThumb exercise={exercises.get(items[0]?.exerciseId ?? '')} size={60} />
               <span className={css.cardText}>
@@ -113,14 +139,15 @@ function Ready({ exercises, profile }: ViewProps) {
           )
         })}
       </div>
-      <Sheet open={preview !== null} onClose={() => setPreview(null)} title={preview?.template.name ?? ''}>
+      <Sheet open={preview !== null} onClose={() => setPreview(null)} title={preview?.name ?? ''}>
         {preview && (
           <>
             <p className={css.soft}>
-              {summary(preview.items)} Trabaja {joinMuscles(routineMuscles(preview.items, exercises).primary).toLowerCase()}.
+              {summary(items)} Trabaja {joinMuscles(routineMuscles(items, exercises).primary).toLowerCase()}.
             </p>
-            <Items items={preview.items} exercises={exercises} />
-            <Button block icon={<Plus size={20} weight="bold" />} onClick={() => void add(preview.template.name, preview.items)}>
+            {picker}
+            <Items items={items} exercises={exercises} />
+            <Button block icon={<Plus size={20} weight="bold" />} onClick={() => void add(preview.name, items)}>
               Añadir a mis rutinas
             </Button>
           </>
@@ -130,10 +157,10 @@ function Ready({ exercises, profile }: ViewProps) {
   )
 }
 
-function Combine({ exercises, profile }: ViewProps) {
+function Combine({ exercises, profile, reps }: ViewProps) {
   const [groups, setGroups] = useState<Group[]>([])
   const add = useAddRoutine()
-  const items = combine(groups, exercises, profile)
+  const items = withReps(combine(groups, exercises, profile), reps)
   const ideas = suggestions(groups)
   const pairing = pairingOf(groups)
   return (
@@ -192,14 +219,14 @@ function Combine({ exercises, profile }: ViewProps) {
   )
 }
 
-function Week({ exercises, profile, hasPlan }: ViewProps & { hasPlan: boolean }) {
+function Week({ exercises, profile, reps, hasPlan }: ViewProps & { hasPlan: boolean }) {
   const navigate = useNavigate()
   const [chosen, setChosen] = useState<Split | null>(null)
 
   const save = async (split: Split) => {
     const created = Date.now()
     const days = split.days
-      .map(({ weekday, plan }) => ({ weekday, name: splitDayName(plan), items: splitDayExercises(plan, exercises, profile) }))
+      .map(({ weekday, plan }) => ({ weekday, name: splitDayName(plan), items: withReps(splitDayExercises(plan, exercises, profile), reps) }))
       .filter(({ items }) => items.length > 0)
     const routines: Routine[] = days.map(({ name, items }, index) => ({
       id: newId(),
@@ -264,6 +291,9 @@ export function TemplatesScreen() {
   const profile = useTraining()
   const plan = usePlan()
   const [params, setParams] = useSearchParams()
+  const [choice, setChoice] = useState<Reps>('profile')
+  const reps = choice === 'profile' ? null : Number(choice)
+  const picker = <RepsPicker value={choice} onChange={setChoice} />
   const view = views.find(({ value }) => value === params.get('ver'))?.value ?? 'preparadas'
 
   return (
@@ -278,12 +308,13 @@ export function TemplatesScreen() {
         value={view}
         onChange={(next) => setParams({ ver: next }, { replace: true })}
       />
+      {picker}
       {exercises && profile && plan && (
         <>
-          {view === 'preparadas' && <Ready exercises={exercises.map} profile={profile} />}
-          {view === 'combinar' && <Combine exercises={exercises.map} profile={profile} />}
+          {view === 'preparadas' && <Ready exercises={exercises.map} profile={profile} reps={reps} picker={picker} />}
+          {view === 'combinar' && <Combine exercises={exercises.map} profile={profile} reps={reps} />}
           {view === 'semana' && (
-            <Week exercises={exercises.map} profile={profile} hasPlan={plan.schedule.length + plan.dayPlans.length > 0} />
+            <Week exercises={exercises.map} profile={profile} reps={reps} hasPlan={plan.schedule.length + plan.dayPlans.length > 0} />
           )}
         </>
       )}

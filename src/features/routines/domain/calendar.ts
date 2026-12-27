@@ -43,7 +43,3 @@ export function initials(name: string): string {
   const short = words.length > 1 ? words.map((word) => word.charAt(0)).join('') : (words[0] ?? '?')
   return short.slice(0, 3).toUpperCase()
 }
-
-/** Las rutinas creadas antes de que existiera el color usan su posición. */
-export const routineColor = (routine: Routine, routines: Routine[]) =>
-  (routine.color ?? Math.max(0, routines.indexOf(routine))) % 8

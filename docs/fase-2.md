@@ -4,14 +4,14 @@
 
 - **Biblioteca:** 79 ejercicios con dibujo, músculos, pasos, errores habituales, dificultad y material. Buscador y filtros por músculo, tipo, material, dificultad y nivel. Nota fija por ejercicio, historial y ejercicios propios.
 - **Rutinas:** crear, renombrar, duplicar, borrar y reordenar arrastrando. Series, calentamiento, repeticiones, peso, descanso y duración aproximada. El botón de eliminar está en cada tarjeta; las sesiones ya hechas se conservan.
-- **Rutinas preparadas (0.5.0):** cuerpo completo y por grupo (hombro y pecho, espalda, brazos, piernas, glúteos, abdominales y cardio), adaptadas al perfil. Sugerencias de qué grupos juntar, con el motivo, y repartos de 3, 4 y 5 días.
+- **Rutinas preparadas (0.5.0):** cuerpo completo y por grupo (hombro y pecho, espalda, brazos, piernas, glúteos, abdominales y cardio), adaptadas al perfil. Sugerencias de qué grupos juntar, con el motivo, y repartos de 3, 4 y 5 días. Se pueden fijar 8 o 12 repeticiones antes de añadirlas (0.7.0).
 - **Mapa muscular (0.5.0):** cuerpo por delante y por detrás. Tocar un músculo enseña sus ejercicios.
 - **Calendario (0.5.0):** mes completo con la rutina de cada día. Se cambia solo una fecha o todas las semanas.
 - **Diseñador:** siete preguntas y una propuesta con el motivo de cada ejercicio. Se puede cambiar o quitar cualquiera antes de guardar.
 - **Sesión:** un ejercicio en pantalla, fichas de series y dos tarjetas grandes para peso y repeticiones. Lo que se hizo la última vez junto a cada serie, peso sugerido con su motivo, descanso con aviso, cambio de ejercicio sobre la marcha, comentarios y esfuerzo. Se guarda sola y se puede retomar.
 - **Resumen:** duración, series, volumen, récords y comparación con la misma rutina. Las sesiones pasadas se pueden editar y borrar.
 - **Objetivo semanal y pausas.** Cambiar el objetivo solo afecta a las semanas siguientes.
-- **Inicio:** la semana con una tarjeta por sesión del objetivo, la rutina que toca (tocarla abre su edición) y últimas sesiones.
+- **Inicio:** la semana con una tarjeta por sesión del objetivo, la rutina que toca (tocarla abre su edición), el calendario de sesiones hechas y últimas sesiones.
 - **Progreso y PDF:** series por semana de cada músculo.
 
 ## Qué no incluye
@@ -29,7 +29,7 @@
 
 | Qué | Cómo | Resultado |
 | --- | --- | --- |
-| Sugerencias, récords, objetivos, pausas, diseñador, catálogo, plantillas, calendario, estadísticas y migración | 50 pruebas automáticas | Correcto |
+| Sugerencias, récords, objetivos, pausas, diseñador, catálogo, plantillas, calendario, estadísticas y migración | 54 pruebas automáticas | Correcto |
 | Del diseñador a la sesión terminada, pasando por rutina y plan | Chrome con tamaño de iPhone | Correcto |
 | Recargar a mitad de sesión: series y descanso siguen | Chrome con tamaño de iPhone | Correcto |
 | Editar, borrar y restaurar sesiones con una copia | Chrome con tamaño de iPhone | Correcto |

@@ -21,32 +21,13 @@ export const usePlan = () =>
     return { schedule, dayPlans }
   }, [])
 
-const PALETTE_SIZE = 8
-
-/** Da a cada rutina nueva el color menos usado. */
-async function addRoutines(routines: Routine[], database: GrowfitDatabase) {
-  const uses = Array.from({ length: PALETTE_SIZE }, () => 0)
-  const count = (color: number) => {
-    uses[color] = (uses[color] ?? 0) + 1
-  }
-  for (const { color } of await database.routines.toArray()) if (color !== undefined) count(color)
-  const colored = routines.map((routine) => {
-    const color = uses.indexOf(Math.min(...uses))
-    count(color)
-    return { ...routine, color }
-  })
-  await database.routines.bulkAdd(colored)
-}
-
 export async function createRoutine(
   name: string,
   exercises: RoutineExercise[] = [],
   database: GrowfitDatabase = db,
 ): Promise<string> {
   const id = newId()
-  await database.transaction('rw', database.routines, () =>
-    addRoutines([{ id, name, exercises, createdAt: new Date().toISOString() }], database),
-  )
+  await database.routines.add({ id, name, exercises, createdAt: new Date().toISOString() })
   return id
 }
 
@@ -72,7 +53,7 @@ export async function duplicateRoutine(id: string, database: GrowfitDatabase = d
     createdAt: new Date().toISOString(),
     exercises: routine.exercises.map((item) => ({ ...item, id: newId() })),
   }
-  await database.transaction('rw', database.routines, () => addRoutines([copy], database))
+  await database.routines.add(copy)
   return copy.id
 }
 
@@ -110,7 +91,7 @@ export async function saveProposal(
   database: GrowfitDatabase = db,
 ) {
   await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {
-    await addRoutines(routines, database)
+    await database.routines.bulkAdd(routines)
     if (!weekdays) return
     await database.dayPlans.clear()
     await database.schedule.clear()

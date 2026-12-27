@@ -2,7 +2,7 @@ import { Barbell, ChartBar, House, Plant, UserCircle, type Icon } from '@phospho
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/design'
-import { timing } from '@/design/motion'
+import { spring, timing } from '@/design/motion'
 import { isTab, tabs } from './navigation'
 import css from './TabBar.module.css'
 
@@ -36,11 +36,10 @@ export function TabBar() {
                 to={tab.path}
                 replace={active}
                 aria-current={active ? 'page' : undefined}
-                className={cx(css.tab, active && css.active, tab.path === '/cultivo' && css.growth)}
+                className={cx(css.tab, active && css.active)}
               >
-                <span className={css.icon}>
-                  <TabIcon size={tab.path === '/cultivo' ? 28 : 24} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
-                </span>
+                {active && <motion.span layoutId="tab" className={css.bubble} transition={spring.indicator} />}
+                <TabIcon size={24} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
                 <span>{tab.label}</span>
               </Link>
             )

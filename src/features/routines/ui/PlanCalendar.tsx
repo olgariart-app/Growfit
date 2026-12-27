@@ -1,14 +1,16 @@
 import { CaretLeft, CaretRight, Check } from '@phosphor-icons/react'
-import { useState, type CSSProperties } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import type { Routine, Session, WeekStart } from '@/core/db/schema'
+import type { Exercise, Routine, Session, WeekStart } from '@/core/db/schema'
 import { formatLongDate, formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
 import { weekdayNames } from '@/core/lib/labels'
 import { Button, IconButton, ListGroup, ListRow, SegmentedControl, Sheet, Surface, cx, toast } from '@/design'
 import { periodLabel, periodOf, shiftPeriod } from '@/features/progress/domain/period'
 import { sessionMinutes } from '@/features/session/domain/session'
 import { assignRoutine, planDay, resetDay, type Plan } from '../data'
-import { initials, routineColor, routineOn } from '../domain/calendar'
+import { initials, routineOn } from '../domain/calendar'
+import { routineColors, type RoutineColor } from '../domain/zones'
+import { routineStyle } from './routineColor'
 import css from './PlanCalendar.module.css'
 
 interface PlanCalendarProps {
@@ -17,6 +19,7 @@ interface PlanCalendarProps {
   routines: Routine[]
   plan: Plan
   sessions: Session[]
+  exercises: Map<string, Exercise>
 }
 
 const plural = (weekday: number) => {
@@ -24,15 +27,16 @@ const plural = (weekday: number) => {
   return name.endsWith('s') ? name : `${name}s`
 }
 
-const colorOf = (routine: Routine, routines: Routine[]) =>
-  ({
-    '--routine': `var(--routine-${routineColor(routine, routines)})`,
-    '--routine-ink': `var(--routine-ink-${routineColor(routine, routines)})`,
-  }) as CSSProperties
+type Colors = Map<string, RoutineColor>
 
-function Mark({ routine, routines }: { routine: Routine; routines: Routine[] }) {
+const colorOf = (routine: Routine, colors: Colors) => {
+  const color = colors.get(routine.id)
+  return color && routineStyle(color)
+}
+
+function Mark({ routine, colors }: { routine: Routine; colors: Colors }) {
   return (
-    <span className={css.routine} style={colorOf(routine, routines)}>
+    <span className={css.routine} style={colorOf(routine, colors)}>
       {initials(routine.name)}
     </span>
   )
@@ -42,18 +46,23 @@ type Scope = 'week' | 'day'
 
 function PlanSheet({
   date,
-  routines,
-  plan,
   onClose,
-}: Pick<PlanCalendarProps, 'routines' | 'plan'> & { date: Date | null; onClose: () => void }) {
+  ...rest
+}: Pick<PlanCalendarProps, 'routines' | 'plan'> & { colors: Colors; date: Date | null; onClose: () => void }) {
   return (
     <Sheet open={date !== null} onClose={onClose} title={date ? formatLongDate(date) : ''}>
-      {date && <PlanOptions date={date} routines={routines} plan={plan} onClose={onClose} />}
+      {date && <PlanOptions date={date} onClose={onClose} {...rest} />}
     </Sheet>
   )
 }
 
-function PlanOptions({ date, routines, plan, onClose }: Pick<PlanCalendarProps, 'routines' | 'plan'> & { date: Date; onClose: () => void }) {
+function PlanOptions({
+  date,
+  routines,
+  plan,
+  colors,
+  onClose,
+}: Pick<PlanCalendarProps, 'routines' | 'plan'> & { colors: Colors; date: Date; onClose: () => void }) {
   const [scope, setScope] = useState<Scope>('week')
   const key = toDayKey(date)
   const changed = plan.dayPlans.some(({ day }) => day === key)
@@ -85,7 +94,7 @@ function PlanOptions({ date, routines, plan, onClose }: Pick<PlanCalendarProps, 
         {routines.map((routine) => (
           <ListRow
             key={routine.id}
-            icon={<Mark routine={routine} routines={routines} />}
+            icon={<Mark routine={routine} colors={colors} />}
             label={routine.name}
             trailing={routine.id === current?.id ? <Check size={20} weight="bold" aria-label="Elegida" /> : undefined}
             onClick={() => choose(routine.id)}
@@ -107,10 +116,11 @@ function PlanOptions({ date, routines, plan, onClose }: Pick<PlanCalendarProps, 
 }
 
 /** Mes completo con la rutina de cada día. Los días pasados solo enseñan lo que se entrenó. */
-export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanCalendarProps) {
+export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercises }: PlanCalendarProps) {
   const [month, setMonth] = useState(() => periodOf('month', now))
   const [selected, setSelected] = useState(() => now)
   const [editing, setEditing] = useState<Date | null>(null)
+  const colors = useMemo(() => routineColors(routines, exercises), [routines, exercises])
   const today = toDayKey(now)
   const { start } = month
 
@@ -167,7 +177,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
               <button
                 key={key}
                 type="button"
-                style={{ ...(routine && colorOf(routine, routines)), ...(index === 0 && { gridColumnStart: offset + 1 }) }}
+                style={{ ...(routine && colorOf(routine, colors)), ...(index === 0 && { gridColumnStart: offset + 1 }) }}
                 className={cx(
                   css.day,
                   session ? css.trained : routine && css.planned,
@@ -189,7 +199,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
           <ul className={css.legend} aria-label="Rutinas de este mes">
             {visible.map((routine) => (
               <li key={routine.id}>
-                <i style={colorOf(routine, routines)} />
+                <i style={colorOf(routine, colors)} />
                 {routine.name}
               </li>
             ))}
@@ -221,7 +231,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
         </div>
         {routines.length === 0 && <p className={css.hint}>Cuando tengas una rutina podrás ponerla en los días que quieras.</p>}
       </Surface>
-      <PlanSheet date={editing} routines={routines} plan={plan} onClose={() => setEditing(null)} />
+      <PlanSheet colors={colors} date={editing} routines={routines} plan={plan} onClose={() => setEditing(null)} />
     </section>
   )
 }

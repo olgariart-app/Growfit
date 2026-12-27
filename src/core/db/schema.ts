@@ -148,7 +148,7 @@ export interface Routine {
   name: string
   exercises: RoutineExercise[]
   createdAt: string
-  /** Hueco de la paleta del calendario, de 0 a 7. Se fija al crearla para que no cambie al borrar otras. */
+  /** Sin uso desde la 0.7.0: el color sale de los músculos (`routineColors`). Sigue en copias anteriores. */
   color?: number
 }
 

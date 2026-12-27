@@ -86,6 +86,11 @@
   padding: var(--s2) var(--gutter) calc(var(--safe-bottom) + var(--s6));
 }
 
+.sheetFooter {
+  padding: var(--s3) var(--gutter) calc(max(var(--safe-bottom), var(--s3)) + var(--s1));
+  border-top: 1px solid var(--line);
+}
+
 .center {
   position: absolute;
   inset: 0;

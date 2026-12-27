@@ -1,7 +1,7 @@
 import { Copy, DotsThree, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import type { Exercise, Routine } from '@/core/db/schema'
+import type { Exercise, Routine, RoutineExercise } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { weekDays } from '@/core/lib/dates'
 import { joinMuscles, plural, weekdayNames } from '@/core/lib/labels'
@@ -153,6 +153,9 @@ export function RoutineScreen() {
   // El panel ya se ha cerrado cuando se elige el sustituto: hay que recordar a quién sustituye.
   const [swapId, setSwapId] = useState<string | null>(null)
 
+  /** Si se desmarca por error y se vuelve a marcar, recupera sus series y su peso. */
+  const removed = useRef(new Map<string, RoutineExercise>())
+
   if (routine === null) {
     return (
       <Screen title="Rutina" back="/entrenamientos">
@@ -171,7 +174,12 @@ export function RoutineScreen() {
 
   const pick = (exercise: Exercise) => {
     const fresh = newRoutineExercise(exercise, training.objective, training.level)
-    if (picking === 'add') return update((current) => [...current.exercises, fresh])
+    if (picking === 'add') {
+      const added = routine.exercises.findLast(({ exerciseId }) => exerciseId === exercise.id)
+      if (!added) return update((current) => [...current.exercises, removed.current.get(exercise.id) ?? fresh])
+      removed.current.set(exercise.id, added)
+      return update((current) => current.exercises.filter((item) => item.id !== added.id))
+    }
     // Conserva series y descanso; el peso es de otro ejercicio y no sirve.
     update((current) =>
       current.exercises.map((item) => {
@@ -226,7 +234,7 @@ export function RoutineScreen() {
           }
         />
         <Button variant="secondary" block icon={<Plus size={20} weight="bold" />} onClick={() => setPicking('add')}>
-          Añadir ejercicio
+          Añadir ejercicios
         </Button>
       </div>
 
@@ -263,7 +271,8 @@ export function RoutineScreen() {
       />
       <ExercisePicker
         open={picking !== null}
-        title={picking === 'swap' ? 'Cambiar por' : 'Añadir ejercicio'}
+        title={picking === 'swap' ? 'Cambiar por' : 'Añadir ejercicios'}
+        selected={picking === 'add' ? routine.exercises.map(({ exerciseId }) => exerciseId) : undefined}
         muscle={picking === 'swap' ? swapping?.primaryMuscle : undefined}
         onClose={() => setPicking(null)}
         onPick={pick}

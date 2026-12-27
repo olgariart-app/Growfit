@@ -40,9 +40,9 @@ export function ExerciseListEditor({ title, note, ids, onChange }: ExerciseListE
       <ExercisePicker
         open={picking}
         title={title}
-        choices={exercises.list.filter(({ id }) => !ids.includes(id))}
+        selected={ids}
         onClose={() => setPicking(false)}
-        onPick={({ id }) => onChange([...ids, id])}
+        onPick={({ id }) => onChange(ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id])}
       />
     </section>
   )

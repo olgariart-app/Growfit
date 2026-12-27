@@ -103,3 +103,24 @@
   margin: 0;
   font-weight: 600;
 }
+
+.reps {
+  display: grid;
+  gap: var(--s2);
+}
+
+.reps > span {
+  font-weight: 600;
+}
+
+.reps > div {
+  justify-self: stretch;
+}
+
+.reps label:first-child {
+  flex: 1.6;
+}
+
+.reps label {
+  flex: 1;
+}

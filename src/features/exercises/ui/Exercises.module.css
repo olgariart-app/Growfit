@@ -221,6 +221,11 @@
   font-size: var(--text-small);
 }
 
+.tick {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
 .caret {
   color: var(--ink-soft);
   opacity: 0.7;

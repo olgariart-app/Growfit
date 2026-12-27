@@ -1,39 +1,12 @@
-.dumbbell {
-  position: relative;
-  width: 128px;
-  height: 122px;
-  flex-shrink: 0;
-  /* La mancuerna asoma 8 px: nunca más allá del borde de la pantalla. */
-  margin: -6px max(-14px, calc(8px - var(--gutter))) -20px 0;
-}
-
-.dumbbell::before {
-  content: '';
-  position: absolute;
-  inset: 0 12px 4px 0;
-  border-radius: 50%;
-  background: linear-gradient(160deg, #b9b2ff, #6f7dff);
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.6),
-    0 14px 30px -10px rgb(74 53 224 / 0.6);
-}
-
-.dumbbell img {
-  position: absolute;
-  top: 10px;
-  right: -8px;
-  width: 146px;
-  height: auto;
-  filter: drop-shadow(0 12px 10px rgb(30 10 140 / 0.35));
-}
-
 /* Semana */
-.week {
+.week,
+.calendar {
   display: grid;
   gap: var(--s2);
 }
 
 .week > header,
+.calendar > header,
 .exercises > header {
   display: flex;
   align-items: center;
@@ -43,6 +16,7 @@
 }
 
 .week h2,
+.calendar h2,
 .exercises h2 {
   font-size: 1.125rem;
   font-weight: 700;
@@ -249,4 +223,28 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.calendar {
+  gap: var(--s3);
+}
+
+.calendar > header span {
+  color: var(--ink-soft);
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8px 0 var(--s2);
+}
+
+.month button {
+  background: none;
+  box-shadow: none;
+}
+
+.month h3 {
+  font-size: 1.1875rem;
 }

@@ -42,13 +42,15 @@ interface SheetProps {
   open: boolean
   onClose: () => void
   title: string
+  /** Acción fija al pie, siempre a la vista aunque el contenido sea largo. */
+  footer?: ReactNode
   children: ReactNode
 }
 
 const CLOSE_DISTANCE = 110
 const CLOSE_VELOCITY = 500
 
-export function Sheet({ open, onClose, title, children }: SheetProps) {
+export function Sheet({ open, onClose, title, footer, children }: SheetProps) {
   const id = useId()
   const drag = useDragControls()
 
@@ -80,6 +82,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
               </IconButton>
             </div>
             <div className={css.sheetBody}>{children}</div>
+            {footer && <div className={css.sheetFooter}>{footer}</div>}
           </motion.div>
         </Overlay>
       )}

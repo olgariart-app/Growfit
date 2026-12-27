@@ -14,7 +14,7 @@ import { nextWorkout, routineOn } from '@/features/routines/domain/calendar'
 import { setsText } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
-import dumbbell from './dumbbell.webp'
+import { SessionCalendar } from './SessionCalendar'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
 import css from './HomeScreen.module.css'
@@ -44,14 +44,9 @@ export function HomeScreen() {
   const pauses = usePauses()
 
   const title = name ? `Hola, ${name}` : greeting(now)
-  const art = (
-    <span className={css.dumbbell} aria-hidden="true">
-      <img src={dumbbell} alt="" width={146} height={99} />
-    </span>
-  )
   if (!preferences || !sessions || !plan || !routines || !exercises || !goals || !pauses) {
     return (
-      <Screen eyebrow={formatLongDate(now)} title={title} action={art}>
+      <Screen eyebrow={formatLongDate(now)} title={title}>
         {null}
       </Screen>
     )
@@ -71,7 +66,7 @@ export function HomeScreen() {
     .slice(0, LATEST)
 
   return (
-    <Screen eyebrow={formatLongDate(now)} title={title} subtitle={weekMessage(progress, isToday)} action={art}>
+    <Screen eyebrow={formatLongDate(now)} title={title} subtitle={weekMessage(progress, isToday)}>
       <WeekCards
         now={now}
         weekStart={weekStart}
@@ -87,6 +82,7 @@ export function HomeScreen() {
         isToday={isToday}
         hasRoutines={routines.length > 0}
       />
+      <SessionCalendar now={now} weekStart={weekStart} sessions={sessions} />
 
       {!active && next && next.routine.exercises.length > 0 && (
         <section className={css.exercises}>

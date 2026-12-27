@@ -34,13 +34,15 @@ interface ExerciseFinderProps {
   initialMuscle?: MuscleGroup
   /** En un selector se añade; en la biblioteca se abre la ficha. */
   action?: 'open' | 'add'
+  /** Ids ya añadidos, para marcarlos. */
+  selected?: string[]
 }
 
 /** La biblioteca conserva la búsqueda al volver de una ficha. Los selectores empiezan siempre limpios. */
 let libraryFilters = NO_FILTERS
 
 /** Buscador con filtros. Lo comparten la biblioteca y todos los selectores de ejercicio. */
-export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'open' }: ExerciseFinderProps) {
+export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'open', selected }: ExerciseFinderProps) {
   const [filters, setFilters] = useState<Filters>(() =>
     action === 'open' ? libraryFilters : { ...NO_FILTERS, muscle: initialMuscle ?? null },
   )
@@ -136,7 +138,7 @@ export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'o
       {byRole(found).map(({ role, exercises: group }) => (
         <section key={role} className={css.group}>
           <h3>{groupTitles[role]}</h3>
-          <ExerciseRows exercises={group} action={action} onSelect={onSelect} />
+          <ExerciseRows exercises={group} action={action} selected={selected} onSelect={onSelect} />
         </section>
       ))}
     </div>

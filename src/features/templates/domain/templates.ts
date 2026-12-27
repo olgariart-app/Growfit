@@ -243,6 +243,10 @@ export const templateExercises = (template: Template, exercises: Map<string, Exe
     profile,
   )
 
+/** Fija las mismas repeticiones en todo lo que se cuenta por repeticiones. Lo que va por tiempo no cambia. */
+export const withReps = (items: RoutineExercise[], reps: number | null): RoutineExercise[] =>
+  reps === null ? items : items.map((item) => (item.repsMax > 0 ? { ...item, repsMin: reps, repsMax: reps } : item))
+
 const baseOf = (group: Group) => TEMPLATES.find((template) => template.group === group)
 const ORDER: Group[] = ['legs', 'glutes', 'push', 'back', 'arms', 'core', 'cardio']
 
