@@ -15,6 +15,7 @@ import { BodyWeightScreen } from '@/features/weight/BodyWeightScreen'
 import { ExerciseProgressScreen } from '@/features/progress/ExerciseProgressScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
 import { AppearanceScreen } from '@/features/profile/AppearanceScreen'
+import { DataScreen } from '@/features/profile/DataScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
 import { RoutineScreen } from '@/features/routines/RoutineScreen'
@@ -54,6 +55,7 @@ function Screens() {
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />
         <Route path="/perfil/apariencia" element={<AppearanceScreen />} />
+        <Route path="/perfil/datos" element={<DataScreen />} />
         <Route path="/perfil/entrenamiento" element={<TrainingProfileScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -57,6 +57,8 @@ export async function duplicateRoutine(id: string, database: GrowfitDatabase = d
     id: newId(),
     name: `${routine.name} (copia)`,
     createdAt: new Date().toISOString(),
+    // La copia ya es de quien la hace.
+    example: undefined,
     exercises: routine.exercises.map((item) => ({ ...item, id: newId() })),
   }
   await database.routines.add(copy)

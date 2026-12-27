@@ -5,6 +5,11 @@ export type ThemePreference = 'light' | 'dark' | 'system'
 export const PALETTES = ['salvia', 'lavanda', 'melocoton'] as const
 export type Palette = (typeof PALETTES)[number]
 
+/** Lo lleva cada fila de los datos de ejemplo, para poder quitarlas sin tocar nada de lo que se ha apuntado. */
+export interface Example {
+  example?: true
+}
+
 export interface Preferences {
   weightUnit: WeightUnit
   weekStart: WeekStart
@@ -29,7 +34,7 @@ export interface Profile {
   username: string
 }
 
-export interface ProfileRow extends Profile {
+export interface ProfileRow extends Profile, Example {
   id: 'profile'
 }
 
@@ -198,7 +203,7 @@ export interface ActivityLog {
 export const TINTS = ['coral', 'orange', 'yellow', 'lime', 'green', 'teal', 'blue', 'violet', 'purple', 'pink'] as const
 export type Tint = (typeof TINTS)[number]
 
-export interface Routine {
+export interface Routine extends Example {
   id: string
   name: string
   exercises: RoutineExercise[]
@@ -218,13 +223,13 @@ export interface DayPlan {
 }
 
 /** Plan semanal: una rutina por día. 0 es domingo, como en Date.getDay(). */
-export interface ScheduleDay {
+export interface ScheduleDay extends Example {
   weekday: number
   routineId: string
 }
 
 /** Un objetivo nuevo no sustituye al anterior: cada semana se juzga con el que tenía. */
-export interface Goal {
+export interface Goal extends Example {
   /** Primer día de la semana desde la que se aplica. */
   effectiveFrom: string
   sessionsPerWeek: number
@@ -233,7 +238,7 @@ export interface Goal {
 export type PauseReason = 'rest' | 'illness' | 'injury' | 'travel'
 
 /** Las semanas que toca una pausa no cuentan para el objetivo. */
-export interface Pause {
+export interface Pause extends Example {
   id: string
   from: string
   /** Falta mientras la pausa sigue abierta. */
@@ -275,7 +280,7 @@ export interface RestTimer {
   seconds: number
 }
 
-export interface Session {
+export interface Session extends Example {
   id: string
   /** Día local, AAAA-MM-DD. */
   day: string
@@ -292,7 +297,7 @@ export interface Session {
 }
 
 /** Peso corporal: uno por día. */
-export interface BodyWeight {
+export interface BodyWeight extends Example {
   day: string
   /** Siempre en kilos. */
   weightKg: number

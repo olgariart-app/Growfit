@@ -162,7 +162,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
   const pages = doc.getNumberOfPages()
   for (let page = 1; page <= pages; page++) {
     doc.setPage(page)
-    text(`Creado el ${fullDate.format(now)}`, PAGE.margin, PAGE.height - 11, 8, FAINT)
+    text(`Creado el ${fullDate.format(now)}${sessions.some(({ example }) => example) ? '. Incluye datos de ejemplo' : ''}`, PAGE.margin, PAGE.height - 11, 8, FAINT)
     text(`${page} de ${pages}`, RIGHT, PAGE.height - 11, 8, FAINT, { align: 'right' })
   }
 

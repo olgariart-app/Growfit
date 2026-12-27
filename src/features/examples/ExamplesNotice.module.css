@@ -1,0 +1,26 @@
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s3) var(--s4);
+  padding: 18px 20px 20px;
+}
+
+.notice > svg {
+  margin-top: 1px;
+  color: var(--accent-ink);
+}
+
+.notice strong {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.notice p {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.notice > button {
+  grid-column: 1 / -1;
+}

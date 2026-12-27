@@ -5,6 +5,7 @@ import { weekdayNames } from '@/core/lib/labels'
 import { formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { ListGroup, Screen } from '@/design'
+import { ExamplesNotice } from '@/features/examples/ExamplesNotice'
 import { useExercises } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
@@ -67,6 +68,7 @@ export function HomeScreen() {
 
   return (
     <Screen eyebrow={formatLongDate(now)} title={title} subtitle={weekMessage(progress, isToday)}>
+      <ExamplesNotice />
       <WeekCards
         now={now}
         weekStart={weekStart}

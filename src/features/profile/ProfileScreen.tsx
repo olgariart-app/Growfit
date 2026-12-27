@@ -9,7 +9,6 @@ import {
   PencilSimple,
   Scales,
   Target,
-  Trash,
   type Icon,
 } from '@phosphor-icons/react'
 import { useState, type ReactNode } from 'react'
@@ -20,14 +19,13 @@ import { levelNames, objectiveNames, paletteNames, themeNames } from '@/core/lib
 import { formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { isStandalone } from '@/core/pwa/platform'
-import { IconButton, ListRow, Screen, SegmentedControl, Surface, cx, toast, type Option } from '@/design'
+import { IconButton, ListRow, Screen, SegmentedControl, Surface, toast, type Option } from '@/design'
 import { useGoals } from '@/features/goals/data'
 import { goalForWeek } from '@/features/goals/domain/goals'
 import { goalText } from '@/features/goals/ui/GoalEditor'
 import { ReportSheet } from '@/features/report/ReportSheet'
 import { useBodyWeights } from '@/features/weight/data'
 import { CreditsSheet } from './CreditsSheet'
-import { BackupSheet, EraseSheet } from './DataSheets'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallSheet } from './InstallSheet'
 import { Avatar } from './photo/Avatar'
@@ -45,9 +43,7 @@ const weekStarts: Option<WeekStart>[] = [
 const save = (changes: Partial<Preferences>) =>
   void savePreferences(changes).catch(() => toast.error('No se ha podido guardar el cambio.'))
 
-const row = (RowIcon: Icon, danger?: boolean) => (
-  <RowIcon size={23} weight="duotone" className={cx(css.rowIcon, danger && css.dangerIcon)} aria-hidden="true" />
-)
+const row = (RowIcon: Icon) => <RowIcon size={23} weight="duotone" className={css.rowIcon} aria-hidden="true" />
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -146,7 +142,7 @@ function CustomCard({ preferences: { theme, palette, weightUnit, weekStart } }: 
   )
 }
 
-type DataSheet = 'backup' | 'report' | 'install' | 'credits' | 'erase'
+type DataSheet = 'report' | 'install' | 'credits'
 
 function DataCard() {
   const lastBackupAt = useAppState()?.lastBackupAt
@@ -157,9 +153,9 @@ function DataCard() {
     <Card title="Datos y soporte">
       <ListRow
         icon={row(FloppyDisk)}
-        label="Copia de seguridad"
-        detail={lastBackupAt ? `La última, ${formatDay(new Date(lastBackupAt))}` : 'Todavía no hay ninguna'}
-        onClick={() => setSheet('backup')}
+        label="Copia de seguridad y datos"
+        detail={lastBackupAt ? `Última copia, ${formatDay(new Date(lastBackupAt))}` : 'Todavía no hay ninguna copia'}
+        to="/perfil/datos"
       />
       <ListRow
         icon={row(FilePdf)}
@@ -171,12 +167,9 @@ function DataCard() {
         <ListRow icon={row(DeviceMobile)} label="Instalar en el iPhone" onClick={() => setSheet('install')} />
       )}
       <ListRow icon={row(Image)} label="Créditos de las ilustraciones" onClick={() => setSheet('credits')} />
-      <ListRow icon={row(Trash, true)} label="Borrar todos los datos" danger onClick={() => setSheet('erase')} />
-      <BackupSheet open={sheet === 'backup'} onClose={close} />
       <ReportSheet open={sheet === 'report'} onClose={close} />
       <CreditsSheet open={sheet === 'credits'} onClose={close} />
       <InstallSheet open={sheet === 'install'} onClose={close} />
-      <EraseSheet open={sheet === 'erase'} onClose={close} />
     </Card>
   )
 }

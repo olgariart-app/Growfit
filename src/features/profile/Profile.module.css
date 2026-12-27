@@ -62,6 +62,12 @@
   font-size: 1.1875rem;
 }
 
+.about {
+  margin: 4px 0 var(--s4);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -101,10 +107,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
-}
-
-.dangerIcon {
-  color: var(--danger);
 }
 
 .version {
