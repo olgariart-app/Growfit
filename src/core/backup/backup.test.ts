@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { GrowfitDatabase } from '@/core/db/database'
 import { readPreferences, saveAppState, savePreferences } from '@/core/db/settings'
-import { BackupError, countRecords, createBackup, parseBackup, restoreBackup } from './backup'
+import { BackupError, countRecords, createBackup, eraseData, parseBackup, restoreBackup } from './backup'
 
 let database: GrowfitDatabase
 
@@ -47,6 +47,18 @@ describe('copias de seguridad', () => {
     expect(failure(JSON.stringify({ ...good, exportedAt: 'ayer' }))).toBe('damaged')
     expect(failure(JSON.stringify({ ...good, tables: { settings: [{ sin: 'id' }] } }))).toBe('damaged')
     expect(failure(JSON.stringify({ ...good, tables: { desconocida: [] } }))).toBe('damaged')
+  })
+
+  it('borra todo y la copia anterior lo recupera', async () => {
+    await savePreferences({ weightUnit: 'lb' }, database)
+    await database.bodyWeights.put({ day: '2026-01-01', weightKg: 60 })
+    const backup = await createBackup('0.1.0', new Date(), database)
+
+    await eraseData(database)
+    expect(countRecords(await createBackup('0.1.0', new Date(), database))).toBe(0)
+
+    await restoreBackup(backup, database)
+    expect(await database.bodyWeights.count()).toBe(1)
   })
 
   it('no cambia nada si la restauración falla a medias', async () => {

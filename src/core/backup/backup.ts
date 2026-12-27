@@ -82,5 +82,12 @@ export async function restoreBackup(backup: BackupFile, database: GrowfitDatabas
   })
 }
 
+/** Deja la app como recién instalada. O se borra todo o no se borra nada. */
+export async function eraseData(database: GrowfitDatabase = db): Promise<void> {
+  await database.transaction('rw', database.tables, async () => {
+    for (const table of database.tables) await table.clear()
+  })
+}
+
 export const countRecords = (backup: BackupFile) =>
   Object.values(backup.tables).reduce((total, rows) => total + rows.length, 0)

@@ -1,6 +1,7 @@
 import { CaretRight } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { cx } from './cx'
 import css from './List.module.css'
 
 export function ListGroup({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -20,15 +21,17 @@ interface RowProps {
   trailing?: ReactNode
   onClick?: () => void
   to?: string
+  /** Para lo que no se puede deshacer. */
+  danger?: boolean
 }
 
 /** Fila de ajustes. Es botón, enlace o texto según lo que haga; nunca parece pulsable si no lo es. */
-export function ListRow({ icon, label, detail, trailing, onClick, to }: RowProps) {
+export function ListRow({ icon, label, detail, trailing, onClick, to, danger }: RowProps) {
   const content = (
     <>
       {icon}
       <span className={css.text}>
-        <span className={css.label}>{label}</span>
+        <span className={cx(css.label, danger && css.danger)}>{label}</span>
         {detail && <span className={css.detail}>{detail}</span>}
       </span>
       {trailing}

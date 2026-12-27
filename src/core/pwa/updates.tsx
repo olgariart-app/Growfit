@@ -1,26 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
-export type UpdateCheck = 'available' | 'current' | 'unavailable'
-
 interface Updates {
   ready: boolean
   apply: () => void
-  check: () => Promise<UpdateCheck>
 }
 
 const UpdatesContext = createContext<Updates | null>(null)
 const HOUR = 60 * 60 * 1000
-
-/** Espera a que la versión encontrada termine de guardarse en el dispositivo. */
-const settled = (worker: ServiceWorker) =>
-  new Promise<void>((resolve) => {
-    const done = () => {
-      if (worker.state !== 'installing') resolve()
-    }
-    worker.addEventListener('statechange', done)
-    done()
-  })
 
 export function UpdatesProvider({ children }: { children: ReactNode }) {
   const registration = useRef<ServiceWorkerRegistration | undefined>(undefined)
@@ -48,24 +35,21 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
 
-  const value = useMemo<Updates>(
-    () => ({
-      ready,
-      apply: () => void updateServiceWorker(true),
-      check: async () => {
-        const current = registration.current
-        if (!current) return 'unavailable'
-        try {
-          await current.update()
-        } catch {
-          return 'unavailable'
-        }
-        if (current.installing) await settled(current.installing)
-        return current.waiting ? 'available' : 'current'
-      },
-    }),
-    [ready, updateServiceWorker],
-  )
+  // Al abrir la app, la versión nueva entra sola. Si ya se ha tocado algo, se avisa: recargar podría perder un texto a medias.
+  const touched = useRef(false)
+  useEffect(() => {
+    const touch = () => {
+      touched.current = true
+    }
+    const events = ['pointerdown', 'keydown'] as const
+    events.forEach((name) => window.addEventListener(name, touch, { capture: true, once: true }))
+    return () => events.forEach((name) => window.removeEventListener(name, touch, { capture: true }))
+  }, [])
+  useEffect(() => {
+    if (ready && !touched.current) void updateServiceWorker(true)
+  }, [ready, updateServiceWorker])
+
+  const value = useMemo<Updates>(() => ({ ready, apply: () => void updateServiceWorker(true) }), [ready, updateServiceWorker])
 
   return <UpdatesContext value={value}>{children}</UpdatesContext>
 }

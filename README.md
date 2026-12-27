@@ -23,7 +23,7 @@ Lo que aún no existe aparece en la app marcado con «Llega en la fase N».
 2. Toca **Compartir** (puede estar dentro del botón de los tres puntos).
 3. Elige **Añadir a pantalla de inicio** y toca **Añadir**.
 
-Hazlo antes de registrar datos: el iPhone guarda por separado lo que haces en Safari y lo que haces en la app instalada. Si ya tienes datos en Safari, crea una copia allí y restáurala en la app (Perfil → Copias de seguridad).
+Hazlo antes de registrar datos: el iPhone guarda por separado lo que haces en Safari y lo que haces en la app instalada. Si ya tienes datos en Safari, crea una copia allí y restáurala en la app (Perfil → Copia de seguridad).
 
 ## Desarrollo
 

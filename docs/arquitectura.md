@@ -27,6 +27,8 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 ## Entrenamientos
 
 - **Biblioteca:** `features/exercises/catalog` viaja con la app; la tabla `exercises` solo guarda los propios. El `id` coincide con el nombre del dibujo en `public/exercises` (`<id>-1.svg`, `<id>-2.svg`). Un `id` publicado no se cambia: rutinas e historial lo usan.
+- **Foto de perfil:** fila `photo` de `settings`, como texto para que entre en las copias. Guarda la foto reducida, el recorte y el encuadre, así se puede volver a encuadrar.
+- **Versiones nuevas:** al abrir la app entran solas. Si ya se ha tocado la pantalla, sale un aviso, porque recargar podría perder un texto a medias (`core/pwa/updates.tsx`).
 - **Dibujos:** se pintan como máscara CSS para tomar el color del tema. Tienen licencia CC BY-SA 4.0 y los créditos de Perfil son obligatorios.
 - **Sesión:** cada toque se escribe en la base (`updateSession`, leer y guardar en una transacción). La sesión en curso es la que no tiene `finishedAt`; solo puede haber una.
 - **Descanso:** se guarda la hora de fin, no una cuenta atrás. Por eso sigue bien tras cambiar de app o recargar.

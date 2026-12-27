@@ -7,6 +7,7 @@ import type {
   Objective,
   Palette,
   PauseReason,
+  ThemePreference,
   Tint,
   WeightUnit,
 } from '@/core/db/schema'
@@ -59,6 +60,12 @@ export const roleNames: Record<ExerciseRole, string> = {
   isolation: 'Aislamiento',
   accessory: 'Complementario',
   cardio: 'Cardio',
+}
+
+export const themeNames: Record<ThemePreference, string> = {
+  light: 'Claro',
+  dark: 'Oscuro',
+  system: 'Automático',
 }
 
 export const paletteNames: Record<Palette, string> = {

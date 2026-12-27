@@ -33,7 +33,20 @@ export interface ProfileRow extends Profile {
   id: 'profile'
 }
 
-export type SettingsRow = PreferencesRow | ProfileRow | AppStateRow | TrainingProfileRow
+/** Foto de perfil, en JPEG y como texto (data URL) para que entre en las copias. */
+export interface ProfilePhoto {
+  /** Lo que se ve en el círculo. */
+  avatar: string
+  /** La foto entera, para poder volver a encuadrarla. */
+  source: string
+  crop: { x: number; y: number; zoom: number }
+}
+
+export interface PhotoRow extends ProfilePhoto {
+  id: 'photo'
+}
+
+export type SettingsRow = PreferencesRow | ProfileRow | PhotoRow | AppStateRow | TrainingProfileRow
 
 export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',

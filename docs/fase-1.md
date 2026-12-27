@@ -4,7 +4,7 @@
 
 - Navegación entre Inicio, Entrenar, Cultivo, Progreso y Perfil. El Jardín se abre desde Cultivo.
 - Progreso (adelantado de la fase 3): calendario, cifras por mes y año, y series por grupo muscular. Lee la tabla `sessions`, vacía hasta la fase 2.
-- Perfil: nombre, usuario, aspecto claro u oscuro, unidad de peso e inicio de semana, en tres tarjetas: personal, personalización, y datos y soporte (0.9.0). Las animaciones siguen el ajuste de Accesibilidad del iPhone.
+- Perfil: foto (se puede reencuadrar), nombre y usuario, y tres tarjetas: personal, personalización, y datos y soporte. El modo y el color están en Personalización, Apariencia. También permite borrar todos los datos (0.11.0). Las animaciones siguen el ajuste de Accesibilidad del iPhone.
 - PDF con el progreso de un mes o de un año.
 - Copias de seguridad: crear, validar y restaurar con confirmación.
 - Instalación como app, uso sin conexión y aviso de versión nueva.
