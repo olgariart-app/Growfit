@@ -1,33 +1,40 @@
-// Genera iconos y pantallas de carga a partir de assets-src/icon.svg.
+// Genera iconos y pantallas de carga a partir de assets-src/.
 // Solo hay que ejecutarlo al cambiar el icono: npm run assets
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+//   icon.png           fondo hasta el borde; iOS recorta las esquinas
+//   icon-maskable.png  con más aire, porque Android puede recortar en círculo
+// Al cambiar el dibujo hay que subir VERSION aquí, en vite.config.ts y en index.html:
+// Safari guarda los iconos en caché por su nombre.
+import { mkdir, readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
+const VERSION = 'v2'
 const root = new URL('../', import.meta.url)
-const icon = await readFile(new URL('assets-src/icon.svg', root), 'utf8')
-const mark = icon.replace(/<rect id="ground"[^>]*\/>/, '')
-const screens = JSON.parse(await readFile(new URL('scripts/ios-screens.json', root), 'utf8'))
+const path = (relative) => fileURLToPath(new URL(relative, root))
+const screens = JSON.parse(await readFile(path('scripts/ios-screens.json'), 'utf8'))
 
-await mkdir(new URL('public/icons/', root), { recursive: true })
-await mkdir(new URL('public/splash/', root), { recursive: true })
-const out = (path) => new URL(`public/${path}`, root).pathname
+await mkdir(path('public/icons'), { recursive: true })
+await mkdir(path('public/splash'), { recursive: true })
 
-const render = (svg, size) => sharp(Buffer.from(svg), { density: 192 }).resize(size, size).png()
+const square = (source, size, name) =>
+  sharp(path(`assets-src/${source}`)).resize(size, size).png().toFile(path(`public/icons/${name}-${VERSION}.png`))
 
-await render(icon, 192).toFile(out('icons/icon-192.png'))
-await render(icon, 512).toFile(out('icons/icon-512.png'))
-await render(icon, 180).toFile(out('icons/apple-touch-icon.png'))
+/** El icono con las esquinas ya redondeadas, para donde el sistema no lo recorta. */
+const rounded = (size) => {
+  const corners = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size * 0.225}"/></svg>`)
+  return sharp(path('assets-src/icon.png')).resize(size, size).composite([{ input: corners, blend: 'dest-in' }]).png()
+}
 
-// Android recorta los iconos adaptables: el dibujo se reduce para caber en la zona segura.
-const ground = icon.match(/<rect id="ground"[^>]*\/>/)[0]
-const maskable = icon.replace(ground, `${ground}<g transform="translate(56 56) scale(.78)">`).replace('</svg>', '</g></svg>')
-await render(maskable, 512).toFile(out('icons/icon-maskable-512.png'))
-await writeFile(out('icons/favicon.svg'), mark)
+await square('icon.png', 180, 'apple-touch-icon')
+await square('icon.png', 192, 'icon-192')
+await square('icon.png', 512, 'icon-512')
+await square('icon-maskable.png', 512, 'icon-maskable-512')
+await rounded(64).toFile(path(`public/icons/favicon-${VERSION}.png`))
+await rounded(288).toFile(path(`public/icons/splash-${VERSION}.png`))
 
 for (const { width, height, ratio } of screens) {
-  const logo = await render(mark, 96 * ratio).toBuffer()
   await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#eeefec' } })
-    .composite([{ input: logo, gravity: 'center' }])
+    .composite([{ input: await rounded(96 * ratio).toBuffer(), gravity: 'center' }])
     .png({ palette: true })
-    .toFile(out(`splash/${width}x${height}@${ratio}.png`))
+    .toFile(path(`public/splash/${width}x${height}@${ratio}-${VERSION}.png`))
 }
