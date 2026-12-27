@@ -1,19 +1,14 @@
-import { CaretRight } from '@phosphor-icons/react'
-import { Link } from 'react-router'
 import { usePreferences, useProfile } from '@/core/db/settings'
 import { formatLongDate, greeting } from '@/core/lib/dates'
 import { useNow } from '@/core/lib/useNow'
 import { ListGroup, Screen } from '@/design'
 import { useExercises } from '@/features/exercises/data'
-import { WeekGoal } from '@/features/goals/ui/WeekGoal'
-import { SeedIllustration } from '@/features/growth/SeedIllustration'
 import { usePlan, useRoutines } from '@/features/routines/data'
 import { routineOn } from '@/features/routines/domain/calendar'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { WorkoutCard } from '@/features/session/ui/WorkoutCard'
-import { WeekStrip } from './WeekStrip'
-import css from './HomeScreen.module.css'
+import { WeekCard } from './WeekCard'
 
 const LATEST = 3
 
@@ -32,12 +27,12 @@ export function HomeScreen() {
 
   return (
     <Screen title={name ? `${greeting(now)}, ${name}` : greeting(now)} subtitle={formatLongDate(now)}>
-      {weekStart && finished && sessions && plan && routines && exercises && (
+      {weekStart && sessions && plan && routines && exercises && (
         <>
-          <WeekStrip
+          <WeekCard
             now={now}
             weekStart={weekStart}
-            trained={new Set(finished.map(({ day }) => day))}
+            sessions={sessions}
             isPlanned={(day) => routineOn(day, plan, routines) !== null}
           />
           <WorkoutCard
@@ -46,18 +41,8 @@ export function HomeScreen() {
             sessions={sessions}
             exercises={exercises.map}
           />
-          <WeekGoal now={now} weekStart={weekStart} sessions={sessions} />
         </>
       )}
-
-      <Link to="/cultivo" className={css.growth}>
-        <SeedIllustration className={css.seed} />
-        <span className={css.growthText}>
-          <strong>Cultivo</strong>
-          <span>Tu primera semilla te espera</span>
-        </span>
-        <CaretRight size={18} weight="bold" aria-hidden="true" />
-      </Link>
 
       {finished && finished.length > 0 && (
         <ListGroup title="Últimas sesiones">

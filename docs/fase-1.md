@@ -2,7 +2,7 @@
 
 ## Qué funciona
 
-- Navegación entre Inicio, Cultivo, Entrenar, Progreso y Perfil. El Jardín se abre desde Cultivo.
+- Navegación entre Inicio, Entrenar, Cultivo, Progreso y Perfil. El Jardín se abre desde Cultivo.
 - Progreso (adelantado de la fase 3): calendario, cifras por mes y año, y series por grupo muscular. Lee la tabla `sessions`, vacía hasta la fase 2.
 - Perfil: nombre, usuario, aspecto claro u oscuro, unidad de peso, inicio de semana y animaciones.
 - PDF con el progreso de un mes o de un año.

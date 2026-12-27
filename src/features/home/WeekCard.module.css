@@ -1,0 +1,72 @@
+.card {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h2 {
+  font-size: var(--text-heading);
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.goal {
+  display: grid;
+  gap: var(--s3);
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.count strong {
+  color: var(--ink);
+  font-size: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.count span {
+  margin-left: auto;
+  font-weight: 600;
+  text-align: right;
+}
+
+.count .reached {
+  color: var(--green-ink);
+}
+
+/* Un tramo por sesión: se ve de un vistazo cuántas van y cuántas quedan. */
+.steps {
+  display: flex;
+  gap: 6px;
+}
+
+.steps span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 24px;
+  border-radius: 9px;
+  background: var(--ground-deep);
+  box-shadow: var(--groove);
+}
+
+.steps .filled {
+  background: var(--fill-green);
+  box-shadow: none;
+  color: #fff;
+}

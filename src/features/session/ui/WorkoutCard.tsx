@@ -1,5 +1,5 @@
-import { Play } from '@phosphor-icons/react'
-import { useNavigate } from 'react-router'
+import { PencilSimple, Play } from '@phosphor-icons/react'
+import { Link, useNavigate } from 'react-router'
 import type { Exercise, Session } from '@/core/db/schema'
 import { addDays, formatDayInText, toDayKey } from '@/core/lib/dates'
 import { joinMuscles, plural } from '@/core/lib/labels'
@@ -68,29 +68,42 @@ export function WorkoutCard({ now, active, sessions, exercises }: WorkoutCardPro
 
   return (
     <Surface className={css.card}>
-      <p className={css.when}>{when}</p>
-      <h2>{routine.name}</h2>
-      {empty ? (
-        <p className={css.soft}>Esta rutina aún no tiene ejercicios.</p>
-      ) : (
-        <>
-          <p className={css.soft}>
-            {routineMinutes(routine.exercises)} min aprox. {joinMuscles(primary.slice(0, 3))}
-          </p>
-          <div className={css.thumbs} aria-hidden="true">
-            {routine.exercises.slice(0, MAX_THUMBS).map((item) => (
-              <ExerciseThumb key={item.id} exercise={exercises.get(item.exerciseId)} size={64} />
-            ))}
-            {routine.exercises.length > MAX_THUMBS && <span>+{routine.exercises.length - MAX_THUMBS}</span>}
-          </div>
-        </>
-      )}
+      <Link to={`/entrenamientos/rutina/${routine.id}`} className={css.routine}>
+        <span className={css.top}>
+          <span className={css.when}>{when}</span>
+          <span className={css.edit}>
+            <PencilSimple size={16} weight="bold" aria-hidden="true" />
+            Editar
+          </span>
+        </span>
+        <h2>{routine.name}</h2>
+        {empty ? (
+          <p className={css.soft}>Esta rutina aún no tiene ejercicios.</p>
+        ) : (
+          <>
+            <p className={css.soft}>
+              {routineMinutes(routine.exercises)} min aprox. {joinMuscles(primary.slice(0, 3))}
+            </p>
+            <div className={css.thumbs} aria-hidden="true">
+              {routine.exercises.slice(0, MAX_THUMBS).map((item) => (
+                <ExerciseThumb key={item.id} exercise={exercises.get(item.exerciseId)} size={64} />
+              ))}
+              {routine.exercises.length > MAX_THUMBS && <span>+{routine.exercises.length - MAX_THUMBS}</span>}
+            </div>
+          </>
+        )}
+      </Link>
       {empty ? (
         <Button block onClick={() => navigate(`/entrenamientos/rutina/${routine.id}`)}>
           Añadir ejercicios
         </Button>
       ) : (
-        <Button block variant={today ? 'primary' : 'secondary'} icon={<Play size={18} weight="fill" />} onClick={() => void start(routine)}>
+        <Button
+          block
+          variant={today ? 'primary' : 'secondary'}
+          icon={<Play size={18} weight="fill" />}
+          onClick={() => void start(routine)}
+        >
           {today ? 'Empezar' : 'Empezar ahora'}
         </Button>
       )}

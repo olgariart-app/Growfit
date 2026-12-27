@@ -13,7 +13,33 @@
   margin-top: var(--s3);
 }
 
+.routine {
+  display: grid;
+  gap: var(--s2);
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.routine:active {
+  opacity: 0.6;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.edit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
 .when {
+  display: block;
   color: var(--green-ink);
   font-weight: 650;
 }

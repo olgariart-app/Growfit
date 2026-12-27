@@ -11,7 +11,7 @@
 - **Sesión:** lo que se hizo la última vez junto a cada serie, peso sugerido con su motivo, descanso con aviso, cambio de ejercicio sobre la marcha, comentarios y esfuerzo. Se guarda sola y se puede retomar.
 - **Resumen:** duración, series, volumen, récords y comparación con la misma rutina. Las sesiones pasadas se pueden editar y borrar.
 - **Objetivo semanal y pausas.** Cambiar el objetivo solo afecta a las semanas siguientes.
-- **Inicio:** entrenamiento que toca, semana, cumplimiento y últimas sesiones.
+- **Inicio:** la semana con un tramo por sesión del objetivo, la rutina que toca (tocarla abre su edición) y últimas sesiones.
 - **Progreso y PDF:** series por semana de cada músculo.
 
 ## Qué no incluye

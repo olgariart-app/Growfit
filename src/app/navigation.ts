@@ -1,7 +1,7 @@
 export const tabs = [
   { path: '/', label: 'Inicio' },
-  { path: '/cultivo', label: 'Cultivo' },
   { path: '/entrenamientos', label: 'Entrenar' },
+  { path: '/cultivo', label: 'Cultivo' },
   { path: '/progreso', label: 'Progreso' },
   { path: '/perfil', label: 'Perfil' },
 ] as const

@@ -1,4 +1,4 @@
-import { Books, ClipboardText, Lightning, PersonArmsSpread, Plus, SlidersHorizontal, Trash } from '@phosphor-icons/react'
+import { Books, ClipboardText, Lightning, PersonArmsSpread, Play, Plus, SlidersHorizontal, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import type { Exercise, Routine } from '@/core/db/schema'
@@ -14,7 +14,6 @@ import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
 import { PlanCalendar } from '@/features/routines/ui/PlanCalendar'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
-import { WorkoutCard } from '@/features/session/ui/WorkoutCard'
 import { useStartSession } from '@/features/session/useStartSession'
 
 interface RoutineCardProps {
@@ -74,7 +73,20 @@ export function TrainingScreen() {
 
   return (
     <Screen title="Entrenar">
-      <WorkoutCard now={now} active={active} sessions={sessions} exercises={exercises.map} />
+      {active && (
+        <ListGroup title="Sesión en curso">
+          <ListRow
+            icon={
+              <IconTile tone="green">
+                <Play size={22} weight="fill" />
+              </IconTile>
+            }
+            label={active.title}
+            detail="Continuar donde lo dejaste"
+            to="/entrenamientos/sesion"
+          />
+        </ListGroup>
+      )}
 
       <div className={css.tiles}>
         <Link to="/entrenamientos/mapa">

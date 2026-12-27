@@ -50,7 +50,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 
 ## Navegación
 
-Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Cultivo, Entrenar, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (rutina, ejercicio, sesión, Jardín…; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
+Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Entrenar, Cultivo, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (rutina, ejercicio, sesión, Jardín…; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
 
 ## Sistema de diseño
 
