@@ -1,0 +1,84 @@
+.next {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+  padding: var(--s6);
+}
+
+.next h2 {
+  font-size: 1.625rem;
+}
+
+.next p {
+  color: var(--ink-soft);
+}
+
+.next button {
+  margin-top: var(--s2);
+}
+
+/* Sin tarjeta: la base de cultivo se apoya directamente en el fondo. */
+.growth {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  border-radius: var(--r-lg);
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.growth:active {
+  transform: scale(0.985);
+}
+
+.seed {
+  width: 132px;
+  height: auto;
+  margin: -8px 0;
+}
+
+.growthText {
+  display: grid;
+  flex: 1;
+}
+
+.growthText strong {
+  font-size: var(--text-title);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.growthText span {
+  color: var(--ink-soft);
+}
+
+.install {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s2) var(--s3) var(--s4);
+  border-radius: 22px;
+}
+
+.install > div {
+  flex: 1;
+}
+
+.install strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.installAction {
+  min-height: 36px;
+  color: var(--clay-ink);
+  font-weight: 600;
+}
+
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink-soft);
+}

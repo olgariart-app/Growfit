@@ -1,0 +1,55 @@
+# Arquitectura
+
+## Carpetas
+
+```
+src/
+  app/        arranque, rutas, barra inferior y transiciones entre pantallas
+  core/       lo que no depende de ninguna pantalla
+    db/       base de datos (Dexie), esquema y preferencias
+    backup/   exportar, validar y restaurar copias
+    pwa/      instalación, actualizaciones y almacenamiento persistente
+    lib/      fechas
+  design/     sistema de diseño: tokens, movimiento y componentes
+  features/   una carpeta por funcionalidad
+```
+
+Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (Dexie) y `ui/`. Mientras sea pequeña, basta con sus archivos en la raíz de la carpeta. `design/` y `core/` no importan nada de `features/`.
+
+## Reglas que protegen los datos
+
+1. **Una versión publicada de la base no se edita.** Cada cambio añade `this.version(n + 1)` en `core/db/database.ts`, con `.upgrade()` si hay que transformar datos.
+2. **La base se llama `growfit-db`.** Todas las webs de `olgariart-app.github.io` comparten almacenamiento, así que el nombre no puede repetirse ni cambiar.
+3. **Las copias recorren todas las tablas** automáticamente. Una copia de un esquema antiguo se restaura sobre el actual: si una versión futura transforma datos, `parseBackup` debe aplicar la misma transformación. Una copia más nueva que la app se rechaza.
+4. **Restaurar es una sola transacción.** O entra todo o no cambia nada.
+5. **Las preferencias se leen mezcladas con sus valores por defecto**, de modo que un campo nuevo no requiere migración.
+
+## Decisiones para las próximas fases
+
+- Los pesos se guardan en kilos y se convierten al mostrarlos.
+- Los objetivos semanales llevan fecha de inicio (`effectiveFrom`, siempre inicio de semana). Cambiarlos no altera semanas pasadas.
+- La sesión copia los ejercicios realizados; editar una rutina no cambia el historial.
+- Las estadísticas y el crecimiento se calculan desde las sesiones, no se guardan como contadores.
+- Crecimiento: cada semana aporta `min(1, sesiones / objetivo)`; la planta se completa al sumar las semanas que pide. Una semana sin entrenar no resta.
+- Una planta completada se guarda como tal en el inventario y ya no se recalcula.
+- Three.js se carga con `import()` solo al entrar en Cultivo o Jardín.
+
+## Navegación
+
+Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (fundido lateral) y pantallas que se abren encima (entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
+
+## Sistema de diseño
+
+Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantallas no definen colores, sombras ni curvas propias. Se puede ver y tocar en Ajustes → Muestrario de diseño.
+
+- Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
+- «Raised» sobresale, «inset» está excavado, «glass» flota.
+- La luz cálida solo aparece bajo la pestaña activa.
+- En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.
+- Con movimiento reducido (sistema o Ajustes) no hay desplazamientos.
+
+## iPhone
+
+- `apple-mobile-web-app-status-bar-style` es `default`. El modo translúcido tiene un error abierto desde iOS 26.1 ([WebKit 301994](https://bugs.webkit.org/show_bug.cgi?id=301994)).
+- El documento no se desplaza; cada pantalla tiene su propio desplazamiento.
+- Las imágenes de arranque deben coincidir con el tamaño exacto de cada modelo. Para añadir uno: `scripts/ios-screens.json` y `npm run assets`.

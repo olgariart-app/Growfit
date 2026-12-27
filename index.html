@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Growfit</title>
+    <meta name="description" content="Planifica tus rutinas, registra tus pesos y haz crecer un jardín con tu constancia." />
+    <meta name="theme-color" content="#eeefec" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Growfit" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+
+    <!-- Pantalla de carga: va en el propio HTML para verse antes de que llegue nada más. -->
+    <style>
+      html {
+        background: #eeefec;
+      }
+      #splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      #splash img {
+        width: 96px;
+        height: 96px;
+        animation: splash 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+      }
+      @keyframes splash {
+        from {
+          transform: scale(0.96);
+          opacity: 0.75;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash img {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="splash" role="status" aria-label="Cargando Growfit">
+        <img src="/icons/favicon.svg" alt="" />
+      </div>
+    </div>
+    <noscript>Growfit necesita JavaScript para funcionar.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

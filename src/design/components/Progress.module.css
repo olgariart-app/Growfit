@@ -1,0 +1,50 @@
+.track {
+  height: 14px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--ground-deep);
+  box-shadow: var(--groove);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(#7fa88b, #4b7a5b);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #f0f2ee);
+  box-shadow: var(--e2);
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--ground-deep);
+  stroke-width: 9;
+}
+
+.ringFill {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.ringValue {
+  font-size: var(--text-title);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

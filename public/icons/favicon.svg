@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4e8e2"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c564f"/>
+      <stop offset="1" stop-color="#222824"/>
+    </linearGradient>
+    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9cc0a2"/>
+      <stop offset="1" stop-color="#4b7a5b"/>
+    </linearGradient>
+    <linearGradient id="leafB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#83ae8c"/>
+      <stop offset="1" stop-color="#3b684a"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#28342d" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  
+  <g filter="url(#shadow)">
+    <path d="M256 334V236" stroke="#4b7a5b" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M252 262C176 262 134 218 132 146c74-2 120 40 120 116Z" fill="url(#leafA)"/>
+    <path d="M260 226c0-70 42-112 116-114 0 72-44 114-116 114Z" fill="url(#leafB)"/>
+    <rect x="150" y="332" width="212" height="28" rx="10" fill="url(#iron)"/>
+    <rect x="124" y="288" width="44" height="116" rx="17" fill="url(#iron)"/>
+    <rect x="344" y="288" width="44" height="116" rx="17" fill="url(#iron)"/>
+    <rect x="92" y="310" width="30" height="72" rx="13" fill="url(#iron)"/>
+    <rect x="390" y="310" width="30" height="72" rx="13" fill="url(#iron)"/>
+  </g>
+</svg>

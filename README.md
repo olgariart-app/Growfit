@@ -1,0 +1,53 @@
+# Growfit
+
+Aplicación personal de entrenamiento con un jardín que crece con tu constancia. Es una web instalable (PWA): funciona sin conexión y guarda todos los datos en el dispositivo.
+
+**Abrir la app:** https://olgariart-app.github.io/Growfit/
+
+## Estado
+
+| Fase | Contenido | Estado |
+| --- | --- | --- |
+| 1. Base | Proyecto, navegación, sistema de diseño, PWA, preferencias y copias | Hecha |
+| 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Pendiente |
+| 3. Estadísticas | Calendario, gráficos y comparaciones | Pendiente |
+| 4. Cultivo | Semillas, crecimiento y modelos 3D | Pendiente |
+| 5. Jardín | Escenario 3D, colección y recompensas | Pendiente |
+| 6. Acabado | Rendimiento, pruebas en iPhone y revisión final | Pendiente |
+
+Lo que aún no existe aparece en la app marcado con «Llega en la fase N».
+
+## Instalar en el iPhone
+
+1. Abre la dirección de arriba en **Safari**.
+2. Toca **Compartir** (puede estar dentro del botón de los tres puntos).
+3. Elige **Añadir a pantalla de inicio** y toca **Añadir**.
+
+Hazlo antes de registrar datos: el iPhone guarda por separado lo que haces en Safari y lo que haces en la app instalada. Si ya tienes datos en Safari, crea una copia allí y restáurala en la app (Ajustes → Copias de seguridad).
+
+## Desarrollo
+
+Requiere Node 22 o posterior.
+
+```bash
+npm install
+npm run dev        # servidor local
+npm test           # pruebas automáticas
+npm run lint       # revisión del código
+npm run build      # comprueba tipos y compila en dist/
+npm run preview    # sirve la compilación, con modo sin conexión
+npm run assets     # regenera iconos y pantallas de carga desde assets-src/icon.svg
+```
+
+El modo sin conexión solo funciona con `build` + `preview`, no con `dev`.
+
+## Publicación
+
+Cada cambio en `main` se comprueba, se compila y se publica en GitHub Pages (`.github/workflows/deploy.yml`). Solo hay que activarlo una vez: **Settings → Pages → Source → GitHub Actions**.
+
+La ruta base se toma del nombre del repositorio. Al publicar una versión nueva conviene subir `version` en `package.json`: es el número que se ve en Ajustes.
+
+## Documentación
+
+- [Arquitectura y reglas del código](docs/arquitectura.md)
+- [Fase 1: qué incluye y cómo se comprobó](docs/fase-1.md)

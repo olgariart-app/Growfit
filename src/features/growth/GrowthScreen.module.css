@@ -1,0 +1,5 @@
+.seed {
+  width: min(100%, 340px);
+  height: auto;
+  margin: -12px auto;
+}

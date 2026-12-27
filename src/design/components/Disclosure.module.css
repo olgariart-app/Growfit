@@ -1,0 +1,33 @@
+.card {
+  border-radius: 22px;
+  background: linear-gradient(var(--surface-high), var(--surface) 72px);
+  box-shadow: var(--e2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 74px;
+  padding: var(--s4);
+  border-radius: 22px;
+  text-align: left;
+}
+
+.headerContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.caret {
+  color: var(--ink-soft);
+}
+
+.clip {
+  overflow: hidden;
+}
+
+.body {
+  padding: 0 var(--s4) var(--s5);
+}

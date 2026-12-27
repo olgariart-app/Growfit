@@ -1,0 +1,23 @@
+.host {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--safe-top) + 10px);
+  left: var(--gutter);
+  right: var(--gutter);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  padding: 12px 18px 12px 14px;
+  border-radius: 18px;
+  background: var(--surface-high);
+  box-shadow: var(--e3);
+  font-size: var(--text-small);
+  font-weight: 550;
+}

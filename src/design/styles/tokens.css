@@ -1,0 +1,82 @@
+/*
+ * Sistema de diseño de Growfit.
+ * Una sola luz, cenital y suave, explica todos los relieves: canto superior claro,
+ * base ligeramente más oscura y sombra difusa hacia abajo.
+ */
+:root {
+  /* Superficies */
+  --ground: #eeefec;
+  --ground-deep: #e3e5e1;
+  --surface: #fafbf9;
+  --surface-high: #ffffff;
+  --glass: rgb(248 249 246 / 0.74);
+
+  /* Texto: contraste mínimo de 4,5:1 sobre --ground */
+  --ink: #1e2320;
+  --ink-soft: #59605b;
+  --ink-inverse: #f7f8f5;
+  --line: rgb(40 52 45 / 0.1);
+
+  /* Acentos naturales. Los «-ink» sirven para texto. */
+  --sage: #9db3a1;
+  --sage-soft: #dfe7df;
+  --green: #4b7a5b;
+  --green-ink: #35603f;
+  --blue: #8a9ba8;
+  --blue-soft: #dfe5e9;
+  --blue-ink: #4b5f6e;
+  --clay: #d98559;
+  --clay-soft: #f3e1d6;
+  --clay-ink: #994b26;
+  --danger: #a63d2f;
+
+  /* Tipografía */
+  --font: 'Hanken Grotesk Variable', -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  --text-display: 2.125rem;
+  --text-title: 1.375rem;
+  --text-heading: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.8125rem;
+
+  /* Espaciado, base 4 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --gutter: clamp(16px, 5.2vw, 24px);
+
+  /* Radios: dependen del tamaño y la función de la pieza */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-sheet: 32px;
+
+  /* Elevación */
+  --rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(40 52 45 / 0.05);
+  --e1: var(--rim), 0 1px 2px rgb(40 52 45 / 0.07), 0 4px 10px -4px rgb(40 52 45 / 0.1);
+  --e2: var(--rim), 0 2px 4px rgb(40 52 45 / 0.05), 0 14px 28px -12px rgb(40 52 45 / 0.18);
+  --e3: var(--rim), 0 4px 10px rgb(40 52 45 / 0.08), 0 28px 56px -16px rgb(40 52 45 / 0.32);
+  --groove: inset 0 1px 3px rgb(40 52 45 / 0.16), inset 0 0 0 1px rgb(40 52 45 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
+
+  /* Movimiento (los muelles viven en design/motion.ts) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-press: 120ms;
+  --t-fast: 180ms;
+  --t-base: 280ms;
+  --t-slow: 480ms;
+
+  /* Geometría de la app */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-height: 66px;
+  --tabbar-offset: max(12px, calc(var(--safe-bottom) - 8px));
+  --content-max: 560px;
+}

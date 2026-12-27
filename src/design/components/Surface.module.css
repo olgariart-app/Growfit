@@ -1,0 +1,67 @@
+.surface {
+  border-radius: var(--r-xl);
+}
+
+.raised {
+  background: linear-gradient(var(--surface-high), var(--surface) 40%);
+  box-shadow: var(--e2);
+}
+
+.inset {
+  background: var(--ground-deep);
+  box-shadow: var(--groove);
+}
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(40 52 45 / 0.08),
+    0 18px 36px -14px rgb(40 52 45 / 0.34);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.8),
+    inset 0 -1.5px 2px rgb(40 52 45 / 0.1),
+    0 3px 7px -3px rgb(40 52 45 / 0.28);
+}
+
+.tile-neutral {
+  background: linear-gradient(#fff, #edefeb);
+}
+
+.tile-sage {
+  background: linear-gradient(#eaf0ea, #cfdccf);
+  color: var(--green-ink);
+}
+
+.tile-blue {
+  background: linear-gradient(#ecf0f3, #d2dbe1);
+  color: var(--blue-ink);
+}
+
+.tile-clay {
+  background: linear-gradient(#f9ebe2, #eed1c0);
+  color: var(--clay-ink);
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--sage-soft);
+  color: var(--green-ink);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
