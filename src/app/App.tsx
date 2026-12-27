@@ -19,6 +19,7 @@ import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
 import { RoutineScreen } from '@/features/routines/RoutineScreen'
 import { ActiveSessionScreen } from '@/features/session/ActiveSessionScreen'
+import { PastSessionScreen } from '@/features/session/PastSessionScreen'
 import { SessionScreen } from '@/features/session/SessionScreen'
 import { TemplatesScreen } from '@/features/templates/TemplatesScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
@@ -44,6 +45,7 @@ function Screens() {
         <Route path="/entrenamientos/actividades" element={<ActivitiesScreen />} />
         <Route path="/entrenamientos/disenador" element={<DesignerScreen />} />
         <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
+        <Route path="/entrenamientos/apuntar/:day" element={<PastSessionScreen />} />
         <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />
         <Route path="/progreso" element={<ProgressScreen />} />
         <Route path="/progreso/peso" element={<BodyWeightScreen />} />

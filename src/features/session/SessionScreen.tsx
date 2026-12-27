@@ -1,13 +1,13 @@
 import { PencilSimple, Trash, Trophy } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useLocation, useParams, useNavigate } from 'react-router'
-import type { Session, SetRecord, WeightUnit } from '@/core/db/schema'
+import type { Session, WeightUnit } from '@/core/db/schema'
 import { usePreferences } from '@/core/db/settings'
-import { formatDayInText, fromDayKey } from '@/core/lib/dates'
+import { formatDayInText, fromDayKey, startOfWeek } from '@/core/lib/dates'
 import { decimal, formatVolume, plural, splitDuration, whole } from '@/core/lib/labels'
 import { formatSets } from '@/core/lib/sets'
 import { useNow } from '@/core/lib/useNow'
-import { Button, ConfirmDialog, IconButton, Screen, Stepper, TextArea, toast } from '@/design'
+import { Button, ConfirmDialog, IconButton, Screen, toast } from '@/design'
 import { updateActivity } from '@/features/activities/data'
 import { ActivityLogSheet } from '@/features/activities/ui/ActivityLogSheet'
 import { ActivitySummary } from '@/features/activities/ui/ActivitySummary'
@@ -15,10 +15,10 @@ import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress } from '@/features/goals/domain/goals'
-import { deleteSession, updateExercise, updateSession, useSession, useSessions } from './data'
+import { deleteSession, updateSession, useSession, useSessions } from './data'
 import { effectiveSets } from './domain/history'
 import { previousOfRoutine, sessionMinutes, sessionRecords, sessionSets, sessionVolume } from './domain/session'
-import { SetTable } from './ui/SetTable'
+import { SessionEditor } from './ui/SessionEditor'
 import { recordText } from './ui/recordText'
 import css from './ui/Session.module.css'
 
@@ -85,12 +85,14 @@ function WeekNote({ session }: { session: Session }) {
   const goals = useGoals()
   const pauses = usePauses()
   if (!weekStart || !sessions || !goals || !pauses) return null
-  const week = weekProgress(now, weekStart, { sessions, goals, pauses })
+  const day = fromDayKey(session.day)
+  const week = weekProgress(day, weekStart, { sessions, goals, pauses })
+  const when = startOfWeek(day, weekStart).getTime() === startOfWeek(now, weekStart).getTime() ? 'esta semana' : 'esa semana'
   const text = week.goal
     ? week.done >= week.goal
-      ? `Llevas ${week.done} de ${week.goal} sesiones. Objetivo de la semana cumplido.`
-      : `Llevas ${week.done} de ${week.goal} sesiones esta semana.`
-    : `Llevas ${plural(week.done, 'sesión', 'sesiones')} esta semana.`
+      ? `${week.done} de ${week.goal} sesiones ${when}: objetivo cumplido.`
+      : `${week.done} de ${week.goal} sesiones ${when}.`
+    : `${plural(week.done, 'sesión', 'sesiones')} ${when}.`
   return <p>{`Sesión de ${session.title} guardada. ${text}`}</p>
 }
 
@@ -112,67 +114,6 @@ function ReadOnly({ session, exercises, unit }: { session: Session; exercises: E
         ))}
       </div>
     </section>
-  )
-}
-
-function Editor({ session, unit }: { session: Session; unit: WeightUnit }) {
-  const setSets = (entryId: string, change: (sets: SetRecord[]) => SetRecord[]) =>
-    void updateExercise(session.id, entryId, ({ sets }) => ({ sets: change(sets) })).catch(failed)
-
-  return (
-    <div className={css.section}>
-      <div className={css.field}>
-        Duración
-        <Stepper
-          label="minutos"
-          unit="min"
-          step={5}
-          min={1}
-          max={600}
-          value={sessionMinutes(session)}
-          onChange={(minutes) =>
-            void updateSession(session.id, ({ startedAt }) => ({
-              finishedAt: new Date(Date.parse(startedAt) + minutes * 60_000).toISOString(),
-            })).catch(failed)
-          }
-        />
-      </div>
-      {session.exercises.map((entry) => (
-        <div key={entry.id} className={css.editItem}>
-          <div className={css.editHeader}>
-            <h2>{entry.name}</h2>
-            <IconButton
-              label={`Quitar ${entry.name}`}
-              onClick={() =>
-                void updateSession(session.id, ({ exercises }) => ({
-                  exercises: exercises.filter(({ id }) => id !== entry.id),
-                })).catch(failed)
-              }
-            >
-              <Trash size={18} />
-            </IconButton>
-          </div>
-          <SetTable
-            entry={entry}
-            unit={unit}
-            onChangeSets={(change) => setSets(entry.id, change)}
-            onToggle={(index, done) =>
-              setSets(entry.id, (sets) => sets.map((set, i) => (i === index ? { ...set, done } : set)))
-            }
-          />
-          <TextArea
-            label="Comentario"
-            rows={2}
-            maxLength={300}
-            defaultValue={entry.comment ?? ''}
-            onBlur={(event) => {
-              const comment = event.target.value.trim() || undefined
-              void updateExercise(session.id, entry.id, () => ({ comment })).catch(failed)
-            }}
-          />
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -252,7 +193,7 @@ export function SessionScreen() {
         </>
       ) : editing ? (
         <>
-          <Editor session={session} unit={unit} />
+          <SessionEditor session={session} unit={unit} onChange={(change) => void updateSession(session.id, change).catch(failed)} />
           <Button variant="secondary" icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
             Borrar sesión
           </Button>

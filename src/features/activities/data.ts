@@ -1,8 +1,8 @@
 import { db, type GrowfitDatabase } from '@/core/db/database'
 import type { ActivityKind, Session } from '@/core/db/schema'
-import { toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
-import { activityLog, activityTimes, type ActivityEntry } from './domain/activities'
+import { timesOn } from '@/features/session/domain/session'
+import { activityLog, type ActivityEntry } from './domain/activities'
 
 interface LoggedActivity {
   kind: ActivityKind
@@ -22,7 +22,7 @@ export async function logActivity(
     day: entry.day,
     title,
     ...(routineId && { routineId }),
-    ...activityTimes(entry.day, entry.minutes, now, toDayKey(now)),
+    ...timesOn(entry.day, entry.minutes, now),
     exercises: [],
     activity: activityLog(kind, entry),
   }
@@ -38,7 +38,7 @@ export async function updateActivity(id: string, entry: ActivityEntry, now = new
     const times =
       session.day === entry.day
         ? { startedAt: session.startedAt, finishedAt: new Date(Date.parse(session.startedAt) + entry.minutes * 60_000).toISOString() }
-        : activityTimes(entry.day, entry.minutes, now, toDayKey(now))
+        : timesOn(entry.day, entry.minutes, now)
     await database.sessions.put({ ...session, ...times, day: entry.day, activity: activityLog(session.activity.kind, entry) })
   })
 }

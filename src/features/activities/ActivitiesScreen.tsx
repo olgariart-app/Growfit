@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { ACTIVITY_KINDS, type ActivityKind } from '@/core/db/schema'
-import { toDayKey } from '@/core/lib/dates'
+import { formatDayInText, fromDayKey, toDayKey } from '@/core/lib/dates'
 import { Button, Screen, Sheet, TextField, toast } from '@/design'
 import { createActivity } from '@/features/routines/data'
 import { routineStyle } from '@/features/routines/ui/routineColor'
@@ -67,8 +67,17 @@ function NewActivityForm({ kind, onLog }: { kind: ActivityKind; onLog: (name: st
 
 export function ActivitiesScreen() {
   const navigate = useNavigate()
+  // Desde un día pasado del calendario se llega con la fecha y solo para apuntar.
+  const day = useSearchParams()[0].get('dia')
   const [kind, setKind] = useState<ActivityKind | null>(null)
   const [once, setOnce] = useState<{ kind: ActivityKind; name: string; entry: ActivityEntry } | null>(null)
+
+  const choose = (option: ActivityKind) => {
+    const { name, minutes } = activities[option]
+    // «Otra actividad» necesita que se le ponga nombre antes.
+    if (!day || option === 'other') setKind(option)
+    else setOnce({ kind: option, name, entry: { day, minutes, meters: 0, ascent: 0, note: '' } })
+  }
 
   const log = async (entry: ActivityEntry) => {
     if (!once) return
@@ -84,13 +93,17 @@ export function ActivitiesScreen() {
   return (
     <Screen
       title="Otras actividades"
-      subtitle="Cuentan como sesión de la semana. No llevan series ni peso."
+      subtitle={
+        day
+          ? `Elige qué hiciste el ${formatDayInText(fromDayKey(day))}.`
+          : 'Cuentan como sesión de la semana. No llevan series ni peso.'
+      }
       back="/entrenamientos"
     >
       <ul className={css.kinds}>
         {ACTIVITY_KINDS.map((option) => (
           <li key={option}>
-            <button type="button" style={routineStyle({ tint: activities[option].tint, shade: 0 })} onClick={() => setKind(option)}>
+            <button type="button" style={routineStyle({ tint: activities[option].tint, shade: 0 })} onClick={() => choose(option)}>
               <span>
                 <ActivityIcon kind={option} />
               </span>
@@ -105,7 +118,7 @@ export function ActivitiesScreen() {
             kind={kind}
             onLog={(name, entry) => {
               setKind(null)
-              setOnce({ kind, name, entry })
+              setOnce({ kind, name, entry: day ? { ...entry, day } : entry })
             }}
           />
         )}

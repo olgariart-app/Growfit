@@ -9,8 +9,8 @@ export interface PastExercise {
   exercise: SessionExercise
 }
 
-/** Veces anteriores que se hizo un ejercicio, de la más reciente a la más antigua. */
-export function exerciseHistory(sessions: Session[], exerciseId: string, before?: Session): PastExercise[] {
+/** Veces anteriores que se hizo un ejercicio, de la más reciente a la más antigua. Manda la fecha de la sesión, no cuándo se apuntó. */
+export function exerciseHistory(sessions: Session[], exerciseId: string, before?: Pick<Session, 'id' | 'startedAt'>): PastExercise[] {
   return sessions
     .filter(
       (session) =>

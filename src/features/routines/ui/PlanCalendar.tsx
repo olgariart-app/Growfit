@@ -1,6 +1,6 @@
 import { CaretLeft, CaretRight, Check } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import type { Exercise, Routine, Session, WeekStart } from '@/core/db/schema'
 import { formatLongDate, formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
 import { weekdayNames } from '@/core/lib/labels'
@@ -115,11 +115,70 @@ function PlanOptions({
   )
 }
 
+/** Qué se hizo un día que no se apuntó. */
+function PastSheet({ day, planned, routines, colors, onClose }: {
+  day: Date | null
+  planned: Routine | null
+  routines: Routine[]
+  colors: Colors
+  onClose: () => void
+}) {
+  const navigate = useNavigate()
+  const key = day ? toDayKey(day) : ''
+  // La que tocaba ese día va primero.
+  const sorted = planned ? [planned, ...routines.filter(({ id }) => id !== planned.id)] : routines
+  const open = (path: string) => {
+    onClose()
+    void navigate(path)
+  }
+  return (
+    <Sheet open={day !== null} onClose={onClose} title="¿Qué hiciste?">
+      {day && (
+        <>
+          <p className={css.when}>{formatLongDate(day)}</p>
+          {sorted.length > 0 && (
+            <ListGroup title="Mis rutinas">
+              {sorted.map((routine) => (
+                <ListRow
+                  key={routine.id}
+                  icon={<Mark routine={routine} colors={colors} />}
+                  label={routine.name}
+                  detail={routine.id === planned?.id ? 'Es la que tocaba' : undefined}
+                  onClick={() =>
+                    open(
+                      routine.activity
+                        ? `/entrenamientos/rutina/${routine.id}?apuntar=${key}`
+                        : `/entrenamientos/apuntar/${key}?rutina=${routine.id}`,
+                    )
+                  }
+                />
+              ))}
+            </ListGroup>
+          )}
+          <ListGroup title="Otra cosa">
+            <ListRow
+              label="Entreno sin rutina"
+              detail="Eliges los ejercicios que hiciste"
+              onClick={() => open(`/entrenamientos/apuntar/${key}`)}
+            />
+            <ListRow
+              label="Otra actividad"
+              detail="Natación, senderismo, voleibol y más"
+              onClick={() => open(`/entrenamientos/actividades?dia=${key}`)}
+            />
+          </ListGroup>
+        </>
+      )}
+    </Sheet>
+  )
+}
+
 /** Mes completo con la rutina de cada día. Los días pasados solo enseñan lo que se entrenó. */
 export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercises }: PlanCalendarProps) {
   const [month, setMonth] = useState(() => periodOf('month', now))
   const [selected, setSelected] = useState(() => now)
   const [editing, setEditing] = useState<Date | null>(null)
+  const [logging, setLogging] = useState<Date | null>(null)
   const colors = useMemo(() => routineColors(routines, exercises), [routines, exercises])
   const today = toDayKey(now)
   const { start } = month
@@ -131,6 +190,8 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
 
   const selectedKey = toDayKey(selected)
   const planned = selectedKey >= today ? routineOn(selected, plan, routines) : null
+  // En un día pasado, la rutina solo sirve para proponerla al apuntar.
+  const expected = routineOn(selected, plan, routines)
   const done = finished.filter(({ day }) => day === selectedKey)
 
   const move = (steps: number) => {
@@ -190,7 +251,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
         </div>
 
         <div className={css.detail} aria-live="polite">
-          <div>
+          <div className={css.what}>
             <span>{selectedKey === today ? 'Hoy' : formatLongDate(selected)}</span>
             {done.map((session) => (
               <Link key={session.id} to={`/entrenamientos/sesiones/${session.id}`}>
@@ -206,15 +267,23 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
             )}
             {!planned && done.length === 0 && <strong>{selectedKey < today ? 'Sin sesión registrada' : 'Descanso'}</strong>}
           </div>
-          {selectedKey >= today && done.length === 0 && routines.length > 0 && (
-            <Button variant="soft" size="compact" onClick={() => setEditing(selected)}>
-              Cambiar
-            </Button>
-          )}
+          <div className={css.actions}>
+            {selectedKey >= today && done.length === 0 && routines.length > 0 && (
+              <Button variant="soft" size="compact" onClick={() => setEditing(selected)}>
+                Cambiar
+              </Button>
+            )}
+            {selectedKey <= today && (
+              <Button variant="soft" size="compact" onClick={() => setLogging(selected)}>
+                {done.length > 0 ? 'Apuntar otra' : 'Apuntar'}
+              </Button>
+            )}
+          </div>
         </div>
         {routines.length === 0 && <p className={css.hint}>Cuando tengas una rutina podrás ponerla en los días que quieras.</p>}
       </Surface>
       <PlanSheet colors={colors} date={editing} routines={routines} plan={plan} onClose={() => setEditing(null)} />
+      <PastSheet day={logging} planned={expected} routines={routines} colors={colors} onClose={() => setLogging(null)} />
     </section>
   )
 }

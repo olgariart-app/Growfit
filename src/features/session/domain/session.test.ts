@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_TRAINING, type Routine, type Session, type SessionExercise } from '@/core/db/schema'
 import { CATALOG } from '@/features/exercises/domain/library'
 import { newRoutineExercise } from '@/features/routines/domain/routine'
-import type { PastExercise } from './history'
-import { buildSession, finishTime, previousOfRoutine, sessionRecords, sessionVolume } from './session'
+import { exerciseHistory, type PastExercise } from './history'
+import { buildPastSession, buildSession, finishTime, previousOfRoutine, sessionMinutes, sessionRecords, sessionVolume } from './session'
 import { suggestWeight } from './suggest'
 
 const exercises = new Map(CATALOG.map((exercise) => [exercise.id, exercise]))
@@ -102,5 +102,23 @@ describe('sesión', () => {
     expect(sessionRecords(first, all)).toEqual([])
     expect(sessionRecords(second, all)).toMatchObject([{ kind: 'weight', value: 42.5, previous: 40 }])
     expect(sessionVolume(second)).toBe(340)
+  })
+})
+
+describe('entreno apuntado después', () => {
+  const before = finished('2026-12-01', entry(40, [10, 9, 8]))
+  const after = finished('2026-12-12', entry(50, [8, 8, 8]))
+  const draft = buildPastSession(routine, '2026-12-08', 45, exercises, [before, after], DEFAULT_TRAINING, 'kg', now)
+
+  it('lleva la fecha en que se hizo y parte de lo último anterior a ese día', () => {
+    expect(draft).toMatchObject({ day: '2026-12-08', title: 'Empuje', routineId: 'r' })
+    expect(sessionMinutes(draft)).toBe(45)
+    const work = draft.exercises[0]?.sets.filter(({ kind }) => kind === 'normal')
+    expect(work?.map(({ weightKg, reps, done }) => [weightKg, reps, done])).toEqual([[40, 10, true], [40, 9, true], [40, 8, true]])
+  })
+
+  it('no pasa por delante de sesiones más recientes', () => {
+    const history = exerciseHistory([before, draft, after], 'bench-press').map(({ day }) => day)
+    expect(history).toEqual(['2026-12-12', '2026-12-08', '2026-12-01'])
   })
 })

@@ -4,6 +4,7 @@
 
 - **Biblioteca:** 79 ejercicios con dibujo, músculos, pasos, errores habituales, dificultad y material. Buscador y filtros por músculo, tipo, material, dificultad y nivel. Nota fija por ejercicio, historial y ejercicios propios.
 - **Rutinas:** crear, renombrar, duplicar, borrar y reordenar arrastrando. Series, calentamiento, repeticiones, peso, descanso y duración aproximada. El botón de eliminar está en cada tarjeta; las sesiones ya hechas se conservan.
+- **Apuntar días pasados (0.12.0):** al tocar un día en el calendario de Entrenar, «Apuntar» guarda una rutina, un entreno sin rutina u otra actividad con la fecha de ese día. Sale escrito lo último que se hizo antes de esa fecha y no se guarda nada hasta confirmarlo. El historial, los récords y la semana van por la fecha de la sesión. Al editar una sesión se puede cambiar el día y añadir ejercicios.
 - **Rutinas preparadas (0.5.0):** cuerpo completo y por grupo (hombro y pecho, espalda, brazos, piernas, glúteos, abdominales y cardio), adaptadas al perfil. Sugerencias de qué grupos juntar, con el motivo, y repartos de 3, 4 y 5 días. Se pueden fijar 8 o 12 repeticiones antes de añadirlas (0.7.0).
 - **Otras actividades (0.9.0):** 16 tipos, de natación a voleibol. Se guardan en Mis rutinas, se planifican igual y se apuntan al terminar con duración, distancia, desnivel y notas según el tipo. También se pueden apuntar una sola vez.
 - **Color de cada rutina (0.9.0):** automático según el músculo o elegido entre diez, desde la paleta de Mis rutinas o dentro de cada una.

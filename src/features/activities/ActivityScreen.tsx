@@ -36,7 +36,7 @@ function UsualForm({ plan, onSave }: { plan: ActivityPlan; onSave: (plan: Activi
   )
 }
 
-/** Una actividad guardada en Mis rutinas. Con `?apuntar` se abre ya el registro. */
+/** Una actividad guardada en Mis rutinas. Con `?apuntar` se abre ya el registro; puede llevar el día. */
 export function ActivityScreen({ routine, plan }: { routine: Routine; plan: ActivityPlan }) {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -102,7 +102,7 @@ export function ActivityScreen({ routine, plan }: { routine: Routine; plan: Acti
         open={logging}
         title={`Apuntar ${routine.name}`}
         kind={plan.kind}
-        initial={{ day: toDayKey(new Date()), minutes: plan.minutes, meters: plan.meters ?? 0, ascent: 0, note: '' }}
+        initial={{ day: params.get('apuntar') || toDayKey(new Date()), minutes: plan.minutes, meters: plan.meters ?? 0, ascent: 0, note: '' }}
         submitLabel="Guardar sesión"
         onSave={(entry) => void log(entry)}
         onClose={() => showLog(false)}

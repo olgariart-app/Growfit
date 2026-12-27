@@ -46,17 +46,6 @@ export interface ActivityEntry {
   note: string
 }
 
-const MINUTE = 60_000
-
-/**
- * Horas de una actividad apuntada a posteriori. Hoy, acaba de terminar; otro día no se sabe la hora
- * y se pone a mediodía, que en ningún huso cambia de fecha.
- */
-export function activityTimes(day: string, minutes: number, now: Date, today: string) {
-  const end = day === today ? now : new Date(new Date(`${day}T12:00:00`).getTime() + minutes * MINUTE)
-  return { startedAt: new Date(end.getTime() - minutes * MINUTE).toISOString(), finishedAt: end.toISOString() }
-}
-
 /** Solo se guarda lo que se ha rellenado y lo que tiene sentido en esa actividad. */
 export function activityLog(kind: ActivityKind, { meters, ascent, note }: ActivityEntry): ActivityLog {
   const type = activities[kind]

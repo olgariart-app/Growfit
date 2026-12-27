@@ -95,7 +95,7 @@ export function TrainingScreen() {
   const active = sessions.find(({ finishedAt }) => !finishedAt) ?? null
 
   return (
-    <Screen title="Entrenar" subtitle="Cada día lleva el color de su rutina. El tick marca lo que ya has hecho.">
+    <Screen title="Entrenar" subtitle="Cada día lleva el color de su rutina. Toca un día pasado para apuntar lo que se te olvidó.">
       {active && (
         <ListGroup title="Sesión en curso">
           <ListRow

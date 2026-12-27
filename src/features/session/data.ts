@@ -96,4 +96,14 @@ export async function putExercise(
 export const finishSession = (id: string, now = new Date(), database: GrowfitDatabase = db) =>
   updateSession(id, (session) => ({ finishedAt: finishTime(session, now), rest: undefined }), database)
 
+/** Las series sin marcar no se hicieron: no se guardan. */
+export const addPastSession = (session: Session, database: GrowfitDatabase = db) =>
+  database.sessions.add({
+    ...session,
+    exercises: session.exercises.flatMap((entry) => {
+      const sets = entry.sets.filter(({ done }) => done)
+      return sets.length > 0 ? [{ ...entry, sets }] : []
+    }),
+  })
+
 export const deleteSession = (id: string, database: GrowfitDatabase = db) => database.sessions.delete(id)

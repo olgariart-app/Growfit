@@ -84,18 +84,55 @@ export function buildSession(
   unit: WeightUnit,
   now: Date,
 ): Session {
+  const id = newId()
+  const startedAt = now.toISOString()
   return {
-    id: newId(),
+    id,
     day: toDayKey(now),
     title: routine?.name ?? 'Entrenamiento libre',
     ...(routine && { routineId: routine.id }),
-    startedAt: now.toISOString(),
+    startedAt,
     exercises: (routine?.exercises ?? []).flatMap((item) => {
       const exercise = exercises.get(item.exerciseId)
       if (!exercise) return []
-      return [planExercise(exercise, item, { history: exerciseHistory(sessions, exercise.id), profile, unit })]
+      const history = exerciseHistory(sessions, exercise.id, { id, startedAt })
+      return [planExercise(exercise, item, { history, profile, unit })]
     }),
   }
+}
+
+const MINUTE = 60_000
+
+/**
+ * Horas de algo que se apunta después de hacerlo. Hoy, acaba de terminar; de otro día no se sabe la hora
+ * y se pone a mediodía, que en ningún huso cambia de fecha.
+ */
+export function timesOn(day: string, minutes: number, now: Date) {
+  const end = day === toDayKey(now) ? now : new Date(new Date(`${day}T12:00:00`).getTime() + minutes * MINUTE)
+  return { startedAt: new Date(end.getTime() - minutes * MINUTE).toISOString(), finishedAt: end.toISOString() }
+}
+
+/** Al apuntar algo ya hecho se parte de que se hizo todo: es más rápido quitar lo que faltó. */
+export const allDone = (entry: SessionExercise): SessionExercise => ({
+  ...entry,
+  sets: entry.sets.map((set) => ({ ...set, done: true })),
+})
+
+/** Borrador de un entreno que no se apuntó en su día. Repite lo último que se hizo antes de esa fecha. */
+export function buildPastSession(
+  routine: Routine | null,
+  day: string,
+  minutes: number,
+  exercises: Map<string, Exercise>,
+  sessions: Session[],
+  profile: TrainingProfile,
+  unit: WeightUnit,
+  now: Date,
+): Session {
+  const times = timesOn(day, minutes, now)
+  // Sin sugerencias: se apunta lo que se hizo, no lo que convendría hacer.
+  const session = buildSession(routine, exercises, sessions, { ...profile, suggestWeights: false }, unit, new Date(times.startedAt))
+  return { ...session, ...times, day, title: routine?.name ?? 'Entrenamiento', exercises: session.exercises.map(allDone) }
 }
 
 export const sessionMinutes = ({ startedAt, finishedAt }: Session) =>

@@ -108,6 +108,7 @@
 
 .detail {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
@@ -116,14 +117,24 @@
   border-top: 1px solid var(--line);
 }
 
-.detail > div {
+.what {
   display: grid;
+  flex: 1 1 130px;
   min-width: 0;
 }
 
 .detail span {
   color: var(--ink-soft);
   font-size: var(--text-small);
+}
+
+.actions {
+  display: flex;
+  gap: var(--s2);
+}
+
+.when {
+  color: var(--ink-soft);
 }
 
 .detail strong,
