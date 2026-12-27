@@ -1,7 +1,7 @@
 import { Export, House, PlusSquare, type Icon } from '@phosphor-icons/react'
 import { isIOS } from '@/core/pwa/platform'
 import { IconTile, Sheet } from '@/design'
-import css from './Settings.module.css'
+import css from './Profile.module.css'
 
 const steps: { icon: Icon; title: string; detail: string }[] = [
   { icon: Export, title: 'Toca Compartir', detail: 'En Safari. Si no lo ves, está dentro del botón de los tres puntos.' },

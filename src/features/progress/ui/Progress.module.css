@@ -78,7 +78,7 @@
 }
 
 .day:disabled {
-  color: #8b968f;
+  color: var(--ink-faint);
   cursor: default;
 }
 

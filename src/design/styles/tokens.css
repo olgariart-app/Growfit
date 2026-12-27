@@ -14,8 +14,13 @@
   /* Texto: contraste mínimo de 4,5:1 sobre --ground */
   --ink: #0e1411;
   --ink-soft: #505b55;
+  --ink-faint: #8b968f;
   --ink-inverse: #ffffff;
   --line: rgb(14 40 26 / 0.1);
+  --press: rgb(40 52 45 / 0.06);
+  --scrim: rgb(20 28 23 / 0.38);
+  --bar: rgb(243 245 244 / 0.8);
+  --menu: rgb(252 253 251 / 0.9);
 
   /* Color de marca y acentos, saturados. Los «-ink» sirven para texto. */
   --green: #12a150;
@@ -27,6 +32,8 @@
   --danger: #d02a1e;
 
   /* Rellenos con volumen */
+  --fill-raised: linear-gradient(#ffffff, #f1f4f2);
+  --fill-card: linear-gradient(#ffffff, #fcfdfc 40%);
   --fill-green: linear-gradient(#10873f, #096b31);
   --fill-dark: linear-gradient(#2b342f, #0e1411);
 
@@ -59,11 +66,16 @@
   --r-sheet: 32px;
 
   /* Elevación */
-  --rim: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(40 52 45 / 0.05);
+  --rim-top: rgb(255 255 255 / 0.95);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(40 52 45 / 0.05);
   --e1: var(--rim), 0 1px 2px rgb(40 52 45 / 0.07), 0 4px 10px -4px rgb(40 52 45 / 0.1);
   --e2: var(--rim), 0 2px 4px rgb(40 52 45 / 0.05), 0 14px 28px -12px rgb(40 52 45 / 0.18);
   --e3: var(--rim), 0 4px 10px rgb(40 52 45 / 0.08), 0 28px 56px -16px rgb(40 52 45 / 0.32);
-  --groove: inset 0 1px 3px rgb(40 52 45 / 0.16), inset 0 0 0 1px rgb(40 52 45 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
+  --e-glass:
+    inset 0 1px 0 var(--rim-top), inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 1px 2px rgb(40 52 45 / 0.1),
+    0 18px 36px -12px rgb(40 52 45 / 0.36);
+  --groove:
+    inset 0 1px 3px rgb(40 52 45 / 0.16), inset 0 0 0 1px rgb(40 52 45 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
 
   /* Movimiento (los muelles viven en design/motion.ts) */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -79,4 +91,44 @@
   --tabbar-height: 66px;
   --tabbar-offset: max(12px, calc(var(--safe-bottom) - 8px));
   --content-max: 560px;
+}
+
+/*
+ * Modo oscuro. La luz sigue viniendo de arriba, pero sobre material oscuro: el canto
+ * superior apenas brilla y lo que está más cerca es más claro, no solo tiene más sombra.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ground: #0c110f;
+  --ground-deep: #27312c;
+  --surface: #161d1a;
+  --surface-high: #1b2320;
+  --glass: rgb(30 39 35 / 0.84);
+
+  --ink: #f0f5f2;
+  --ink-soft: #a5b3ab;
+  --ink-faint: #66736c;
+  --line: rgb(255 255 255 / 0.1);
+  --press: rgb(255 255 255 / 0.07);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar: rgb(12 17 15 / 0.8);
+  --menu: rgb(38 48 43 / 0.92);
+
+  --green: #1fbf63;
+  --green-ink: #4be08a;
+  --orange-ink: #ff9b64;
+  --blue: #4d86ff;
+
+  --fill-raised: linear-gradient(#303b36, #252e2a);
+  --fill-card: linear-gradient(#1d2622, #161d1a 40%);
+  --fill-dark: linear-gradient(#2e3b34, #1c2521);
+
+  --rim-top: rgb(255 255 255 / 0.1);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --e2: var(--rim), 0 14px 28px -12px rgb(0 0 0 / 0.7);
+  --e3: var(--rim), 0 28px 56px -16px rgb(0 0 0 / 0.9);
+  --e-glass: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -12px rgb(0 0 0 / 0.8);
+  --groove: inset 0 1px 3px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.05);
 }

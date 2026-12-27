@@ -22,7 +22,7 @@
   width: 100%;
   height: 50px;
   border-radius: 15px;
-  background: linear-gradient(#ffffff, #f3f5f1);
+  background: var(--fill-raised);
   box-shadow: var(--e1);
   font-weight: 600;
   font-variant-numeric: tabular-nums;

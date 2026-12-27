@@ -22,7 +22,7 @@
   min-width: 210px;
   padding: 6px;
   border-radius: var(--r-lg);
-  background: rgb(252 253 251 / 0.9);
+  background: var(--menu);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
   box-shadow: var(--e3);
@@ -43,7 +43,7 @@
 
 .item:active,
 .item:hover {
-  background: rgb(40 52 45 / 0.06);
+  background: var(--press);
 }
 
 .item:focus-visible {

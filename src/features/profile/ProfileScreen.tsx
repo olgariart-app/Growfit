@@ -1,5 +1,7 @@
 import {
   ArrowsClockwise,
+  FilePdf,
+  PencilSimple,
   DeviceMobile,
   DownloadSimple,
   HardDrives,
@@ -9,13 +11,14 @@ import {
 } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { countRecords } from '@/core/backup/backup'
-import type { MotionPreference, Preferences, WeekStart, WeightUnit } from '@/core/db/schema'
-import { savePreferences, useAppState, usePreferences } from '@/core/db/settings'
+import type { MotionPreference, Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
+import { savePreferences, useAppState, usePreferences, useProfile } from '@/core/db/settings'
 import { formatDateTime } from '@/core/lib/dates'
 import { isStandalone, useStorageStatus } from '@/core/pwa/platform'
 import { useUpdates } from '@/core/pwa/updates'
 import {
   ConfirmDialog,
+  IconButton,
   IconTile,
   ListGroup,
   ListRow,
@@ -26,7 +29,10 @@ import {
   type Option,
   type TileTone,
 } from '@/design'
+import { ReportSheet } from '@/features/report/ReportSheet'
+import { EditProfileSheet } from './EditProfileSheet'
 import { InstallSheet } from './InstallSheet'
+import css from './Profile.module.css'
 import { useBackup } from './useBackup'
 
 const units: Option<WeightUnit>[] = [
@@ -42,12 +48,29 @@ const motionOptions: Option<MotionPreference>[] = [
   { value: 'reduced', label: 'Reducidas' },
 ]
 
+const themes: Option<ThemePreference>[] = [
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Oscuro' },
+  { value: 'system', label: 'Auto' },
+]
+
 const save = (changes: Partial<Preferences>) =>
   void savePreferences(changes).catch(() => toast.error('No se ha podido guardar el cambio.'))
 
 function PreferencesGroup({ preferences }: { preferences: Preferences }) {
   return (
     <ListGroup title="Preferencias">
+      <ListRow
+        label="Aspecto"
+        trailing={
+          <SegmentedControl
+            label="Aspecto"
+            options={themes}
+            value={preferences.theme}
+            onChange={(theme) => save({ theme })}
+          />
+        }
+      />
       <ListRow
         label="Unidad de peso"
         detail="Para tus pesos y tu volumen total"
@@ -201,7 +224,7 @@ function AppGroup() {
           icon={tile(Palette, 'neutral')}
           label="Muestrario de diseño"
           detail="Botones, controles y paneles de la app"
-          to="/ajustes/muestrario"
+          to="/perfil/muestrario"
         />
       </ListGroup>
       <InstallSheet open={installing} onClose={() => setInstalling(false)} />
@@ -209,11 +232,54 @@ function AppGroup() {
   )
 }
 
-export function SettingsScreen() {
+function IdentityCard() {
+  const profile = useProfile()
+  const [editing, setEditing] = useState(false)
+  if (!profile) return null
+
+  return (
+    <>
+      <div className={css.identity}>
+        <span className={css.avatar} aria-hidden="true">
+          {profile.name ? profile.name.charAt(0).toUpperCase() : <PencilSimple size={26} weight="bold" />}
+        </span>
+        <div className={css.identityText}>
+          <h2>{profile.name || 'Tu nombre'}</h2>
+          <p>{profile.username ? `@${profile.username}` : 'Añade tu nombre y tu usuario'}</p>
+        </div>
+        <IconButton label="Editar nombre y usuario" onClick={() => setEditing(true)}>
+          <PencilSimple size={20} weight="bold" />
+        </IconButton>
+      </div>
+      <EditProfileSheet open={editing} profile={profile} onClose={() => setEditing(false)} />
+    </>
+  )
+}
+
+function ReportGroup() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <ListGroup title="Informes">
+        <ListRow
+          icon={tile(FilePdf, 'orange')}
+          label="PDF con tu progreso"
+          detail="De un mes o de un año"
+          onClick={() => setOpen(true)}
+        />
+      </ListGroup>
+      <ReportSheet open={open} onClose={() => setOpen(false)} />
+    </>
+  )
+}
+
+export function ProfileScreen() {
   const preferences = usePreferences()
   return (
-    <Screen title="Ajustes" back="/">
+    <Screen title="Perfil">
+      <IdentityCard />
       {preferences && <PreferencesGroup preferences={preferences} />}
+      <ReportGroup />
       <DataGroup />
       <AppGroup />
     </Screen>

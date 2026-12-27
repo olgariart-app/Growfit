@@ -23,7 +23,7 @@ Lo que aún no existe aparece en la app marcado con «Llega en la fase N».
 2. Toca **Compartir** (puede estar dentro del botón de los tres puntos).
 3. Elige **Añadir a pantalla de inicio** y toca **Añadir**.
 
-Hazlo antes de registrar datos: el iPhone guarda por separado lo que haces en Safari y lo que haces en la app instalada. Si ya tienes datos en Safari, crea una copia allí y restáurala en la app (Ajustes → Copias de seguridad).
+Hazlo antes de registrar datos: el iPhone guarda por separado lo que haces en Safari y lo que haces en la app instalada. Si ya tienes datos en Safari, crea una copia allí y restáurala en la app (Perfil → Copias de seguridad).
 
 ## Desarrollo
 
@@ -45,7 +45,7 @@ El modo sin conexión solo funciona con `build` + `preview`, no con `dev`.
 
 Cada cambio en `main` se comprueba, se compila y se publica en GitHub Pages (`.github/workflows/deploy.yml`). Solo hay que activarlo una vez: **Settings → Pages → Source → GitHub Actions**.
 
-La ruta base se toma del nombre del repositorio. Al publicar una versión nueva conviene subir `version` en `package.json`: es el número que se ve en Ajustes.
+La ruta base se toma del nombre del repositorio. Al publicar una versión nueva conviene subir `version` en `package.json`: es el número que se ve en Perfil.
 
 ## Documentación
 

@@ -1,6 +1,6 @@
 .card {
   border-radius: 22px;
-  background: linear-gradient(var(--surface-high), var(--surface) 72px);
+  background: var(--fill-card);
   box-shadow: var(--e2);
 }
 

@@ -20,7 +20,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(#fff, #f0f2ee);
+  background: var(--fill-raised);
   box-shadow: var(--e2);
 }
 

@@ -9,7 +9,7 @@
 
 .group {
   border-radius: var(--r-lg);
-  background: linear-gradient(var(--surface-high), var(--surface) 40%);
+  background: var(--fill-card);
   box-shadow: var(--e2);
 }
 
@@ -56,7 +56,7 @@
 }
 
 .interactive:active {
-  background: rgb(40 52 45 / 0.055);
+  background: var(--press);
   transition-duration: 0ms;
 }
 

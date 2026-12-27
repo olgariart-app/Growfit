@@ -1,11 +1,13 @@
 export type WeightUnit = 'kg' | 'lb'
 export type WeekStart = 'monday' | 'sunday'
 export type MotionPreference = 'system' | 'reduced'
+export type ThemePreference = 'light' | 'dark' | 'system'
 
 export interface Preferences {
   weightUnit: WeightUnit
   weekStart: WeekStart
   motion: MotionPreference
+  theme: ThemePreference
 }
 
 export interface PreferencesRow extends Preferences {
@@ -16,15 +18,26 @@ export interface PreferencesRow extends Preferences {
 export interface AppStateRow {
   id: 'app'
   lastBackupAt?: string
-  installHintDismissed?: boolean
 }
 
-export type SettingsRow = PreferencesRow | AppStateRow
+/** Identidad local: no hay cuenta ni servidor. */
+export interface Profile {
+  name: string
+  /** Sin la arroba. */
+  username: string
+}
+
+export interface ProfileRow extends Profile {
+  id: 'profile'
+}
+
+export type SettingsRow = PreferencesRow | ProfileRow | AppStateRow
 
 export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',
   weekStart: 'monday',
   motion: 'system',
+  theme: 'light',
 }
 
 export const MUSCLE_GROUPS = [

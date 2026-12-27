@@ -42,7 +42,15 @@ function iosSplash(): Plugin {
 export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // jsPDF solo los usa para convertir HTML y SVG, algo que Growfit no hace. Pesan más que él.
+      html2canvas: fileURLToPath(new URL('./src/core/lib/unused.ts', import.meta.url)),
+      dompurify: fileURLToPath(new URL('./src/core/lib/unused.ts', import.meta.url)),
+      canvg: fileURLToPath(new URL('./src/core/lib/unused.ts', import.meta.url)),
+    },
+  },
   plugins: [
     react(),
     iosSplash(),
@@ -75,7 +83,7 @@ export default defineConfig({
       workbox: {
         // Otras apps comparten el dominio github.io: el prefijo evita tocar sus cachés.
         cacheId: 'growfit',
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,ttf}'],
         cleanupOutdatedCaches: true,
         navigateFallback: `${base}index.html`,
       },

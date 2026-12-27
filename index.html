@@ -6,7 +6,6 @@
     <title>Growfit</title>
     <meta name="description" content="Planifica tus rutinas, registra tus pesos y haz crecer un jardín con tu constancia." />
     <meta name="theme-color" content="#f3f5f4" />
-    <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
@@ -17,10 +16,25 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png" />
     <link rel="icon" type="image/png" href="/icons/favicon-v3.png" />
 
+    <!-- El tema se aplica antes de pintar para que el modo oscuro no arranque con un destello blanco. -->
+    <script>
+      try {
+        const saved = localStorage.getItem('growfit-theme')
+        const dark = saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#0c110f'
+        }
+      } catch {}
+    </script>
+
     <!-- Pantalla de carga: va en el propio HTML para verse antes de que llegue nada más. -->
     <style>
       html {
         background: #f3f5f4;
+      }
+      html[data-theme='dark'] {
+        background: #0c110f;
       }
       #splash {
         position: fixed;

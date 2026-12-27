@@ -25,7 +25,6 @@
   gap: var(--s2);
   padding: var(--s3) var(--s3) var(--s3) var(--s4);
   border-radius: 22px;
-  background: rgb(250 251 249 / 0.92);
   font-size: var(--text-small);
 }
 

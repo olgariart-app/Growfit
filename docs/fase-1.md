@@ -2,9 +2,10 @@
 
 ## Qué funciona
 
-- Navegación entre Inicio, Cultivo, Entrenamientos y Progreso. El Jardín se abre desde Cultivo.
+- Navegación entre Inicio, Cultivo, Entrenar, Progreso y Perfil. El Jardín se abre desde Cultivo.
 - Progreso (adelantado de la fase 3): calendario, cifras por mes y año, y series por grupo muscular. Lee la tabla `sessions`, vacía hasta la fase 2.
-- Preferencias guardadas en el dispositivo: unidad de peso, inicio de semana y animaciones.
+- Perfil: nombre, usuario, aspecto claro u oscuro, unidad de peso, inicio de semana y animaciones.
+- PDF con el progreso de un mes o de un año.
 - Copias de seguridad: crear, validar y restaurar con confirmación.
 - Instalación como app, uso sin conexión y aviso de versión nueva.
 - Sistema de diseño con sus componentes y transiciones.
@@ -17,7 +18,7 @@ Perfil, rutinas, ejercicios, registro de sesiones, evolución por ejercicio, cul
 
 | Qué | Cómo | Resultado |
 | --- | --- | --- |
-| Copias, preferencias, fechas, estadísticas y migración | 19 pruebas automáticas | Correcto |
+| Copias, preferencias, fechas, estadísticas y migración | 20 pruebas automáticas | Correcto |
 | Los datos siguen tras recargar | Chrome con tamaño de iPhone | Correcto |
 | Crear una copia, cambiar datos y restaurarla | Chrome con tamaño de iPhone | Correcto |
 | Archivo que no es una copia | Avisa y no cambia nada | Correcto |

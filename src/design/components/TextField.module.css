@@ -1,0 +1,51 @@
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 0 var(--s4);
+  border-radius: 16px;
+  background: var(--ground-deep);
+  box-shadow: var(--groove);
+}
+
+.box:focus-within {
+  outline: 2.5px solid var(--green);
+  outline-offset: 1px;
+}
+
+.box span {
+  color: var(--ink-soft);
+}
+
+/* 16 px como mínimo: con menos, iOS amplía la pantalla al enfocar. */
+.box input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 1rem;
+}
+
+.box input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

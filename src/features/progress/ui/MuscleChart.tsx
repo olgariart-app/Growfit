@@ -1,20 +1,9 @@
 import { motion } from 'motion/react'
-import type { MuscleGroup } from '@/core/db/schema'
 import { Surface } from '@/design'
 import { ease } from '@/design/motion'
+import { muscleNames } from '../domain/labels'
 import type { MuscleShare } from '../domain/stats'
 import css from './Progress.module.css'
-
-const names: Record<MuscleGroup, string> = {
-  glutes: 'Glúteos',
-  legs: 'Piernas',
-  back: 'Espalda',
-  chest: 'Pecho',
-  shoulders: 'Hombros',
-  arms: 'Brazos',
-  core: 'Core',
-  cardio: 'Cardio',
-}
 
 export function MuscleChart({ shares }: { shares: MuscleShare[] }) {
   const max = Math.max(...shares.map(({ sets }) => sets), 1)
@@ -25,7 +14,7 @@ export function MuscleChart({ shares }: { shares: MuscleShare[] }) {
       <ul className={css.muscles}>
         {shares.map(({ muscle, sets }) => (
           <li key={muscle}>
-            <span>{names[muscle]}</span>
+            <span>{muscleNames[muscle]}</span>
             <span className={css.muscleTrack} aria-hidden="true">
               <motion.span
                 className={css.muscleFill}

@@ -1,4 +1,4 @@
-import { Barbell, ChartBar, House, Plant, type Icon } from '@phosphor-icons/react'
+import { Barbell, ChartBar, House, Plant, UserCircle, type Icon } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/design'
@@ -11,6 +11,7 @@ const icons: Record<(typeof tabs)[number]['path'], Icon> = {
   '/cultivo': Plant,
   '/entrenamientos': Barbell,
   '/progreso': ChartBar,
+  '/perfil': UserCircle,
 }
 
 export function TabBar() {

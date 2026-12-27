@@ -19,7 +19,7 @@
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgb(38 46 41 / 0.34);
+  background: var(--scrim);
 }
 
 .sheet {
@@ -35,7 +35,7 @@
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   background: var(--ground);
   box-shadow:
-    inset 0 1px 0 #fff,
+    inset 0 1px 0 var(--rim-top),
     0 -20px 60px -20px rgb(30 35 32 / 0.4);
 }
 
@@ -72,7 +72,8 @@
   height: 5px;
   margin-left: -19px;
   border-radius: 3px;
-  background: rgb(40 52 45 / 0.2);
+  background: var(--ink-faint);
+  opacity: 0.5;
 }
 
 .sheetBody {

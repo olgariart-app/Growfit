@@ -13,7 +13,7 @@ import {
   Switch,
   toast,
 } from '@/design'
-import css from './Settings.module.css'
+import css from './Profile.module.css'
 
 const colors = [
   ['Verde', '--green'],
@@ -48,7 +48,7 @@ export function DesignGalleryScreen() {
     <Screen
       title="Muestrario"
       subtitle="Son piezas de prueba para ver y tocar. Nada de lo que cambies aquí se guarda."
-      back="/ajustes"
+      back="/perfil"
     >
       <Group title="Botones">
         <Button block icon={<Play size={18} weight="fill" />} onClick={() => toast.success('Botón principal')}>

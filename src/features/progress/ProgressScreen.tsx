@@ -1,24 +1,19 @@
-import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { db } from '@/core/db/database'
 import { usePreferences } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
-import { IconButton, Screen, SegmentedControl, type Option } from '@/design'
+import { Screen } from '@/design'
 import { timing } from '@/design/motion'
-import { isCurrentPeriod, periodLabel, periodOf, shiftPeriod, type Period, type PeriodKind } from './domain/period'
+import { periodOf, type Period } from './domain/period'
 import { sessionsByMonth, sessionsIn, setsByMuscle, summarize } from './domain/stats'
 import { MonthCalendar } from './ui/MonthCalendar'
 import { MuscleChart } from './ui/MuscleChart'
+import { PeriodPicker } from './ui/PeriodPicker'
 import { SummaryStats } from './ui/SummaryStats'
 import { YearChart } from './ui/YearChart'
 import css from './ui/Progress.module.css'
-
-const kinds: Option<PeriodKind>[] = [
-  { value: 'month', label: 'Mes' },
-  { value: 'year', label: 'Año' },
-]
 
 export function ProgressScreen() {
   const now = useNow()
@@ -26,31 +21,10 @@ export function ProgressScreen() {
   const sessions = useLiveQuery(() => db.sessions.toArray(), [])
   const [period, setPeriod] = useState<Period>(() => periodOf('month', now))
 
-  /** Al pasar de año a mes se abre el mes actual, o enero si el año es otro. */
-  const changeKind = (kind: PeriodKind) => {
-    const sameYear = period.start.getFullYear() === now.getFullYear()
-    setPeriod(periodOf(kind, kind === 'month' && sameYear ? now : period.start))
-  }
-
   return (
     <Screen title="Progreso">
       <div className={css.toolbar}>
-        <div className={css.kind}>
-          <SegmentedControl label="Periodo" options={kinds} value={period.kind} onChange={changeKind} />
-        </div>
-        <div className={css.navigator}>
-          <IconButton label="Periodo anterior" onClick={() => setPeriod(shiftPeriod(period, -1))}>
-            <CaretLeft size={18} weight="bold" />
-          </IconButton>
-          <h2 aria-live="polite">{periodLabel(period)}</h2>
-          <IconButton
-            label="Periodo siguiente"
-            disabled={isCurrentPeriod(period, now)}
-            onClick={() => setPeriod(shiftPeriod(period, 1))}
-          >
-            <CaretRight size={18} weight="bold" />
-          </IconButton>
-        </div>
+        <PeriodPicker period={period} now={now} onChange={setPeriod} />
         {sessions?.length === 0 && (
           <p className={css.notice}>
             Aún no hay sesiones, por eso todo está a cero. Podrás registrarlas en la fase 2 y se verán aquí.

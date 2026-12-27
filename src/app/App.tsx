@@ -8,13 +8,14 @@ import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
-import { DesignGalleryScreen } from '@/features/settings/DesignGalleryScreen'
-import { SettingsScreen } from '@/features/settings/SettingsScreen'
+import { DesignGalleryScreen } from '@/features/profile/DesignGalleryScreen'
+import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ScreenTransition } from './ScreenTransition'
 import { TabBar } from './TabBar'
 import { UpdateBanner } from './UpdateBanner'
+import { useTheme } from './useTheme'
 import css from './App.module.css'
 
 function Screens() {
@@ -27,8 +28,8 @@ function Screens() {
         <Route path="/progreso" element={<ProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
         <Route path="/cultivo" element={<GrowthScreen />} />
-        <Route path="/ajustes" element={<SettingsScreen />} />
-        <Route path="/ajustes/muestrario" element={<DesignGalleryScreen />} />
+        <Route path="/perfil" element={<ProfileScreen />} />
+        <Route path="/perfil/muestrario" element={<DesignGalleryScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ScreenTransition>
@@ -36,7 +37,9 @@ function Screens() {
 }
 
 export function App() {
-  const reduced = usePreferences()?.motion === 'reduced'
+  const preferences = usePreferences()
+  const reduced = preferences?.motion === 'reduced'
+  useTheme(preferences?.theme)
 
   useEffect(() => {
     document.documentElement.dataset.motion = reduced ? 'reduced' : 'system'
