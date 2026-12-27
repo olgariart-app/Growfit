@@ -65,7 +65,7 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 
 - Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
 - «Raised» sobresale, «inset» está excavado, «glass» flota.
-- El estilo se llama «Cristal»: piezas translúcidas sobre luz azul y violeta. Violeta para la marca y las acciones; el degradado violeta y azul (`--fill-hero`) queda para la pieza principal de cada pantalla.
+- En claro, todos los fondos son blancos; el color queda para las piezas, que se distinguen por un borde fino y su sombra. La excepción es la ventana de una rutina, que toma su color. En oscuro, el fondo lleva una luz suave de la paleta.
 - Cultivo y Jardín usan `tone="white"` en `Screen`: fondo casi blanco para que mande la planta, siempre centrada y sin maceta.
 - Los gráficos usan un solo tono (violeta) y siempre muestran su valor en texto. La franja azul es la zona orientativa.
 - El color de una rutina es el elegido (`tint`) o, sin elegir, el de la zona que más trabaja (`routines/domain/zones.ts`). Los tonos están en `tokens.css` y `ui/routineColor.ts` hace de cada uno un pastel con su tinta oscura. En automático, dos rutinas del mismo color cambian de tono. Siempre hay un nombre cerca.

@@ -1,14 +1,15 @@
-import { Lightning, PersonSimpleSwim } from '@phosphor-icons/react'
+import { CaretRight, Lightning, PersonSimpleSwim } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Exercise, Routine } from '@/core/db/schema'
 import { toDayKey } from '@/core/lib/dates'
-import { Button, IconTile, ListGroup, ListRow, Sheet } from '@/design'
+import { IconTile, ListGroup, ListRow, Sheet } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
 import { ActivityIcon } from '@/features/activities/ui/ActivityIcon'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { routineMinutes } from '@/features/routines/domain/routine'
 import { useStartSession } from '@/features/session/useStartSession'
+import css from './HomeScreen.module.css'
 
 interface StartOtherProps {
   routines: Routine[]
@@ -27,9 +28,11 @@ export function StartOther({ routines, today, exercises, now }: StartOtherProps)
 
   return (
     <>
-      <Button variant="soft" block onClick={() => setOpen(true)}>
-        {today ? 'Entrenar otra cosa' : 'Entrenar ahora'}
-      </Button>
+      <button type="button" className={css.other} onClick={() => setOpen(true)}>
+        <Lightning size={20} weight="fill" aria-hidden="true" />
+        <span>{today ? 'Entrenar otra cosa' : 'Entrenar ahora'}</span>
+        <CaretRight size={18} weight="bold" aria-hidden="true" />
+      </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="¿Qué entrenas hoy?">
         {options.length > 0 && (
           <ListGroup title="Mis rutinas">

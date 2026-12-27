@@ -1,6 +1,6 @@
 import type { Measure, WeightUnit } from '@/core/db/schema'
 import { formatClock } from '@/core/lib/dates'
-import { formatVolume, plural } from '@/core/lib/labels'
+import { plural } from '@/core/lib/labels'
 import { formatDistance } from '@/core/lib/sets'
 import { formatWeight } from '@/core/lib/units'
 import type { Change, Metric } from '../domain/evolution'
@@ -11,8 +11,6 @@ export function metricName(metric: Metric, measure: Measure): string {
       return measure === 'assisted' ? 'Ayuda' : 'Peso'
     case 'reps':
       return 'Repeticiones'
-    case 'volume':
-      return 'Volumen'
     case 'time':
       return 'Tiempo'
     case 'distance':
@@ -27,8 +25,6 @@ export function metricHint(metric: Metric, measure: Measure): string {
     case 'reps':
       if (measure === 'reps') return 'Las de tu mejor serie.'
       return measure === 'assisted' ? 'Las de tu mejor serie con la ayuda más baja.' : 'Las de tu mejor serie con el peso más alto.'
-    case 'volume':
-      return 'Peso por repeticiones, sumando todas las series.'
     case 'time':
       return measure === 'cardio' ? 'El total de cada sesión.' : 'El de tu serie más larga.'
     case 'distance':
@@ -42,8 +38,6 @@ export function formatMetric(value: number, metric: Metric, unit: WeightUnit): s
       return formatWeight(value, unit)
     case 'reps':
       return plural(value, 'repetición', 'repeticiones')
-    case 'volume':
-      return `${formatVolume(value, unit)} ${unit}`
     case 'time':
       return formatClock(value)
     case 'distance':

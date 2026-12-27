@@ -78,14 +78,16 @@ export function HomeScreen() {
         routineFor={(when) => routineOn(when, plan, routines)}
         exercises={exercises.map}
       />
-      <TodayCard
-        active={active}
-        next={next}
-        when={isToday ? 'Rutina de hoy' : `Próxima rutina, ${day}`}
-        isToday={isToday}
-        hasRoutines={routines.length > 0}
-      />
-      {!active && <StartOther routines={routines} today={isToday ? next.routine.id : null} exercises={exercises.map} now={now} />}
+      <div className={css.start}>
+        <TodayCard
+          active={active}
+          next={next}
+          when={isToday ? 'Rutina de hoy' : `Próxima rutina, ${day}`}
+          isToday={isToday}
+          hasRoutines={routines.length > 0}
+        />
+        {!active && <StartOther routines={routines} today={isToday ? next.routine.id : null} exercises={exercises.map} now={now} />}
+      </div>
       <SessionCalendar now={now} weekStart={weekStart} sessions={sessions} />
 
       {!active && next && next.routine.exercises.length > 0 && (

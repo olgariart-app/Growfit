@@ -3,7 +3,6 @@ import { addDays, startOfWeek, toDayKey } from '@/core/lib/dates'
 import { goalForWeek, pauseForWeek } from '@/features/goals/domain/goals'
 import { effectiveSets, exerciseHistory, type PastExercise } from '@/features/session/domain/history'
 import {
-  exerciseVolume,
   sessionMinutes,
   sessionRecords,
   sessionSets,
@@ -108,7 +107,7 @@ export function goalsMet(weeks: TrainingWeek[]): { met: number; total: number } 
 
 /* Evolución de un ejercicio */
 
-export type Metric = 'weight' | 'reps' | 'volume' | 'time' | 'distance'
+export type Metric = 'weight' | 'reps' | 'time' | 'distance'
 
 /** Un ejercicio propio puede haber cambiado de forma de medirse: solo se compara con la actual. */
 export const sameMeasure = (history: PastExercise[]) =>
@@ -118,7 +117,7 @@ export const sameMeasure = (history: PastExercise[]) =>
 export function metricsFor(measure: Measure, history: PastExercise[]): Metric[] {
   switch (measure) {
     case 'load':
-      return ['weight', 'reps', 'volume']
+      return ['weight', 'reps']
     case 'assisted':
       return ['weight', 'reps']
     case 'reps':
@@ -150,8 +149,6 @@ export function metricValue(exercise: SessionExercise, metric: Metric): number {
       return topWeight(exercise)
     case 'reps':
       return topReps(exercise)
-    case 'volume':
-      return exerciseVolume(exercise)
     case 'time':
       return exercise.measure === 'cardio' ? sum(sets, ({ seconds = 0 }) => seconds) : Math.max(...sets.map(({ seconds = 0 }) => seconds))
     case 'distance':

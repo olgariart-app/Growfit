@@ -8,7 +8,7 @@ Todo está a la vista en Progreso, por mes o por año. El calendario de sesiones
 - **Constancia:** semanas con el objetivo cumplido, con el detalle de cada una al ver el mes.
 - **Récords:** la mejor marca nueva de cada ejercicio en el periodo. Tocarla abre la sesión.
 - **Series por músculo:** media por semana, con la zona orientativa a partir de nivel intermedio.
-- **Tus ejercicios:** qué ha cambiado en cada uno. Tocarlo abre sus gráficas de peso, repeticiones y volumen (o tiempo y distancia), la mejor marca y todas las sesiones. Las gráficas están también en la ficha del ejercicio.
+- **Tus ejercicios:** qué ha cambiado en cada uno. Tocarlo abre sus gráficas de peso y repeticiones (o tiempo y distancia) y la mejor marca. Desde la 0.16.0 no incluye volumen ni la lista de sesiones, que siguen en el calendario. Las gráficas están también en la ficha del ejercicio.
 
 - **Otras actividades (0.9.0):** sesiones, tiempo y distancia de natación, senderismo o deportes. Suman sesiones y tiempo, nunca series ni volumen.
 - **Peso corporal (0.9.0):** un registro por día, con gráfica del periodo y pantalla propia para ver, corregir y borrar. Entra en las copias de seguridad. El cambio se dice sin valorarlo.

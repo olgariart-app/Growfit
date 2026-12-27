@@ -4,7 +4,7 @@ import { plural } from '@/core/lib/labels'
 import { Screen } from '@/design'
 import { useSessions } from '@/features/session/data'
 import { exerciseHistory } from '@/features/session/domain/history'
-import { ExerciseCharts, ExerciseSessions } from './ui/ExerciseCharts'
+import { ExerciseCharts } from './ui/ExerciseCharts'
 import css from './ui/Evolution.module.css'
 
 /** Funciona también con ejercicios propios ya borrados: todo sale de las sesiones. */
@@ -26,10 +26,6 @@ export function ExerciseProgressScreen() {
   return (
     <Screen title={latest.name} subtitle={`Lo has hecho ${plural(history.length, 'vez', 'veces')}.`} back="/progreso">
       <ExerciseCharts history={history} unit={unit} />
-      <section className={css.all}>
-        <h2>Todas las sesiones</h2>
-        <ExerciseSessions history={history} unit={unit} />
-      </section>
     </Screen>
   )
 }

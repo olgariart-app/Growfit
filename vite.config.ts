@@ -32,7 +32,7 @@ function iosSplash(): Plugin {
         injectTo: 'head',
         attrs: {
           rel: 'apple-touch-startup-image',
-          href: `${base}splash/${width}x${height}@${ratio}-v3.png`,
+          href: `${base}splash/${width}x${height}@${ratio}-v4.png`,
           media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`,
         },
       })),
@@ -71,8 +71,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f2f1ea',
-        theme_color: '#d7eed2',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192-v3.png', sizes: '192x192', type: 'image/png' },

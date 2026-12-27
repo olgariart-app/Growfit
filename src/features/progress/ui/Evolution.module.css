@@ -3,7 +3,6 @@
 }
 
 .card h2,
-.all h2,
 .metric h3 {
   font-size: 1.1875rem;
 }
@@ -196,32 +195,4 @@
   fill: var(--accent);
   stroke: var(--surface-high);
   stroke-width: 2;
-}
-
-/* Todas las sesiones */
-.all {
-  display: grid;
-  gap: var(--s2);
-}
-
-.sessions li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s4);
-  padding: var(--s3) 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.sessions li + li {
-  border-top: 1px solid var(--line);
-}
-
-.sessions span {
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.sessions strong {
-  font-weight: 550;
-  text-align: right;
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Growfit</title>
     <meta name="description" content="Planifica tus rutinas, registra tus pesos y haz crecer un jardín con tu constancia." />
-    <meta name="theme-color" content="#d7eed2" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
@@ -23,9 +23,9 @@
         const dark = saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
         // Color de la barra de estado de cada paleta, en claro y en oscuro (--ground-top).
         const tops = {
-          salvia: ['#d7eed2', '#21331d'],
-          lavanda: ['#ebe0ff', '#322841'],
-          melocoton: ['#fedfcf', '#402719'],
+          salvia: ['#ffffff', '#21331d'],
+          lavanda: ['#ffffff', '#322841'],
+          melocoton: ['#ffffff', '#402719'],
         }
         const chosen = localStorage.getItem('growfit-palette')
         const palette = chosen in tops ? chosen : 'salvia'
@@ -38,13 +38,7 @@
     <!-- Pantalla de carga: va en el propio HTML para verse antes de que llegue nada más. -->
     <style>
       html {
-        background: #f2f1ea;
-      }
-      html[data-palette='lavanda'] {
-        background: #f2f0f7;
-      }
-      html[data-palette='melocoton'] {
-        background: #f6f0eb;
+        background: #ffffff;
       }
       html[data-theme='dark'] {
         background: #10160e;

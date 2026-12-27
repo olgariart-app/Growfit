@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const VERSION = 'v3'
+/** La de las pantallas de carga del iPhone; también está en vite.config.ts. */
+const LAUNCH_VERSION = 'v4'
 const root = new URL('../', import.meta.url)
 const path = (relative) => fileURLToPath(new URL(relative, root))
 const screens = JSON.parse(await readFile(path('scripts/ios-screens.json'), 'utf8'))
@@ -33,8 +35,8 @@ await rounded(64).toFile(path(`public/icons/favicon-${VERSION}.png`))
 await rounded(288).toFile(path(`public/icons/splash-${VERSION}.png`))
 
 for (const { width, height, ratio } of screens) {
-  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#eef0fd' } })
+  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#ffffff' } })
     .composite([{ input: await rounded(96 * ratio).toBuffer(), gravity: 'center' }])
     .png({ palette: true })
-    .toFile(path(`public/splash/${width}x${height}@${ratio}-${VERSION}.png`))
+    .toFile(path(`public/splash/${width}x${height}@${ratio}-${LAUNCH_VERSION}.png`))
 }

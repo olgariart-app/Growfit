@@ -160,7 +160,7 @@ export function TrainingScreen() {
       <section className={css.block}>
         <div>
           <h2>Explorar ejercicios</h2>
-          <p className={css.small}>Técnica, errores habituales y tu historial en cada uno.</p>
+          <p className={css.small}>Técnica, errores habituales y tu progreso en cada uno.</p>
         </div>
         <div className={css.tiles}>
           <Link to="/entrenamientos/mapa" className={css.mapTile}>

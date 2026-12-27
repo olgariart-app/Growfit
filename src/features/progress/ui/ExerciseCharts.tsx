@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { WeightUnit } from '@/core/db/schema'
 import { formatDay, fromDayKey } from '@/core/lib/dates'
-import { formatSets } from '@/core/lib/sets'
 import { Surface } from '@/design'
-import { effectiveSets, type PastExercise } from '@/features/session/domain/history'
+import type { PastExercise } from '@/features/session/domain/history'
 import { bestPoint, metricsFor, metricValue, sameMeasure, type Metric } from '../domain/evolution'
 import { LineChart } from './LineChart'
 import { formatMetric, metricHint, metricName } from './metrics'
@@ -38,7 +37,7 @@ function MetricCard({ metric, points, unit }: { metric: Metric; points: PastExer
           selected={selected}
           onSelect={setChosen}
           format={(value) => (metric === 'reps' ? String(value) : formatMetric(value, metric, unit))}
-          label={`${name} en ${values.length} sesiones. La lista de sesiones tiene todas las cifras.`}
+          label={`${name} en ${values.length} sesiones.`}
         />
       )}
       {showBest && (
@@ -56,7 +55,7 @@ interface ExerciseChartsProps {
   unit: WeightUnit
 }
 
-/** Cada medida en su propia gráfica: peso, repeticiones y volumen no comparten escala. */
+/** Cada medida en su propia gráfica: peso y repeticiones no comparten escala. */
 export function ExerciseCharts({ history, unit }: ExerciseChartsProps) {
   const points = sameMeasure(history).reverse()
   const measure = points[0]?.exercise.measure
@@ -68,18 +67,5 @@ export function ExerciseCharts({ history, unit }: ExerciseChartsProps) {
         <MetricCard key={metric} metric={metric} points={points} unit={unit} />
       ))}
     </div>
-  )
-}
-
-export function ExerciseSessions({ history, unit }: ExerciseChartsProps) {
-  return (
-    <ul className={css.sessions}>
-      {history.map((past) => (
-        <li key={past.exercise.id}>
-          <span>{day(past.day)}</span>
-          <strong>{formatSets(effectiveSets(past.exercise), past.exercise.measure, unit)}</strong>
-        </li>
-      ))}
-    </ul>
   )
 }
