@@ -1,5 +1,14 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Session, SettingsRow } from './schema'
+import type {
+  Exercise,
+  ExerciseNote,
+  Goal,
+  Pause,
+  Routine,
+  ScheduleDay,
+  Session,
+  SettingsRow,
+} from './schema'
 
 // El origen (usuario.github.io) es común a todas las apps publicadas en GitHub Pages,
 // por eso el nombre de la base de datos debe ser único.
@@ -8,6 +17,12 @@ export const DB_NAME = 'growfit-db'
 export class GrowfitDatabase extends Dexie {
   settings!: EntityTable<SettingsRow, 'id'>
   sessions!: EntityTable<Session, 'id'>
+  routines!: EntityTable<Routine, 'id'>
+  schedule!: EntityTable<ScheduleDay, 'weekday'>
+  goals!: EntityTable<Goal, 'effectiveFrom'>
+  pauses!: EntityTable<Pause, 'id'>
+  exercises!: EntityTable<Exercise, 'id'>
+  exerciseNotes!: EntityTable<ExerciseNote, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
@@ -21,6 +36,16 @@ export class GrowfitDatabase extends Dexie {
     // Progreso lee esta tabla. La llena el registro de sesiones (fase 2).
     this.version(2).stores({
       sessions: 'id, day',
+    })
+
+    // Fase 2. En «exercises» solo están los ejercicios propios: el catálogo viaja con la app.
+    this.version(3).stores({
+      routines: 'id',
+      schedule: 'weekday',
+      goals: 'effectiveFrom',
+      pauses: 'id',
+      exercises: 'id',
+      exerciseNotes: 'id',
     })
   }
 }

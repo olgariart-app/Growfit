@@ -1,8 +1,10 @@
+import { CaretRight } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { Session, WeekStart } from '@/core/db/schema'
 import { formatLongDate, formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
 import { Surface, cx } from '@/design'
-import { sessionMinutes } from '../domain/stats'
+import { sessionMinutes } from '@/features/session/domain/session'
 import css from './Progress.module.css'
 
 interface MonthCalendarProps {
@@ -55,9 +57,10 @@ export function MonthCalendar({ month, now, weekStart, sessions }: MonthCalendar
             <strong>{formatLongDate(selectedDate)}</strong>
             {selectedSessions.length === 0 && <p>Sin sesión registrada</p>}
             {selectedSessions.map((session) => (
-              <p key={session.id}>
+              <Link key={session.id} to={`/entrenamientos/sesiones/${session.id}`} className={css.sessionLink}>
                 {session.title}, {sessionMinutes(session)} min
-              </p>
+                <CaretRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
             ))}
           </>
         ) : (

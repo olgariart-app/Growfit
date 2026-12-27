@@ -1,6 +1,6 @@
 import type { WeightUnit } from '@/core/db/schema'
 import { Surface } from '@/design'
-import { decimal, formatVolume, splitDuration, whole } from '../domain/labels'
+import { decimal, formatVolume, splitDuration, whole } from '@/core/lib/labels'
 import type { Summary } from '../domain/stats'
 import css from './Progress.module.css'
 

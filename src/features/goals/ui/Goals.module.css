@@ -1,0 +1,48 @@
+.soft {
+  color: var(--ink-soft);
+}
+
+.goalStepper {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  font-weight: 550;
+}
+
+/* Tarjeta de la semana en Inicio */
+.week {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+
+.weekText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.weekText h2 {
+  font-size: var(--text-title);
+}
+
+.weekText p {
+  color: var(--ink-soft);
+}
+
+.weekText button {
+  justify-self: start;
+  min-height: 44px;
+  color: var(--green-ink);
+  font-weight: 600;
+}
+
+.start {
+  display: grid;
+  gap: var(--s3);
+}
+
+.start h2 {
+  font-size: var(--text-title);
+}

@@ -1,36 +1,48 @@
 import { CaretLeft } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { IconButton } from './Button'
 import { cx } from './cx'
 import css from './Screen.module.css'
 
-/** Cada pestaña recuerda dónde estaba; las pantallas abiertas encima empiezan arriba. */
+/** Cada pestaña recuerda dónde estaba. Las pantallas abiertas encima, solo cuando se vuelve a ellas. */
 const scrollMemory = new Map<string, number>()
 
 interface ScreenProps {
   title: string
-  subtitle?: string
+  subtitle?: ReactNode
   action?: ReactNode
   /** Ruta de la pantalla anterior. Si existe, muestra «Volver» y no reserva sitio para la barra inferior. */
   back?: string
+  /** Acción fija al pie. Solo en pantallas con «Volver». */
+  footer?: ReactNode
   children: ReactNode
 }
 
-export function Screen({ title, subtitle, action, back, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, back, footer, children }: ScreenProps) {
   const { pathname, key } = useLocation()
   const navigate = useNavigate()
+  const returning = useNavigationType() === 'POP'
   const scroller = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [collapsed, setCollapsed] = useState(false)
 
   useLayoutEffect(() => {
     const element = scroller.current
-    if (!element || back) return
-    element.scrollTop = scrollMemory.get(pathname) ?? 0
+    if (!element) return
+    // Las pantallas con «Volver» vienen de una lista de la base de datos: hay que esperar a que se pinte.
+    const saved = !back || returning ? (scrollMemory.get(pathname) ?? 0) : 0
+    element.scrollTop = saved
+    const frame = requestAnimationFrame(() => {
+      if (saved > 0 && element.scrollTop < saved) element.scrollTop = saved
+    })
     const remember = () => scrollMemory.set(pathname, element.scrollTop)
     element.addEventListener('scroll', remember, { passive: true })
-    return () => element.removeEventListener('scroll', remember)
+    return () => {
+      cancelAnimationFrame(frame)
+      element.removeEventListener('scroll', remember)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar en la pantalla
   }, [pathname, back])
 
   useEffect(() => {
@@ -64,7 +76,7 @@ export function Screen({ title, subtitle, action, back, children }: ScreenProps)
         </div>
       )}
       <div ref={scroller} className={css.scroller}>
-        <main className={cx(css.content, back && css.pushed)}>
+        <main className={cx(css.content, back && css.pushed, Boolean(footer) && css.withFooter)}>
           <header className={css.header}>
             <div className={css.titles}>
               <h1 ref={heading} tabIndex={-1} data-screen-title>
@@ -77,6 +89,7 @@ export function Screen({ title, subtitle, action, back, children }: ScreenProps)
           {children}
         </main>
       </div>
+      {footer && <div className={css.footer}>{footer}</div>}
     </div>
   )
 }

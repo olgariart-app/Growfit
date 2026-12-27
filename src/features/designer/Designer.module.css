@@ -1,0 +1,74 @@
+.soft {
+  color: var(--ink-soft);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: var(--s3);
+}
+
+.footer button {
+  padding: 0 var(--s3);
+}
+
+.question {
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+}
+
+.question h2 {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.lists {
+  display: grid;
+  gap: var(--s8);
+  width: 100%;
+}
+
+.routine {
+  display: grid;
+  gap: var(--s2);
+}
+
+.routine header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.routine h2 {
+  font-size: var(--text-title);
+}
+
+.routine li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+}
+
+.routine li + li {
+  border-top: 1px solid var(--line);
+}
+
+.itemText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--s1);
+}
+
+.itemText strong {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.itemText span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

@@ -1,6 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GrowfitDatabase } from './database'
-import { DEFAULT_PREFERENCES, type AppStateRow, type Preferences, type Profile, type ProfileRow } from './schema'
+import {
+  DEFAULT_PREFERENCES,
+  DEFAULT_TRAINING,
+  type AppStateRow,
+  type Preferences,
+  type Profile,
+  type ProfileRow,
+  type TrainingProfile,
+} from './schema'
 
 /** Los valores por defecto rellenan los campos que aún no existían cuando se guardó la fila. */
 export async function readPreferences(database: GrowfitDatabase = db): Promise<Preferences> {
@@ -39,6 +47,20 @@ export async function saveProfile(profile: Profile, database: GrowfitDatabase = 
   await database.settings.put(row)
 }
 
+export async function readTraining(database: GrowfitDatabase = db): Promise<TrainingProfile> {
+  const row = await database.settings.get('training')
+  if (row?.id !== 'training') return DEFAULT_TRAINING
+  const { id: _id, ...saved } = row
+  return { ...DEFAULT_TRAINING, ...saved }
+}
+
+export async function saveTraining(changes: Partial<TrainingProfile>, database: GrowfitDatabase = db) {
+  await database.transaction('rw', database.settings, async () => {
+    const current = await readTraining(database)
+    await database.settings.put({ ...current, ...changes, id: 'training' })
+  })
+}
+
 /** Minúsculas, números, punto y guiones, como en cualquier nombre de usuario. */
 export const cleanUsername = (text: string) =>
   text
@@ -52,3 +74,4 @@ export const cleanUsername = (text: string) =>
 export const usePreferences = () => useLiveQuery(() => readPreferences(), [])
 export const useAppState = () => useLiveQuery(() => readAppState(), [])
 export const useProfile = () => useLiveQuery(() => readProfile(), [])
+export const useTraining = () => useLiveQuery(() => readTraining(), [])

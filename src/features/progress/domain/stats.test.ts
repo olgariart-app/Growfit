@@ -13,11 +13,15 @@ const session = (day: string, options: { minutes?: number; muscles?: MuscleGroup
     {
       exerciseId: 'x',
       name: 'Ejercicio',
-      primaryMuscles: options.muscles ?? ['legs'],
+      primaryMuscles: options.muscles ?? ['quads'],
+      secondaryMuscles: ['glutes'],
+      id: 'x',
+      measure: 'load',
       sets: [
-        { weightKg: 50, reps: 10, done: true },
-        { weightKg: 50, reps: 8, done: true },
-        { weightKg: 50, reps: 8, done: false },
+        { kind: 'warmup', weightKg: 20, reps: 10, done: true },
+        { kind: 'normal', weightKg: 50, reps: 10, done: true },
+        { kind: 'normal', weightKg: 50, reps: 8, done: true },
+        { kind: 'normal', weightKg: 50, reps: 8, done: false },
       ],
     },
   ],
@@ -44,7 +48,7 @@ describe('estadísticas', () => {
   const now = new Date(2026, 11, 14)
 
   it('sin sesiones, todo es cero', () => {
-    expect(summarize([], december, now)).toEqual({ sessions: 0, minutes: 0, volumeKg: 0, sessionsPerWeek: 0 })
+    expect(summarize([], december, now)).toEqual({ sessions: 0, minutes: 0, volumeKg: 0, sessionsPerWeek: 0, weeks: 1 })
     expect(setsByMuscle([]).every(({ sets }) => sets === 0)).toBe(true)
   })
 
@@ -62,12 +66,14 @@ describe('estadísticas', () => {
   })
 
   it('ordena los grupos musculares por series completadas', () => {
-    const [first, second] = setsByMuscle([
+    const [first, second, third] = setsByMuscle([
       session('2026-12-01', { muscles: ['back'] }),
-      session('2026-12-02', { muscles: ['back', 'arms'] }),
+      session('2026-12-02', { muscles: ['back', 'biceps'] }),
     ])
     expect(first).toEqual({ muscle: 'back', sets: 4 })
-    expect(second).toEqual({ muscle: 'arms', sets: 2 })
+    // Glúteos aparece como secundario en las dos sesiones: cuatro series a la mitad.
+    expect(second).toEqual({ muscle: 'glutes', sets: 2 })
+    expect(third).toEqual({ muscle: 'biceps', sets: 2 })
   })
 
   it('reparte las sesiones por mes', () => {

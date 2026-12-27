@@ -1,5 +1,7 @@
 import { MUSCLE_GROUPS, type MuscleGroup, type Session } from '@/core/db/schema'
 import { toDayKey } from '@/core/lib/dates'
+import { effectiveSets } from '@/features/session/domain/history'
+import { sessionMinutes, sessionVolume } from '@/features/session/domain/session'
 import { periodRange, type Period } from './period'
 
 export interface Summary {
@@ -7,6 +9,8 @@ export interface Summary {
   minutes: number
   volumeKg: number
   sessionsPerWeek: number
+  /** Semanas transcurridas del periodo. Nunca menos de una. */
+  weeks: number
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -14,11 +18,6 @@ const isFinished = (session: Session) => session.finishedAt !== undefined
 
 // Las fechas se comparan en UTC para que el cambio de hora no sume ni reste un día.
 const dayNumber = (key: string) => Date.parse(`${key}T00:00:00Z`) / DAY
-
-export const sessionMinutes = ({ startedAt, finishedAt }: Session) =>
-  finishedAt ? Math.max(0, Math.round((Date.parse(finishedAt) - Date.parse(startedAt)) / 60_000)) : 0
-
-const doneSets = (session: Session) => session.exercises.flatMap((exercise) => exercise.sets.filter((set) => set.done))
 
 /** Solo cuentan las sesiones terminadas. */
 export function sessionsIn(sessions: Session[], period: Period): Session[] {
@@ -42,10 +41,9 @@ export function summarize(all: Session[], period: Period, now: Date): Summary {
   return {
     sessions: inPeriod.length,
     minutes: inPeriod.reduce((total, session) => total + sessionMinutes(session), 0),
-    volumeKg: inPeriod
-      .flatMap(doneSets)
-      .reduce((total, set) => total + set.weightKg * set.reps, 0),
+    volumeKg: inPeriod.reduce((total, session) => total + sessionVolume(session), 0),
     sessionsPerWeek: inPeriod.length / weeks,
+    weeks,
   }
 }
 
@@ -54,14 +52,45 @@ export interface MuscleShare {
   sets: number
 }
 
-/** Series completadas por grupo principal, de más a menos. Incluye los grupos a cero: también informan. */
+/** Un ejercicio trabaja menos sus músculos secundarios: cada serie les cuenta media. */
+const SECONDARY_SHARE = 0.5
+
+/** Series efectivas por músculo, de más a menos. Incluye los grupos a cero: también informan. */
 export function setsByMuscle(sessions: Session[]): MuscleShare[] {
   const totals = new Map<MuscleGroup, number>(MUSCLE_GROUPS.map((muscle) => [muscle, 0]))
+  const add = (muscle: MuscleGroup, sets: number) => totals.set(muscle, (totals.get(muscle) ?? 0) + sets)
   for (const exercise of sessions.flatMap((session) => session.exercises)) {
-    const done = exercise.sets.filter((set) => set.done).length
-    for (const muscle of new Set(exercise.primaryMuscles)) totals.set(muscle, (totals.get(muscle) ?? 0) + done)
+    const done = effectiveSets(exercise).length
+    const primary = new Set(exercise.primaryMuscles)
+    for (const muscle of primary) add(muscle, done)
+    for (const muscle of new Set(exercise.secondaryMuscles)) if (!primary.has(muscle)) add(muscle, done * SECONDARY_SHARE)
   }
   return [...totals].map(([muscle, sets]) => ({ muscle, sets })).sort((a, b) => b.sets - a.sets)
+}
+
+export const weeklySets = (sessions: Session[], weeks: number): MuscleShare[] =>
+  setsByMuscle(sessions).map(({ muscle, sets }) => ({ muscle, sets: sets / weeks }))
+
+const SMALL: MuscleGroup[] = ['calves', 'biceps', 'triceps', 'core']
+
+/** Series semanales orientativas para ganar músculo con experiencia previa. El cardio no se mide en series. */
+export function weeklyReference(muscle: MuscleGroup): { min: number; max: number } | null {
+  if (muscle === 'cardio') return null
+  return SMALL.includes(muscle) ? { min: 6, max: 10 } : { min: 10, max: 20 }
+}
+
+/** Último día en que cada músculo fue el principal de algún ejercicio. */
+export function lastTrained(sessions: Session[]): Map<MuscleGroup, string> {
+  const last = new Map<MuscleGroup, string>()
+  for (const session of sessions.filter(isFinished)) {
+    for (const exercise of session.exercises) {
+      if (effectiveSets(exercise).length === 0) continue
+      for (const muscle of exercise.primaryMuscles) {
+        if (session.day > (last.get(muscle) ?? '')) last.set(muscle, session.day)
+      }
+    }
+  }
+  return last
 }
 
 export function sessionsByMonth(sessions: Session[], year: number): number[] {

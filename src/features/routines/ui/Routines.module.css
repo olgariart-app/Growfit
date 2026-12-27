@@ -1,0 +1,189 @@
+.items {
+  display: grid;
+  gap: var(--s3);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-lg);
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+}
+
+.itemMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  padding: var(--s2) 0 var(--s2) var(--s2);
+  text-align: left;
+}
+
+.itemText {
+  display: grid;
+  min-width: 0;
+}
+
+.itemText strong {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.itemText span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.handle {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 72px;
+  flex-shrink: 0;
+  color: var(--ink-faint);
+  cursor: grab;
+  touch-action: none;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  color: var(--ink-soft);
+}
+
+.meta strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.block {
+  display: grid;
+  gap: var(--s3);
+}
+
+.block h2 {
+  font-size: var(--text-title);
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.dayButton {
+  height: 46px;
+  border-radius: 14px;
+  background: var(--fill-raised);
+  box-shadow: var(--e1);
+  font-weight: 600;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.dayButton:active {
+  transform: scale(0.94);
+}
+
+.dayButton[aria-pressed='true'] {
+  background: var(--fill-green);
+  color: #fff;
+}
+
+.fields {
+  display: grid;
+  gap: var(--s3);
+}
+
+.fields > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.fields span {
+  font-weight: 550;
+}
+
+.fields small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 400;
+}
+
+.reason {
+  color: var(--green-ink);
+  font-weight: 550;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  color: var(--green-ink);
+  font-weight: 600;
+}
+
+.stack {
+  display: grid;
+  gap: var(--s4);
+}
+
+/* Lista de rutinas en Entrenar */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.card:active {
+  transform: scale(0.985);
+}
+
+.cardText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardText strong {
+  font-size: var(--text-heading);
+  font-weight: 650;
+}
+
+.cardText span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.thumbs {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.thumbs > * + * {
+  margin-left: -14px;
+  box-shadow: -2px 0 0 var(--surface-high);
+}

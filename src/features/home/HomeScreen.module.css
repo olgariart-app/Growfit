@@ -1,22 +1,3 @@
-.next {
-  display: grid;
-  justify-items: start;
-  gap: var(--s3);
-  padding: var(--s6);
-}
-
-.next h2 {
-  font-size: 1.625rem;
-}
-
-.next p {
-  color: var(--ink-soft);
-}
-
-.next button {
-  margin-top: var(--s2);
-}
-
 /* Sin tarjeta: la base de cultivo se apoya directamente en el fondo. */
 .growth {
   display: flex;

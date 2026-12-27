@@ -1,7 +1,8 @@
 import Dexie from 'dexie'
 import { expect, it } from 'vitest'
 import { GrowfitDatabase } from './database'
-import { readPreferences } from './settings'
+import { DEFAULT_TRAINING } from './schema'
+import { readPreferences, readProfile, readTraining } from './settings'
 
 it('actualiza una base de la versión 1 sin perder las preferencias', async () => {
   const name = 'test-migration'
@@ -13,5 +14,22 @@ it('actualiza una base de la versión 1 sin perder las preferencias', async () =
   const current = new GrowfitDatabase(name)
   expect(await readPreferences(current)).toMatchObject({ weightUnit: 'lb', weekStart: 'sunday' })
   expect(await current.sessions.count()).toBe(0)
+  await current.delete()
+})
+
+it('actualiza una base de la versión 2 y conserva perfil y sesiones', async () => {
+  const name = 'test-migration-2'
+  const old = new Dexie(name)
+  old.version(1).stores({ settings: 'id' })
+  old.version(2).stores({ sessions: 'id, day' })
+  await old.table('settings').put({ id: 'profile', name: 'Ana', username: 'ana' })
+  await old.table('sessions').put({ id: 's', day: '2026-12-01', title: 'A', startedAt: '', exercises: [] })
+  old.close()
+
+  const current = new GrowfitDatabase(name)
+  expect(await readProfile(current)).toEqual({ name: 'Ana', username: 'ana' })
+  expect(await current.sessions.count()).toBe(1)
+  expect(await readTraining(current)).toEqual(DEFAULT_TRAINING)
+  expect(await current.routines.count()).toBe(0)
   await current.delete()
 })

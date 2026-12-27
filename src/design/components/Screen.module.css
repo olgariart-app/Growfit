@@ -87,3 +87,24 @@
 .barVisible span {
   transform: none;
 }
+
+.withFooter {
+  padding-bottom: calc(max(var(--safe-bottom), var(--s4)) + 108px);
+}
+
+.footer {
+  position: absolute;
+  z-index: 12;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s8) var(--gutter) max(var(--safe-bottom), var(--s4));
+  background: linear-gradient(transparent, var(--ground) 45%);
+  pointer-events: none;
+}
+
+.footer > * {
+  pointer-events: auto;
+}

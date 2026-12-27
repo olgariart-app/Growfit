@@ -1,9 +1,10 @@
 import type { jsPDF } from 'jspdf'
 import type { Profile, Session, WeekStart, WeightUnit } from '@/core/db/schema'
 import { formatWeekday, startOfWeek, toDayKey, weekDays } from '@/core/lib/dates'
-import { decimal, formatVolume, muscleNames, splitDuration, whole } from '@/features/progress/domain/labels'
+import { decimal, formatVolume, muscleNames, splitDuration, whole } from '@/core/lib/labels'
 import { periodLabel, type Period } from '@/features/progress/domain/period'
-import { sessionMinutes, sessionsByMonth, sessionsIn, setsByMuscle, summarize } from '@/features/progress/domain/stats'
+import { sessionMinutes, sessionSets } from '@/features/session/domain/session'
+import { sessionsByMonth, sessionsIn, summarize, weeklySets } from '@/features/progress/domain/stats'
 
 export interface ReportInput {
   period: Period
@@ -118,8 +119,8 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
     doc.setDrawColor(...TRACK).setLineWidth(0.3).line(PAGE.margin, base, PAGE.margin + columnWidth, base)
   }
 
-  text('Series por grupo muscular', muscleX, top, 12.5, INK, { bold: true })
-  const shares = setsByMuscle(sessions)
+  text('Series por semana y músculo', muscleX, top, 12.5, INK, { bold: true })
+  const shares = weeklySets(sessions, summary.weeks)
   const maxSets = Math.max(...shares.map(({ sets }) => sets), 1)
   const muscleStep = Math.min(7.8, 64 / shares.length)
   shares.forEach(({ muscle, sets }, index) => {
@@ -150,7 +151,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
     }
     doc.setDrawColor(...TRACK).setLineWidth(0.25).line(PAGE.margin, y, RIGHT, y)
     y += 5.6
-    const sets = session.exercises.reduce((total, { sets: all }) => total + all.filter(({ done }) => done).length, 0)
+    const sets = sessionSets(session)
     const [year = 0, month = 1, day = 1] = session.day.split('-').map(Number)
     text(rowDate.format(new Date(year, month - 1, day)), PAGE.margin, y, 9.5, SOFT)
     doc.setFont('Hanken', 'bold').setFontSize(9.5)

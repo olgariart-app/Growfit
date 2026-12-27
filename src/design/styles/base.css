@@ -53,7 +53,8 @@ ol {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
   letter-spacing: inherit;

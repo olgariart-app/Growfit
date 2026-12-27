@@ -4,12 +4,19 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { usePreferences } from '@/core/db/settings'
 import { UpdatesProvider } from '@/core/pwa/updates'
 import { ToastHost } from '@/design'
+import { DesignerScreen } from '@/features/designer/DesignerScreen'
+import { ExerciseScreen } from '@/features/exercises/ExerciseScreen'
+import { LibraryScreen } from '@/features/exercises/LibraryScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
 import { DesignGalleryScreen } from '@/features/profile/DesignGalleryScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
+import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
+import { RoutineScreen } from '@/features/routines/RoutineScreen'
+import { ActiveSessionScreen } from '@/features/session/ActiveSessionScreen'
+import { SessionScreen } from '@/features/session/SessionScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ScreenTransition } from './ScreenTransition'
@@ -25,10 +32,17 @@ function Screens() {
       <Routes location={location}>
         <Route path="/" element={<HomeScreen />} />
         <Route path="/entrenamientos" element={<TrainingScreen />} />
+        <Route path="/entrenamientos/rutina/:id" element={<RoutineScreen />} />
+        <Route path="/entrenamientos/ejercicios" element={<LibraryScreen />} />
+        <Route path="/entrenamientos/ejercicios/:id" element={<ExerciseScreen />} />
+        <Route path="/entrenamientos/disenador" element={<DesignerScreen />} />
+        <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
+        <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />
         <Route path="/progreso" element={<ProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />
+        <Route path="/perfil/entrenamiento" element={<TrainingProfileScreen />} />
         <Route path="/perfil/muestrario" element={<DesignGalleryScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

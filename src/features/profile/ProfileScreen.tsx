@@ -1,5 +1,7 @@
 import {
   ArrowsClockwise,
+  Barbell,
+  Image,
   FilePdf,
   PencilSimple,
   DeviceMobile,
@@ -12,8 +14,9 @@ import {
 import { useRef, useState } from 'react'
 import { countRecords } from '@/core/backup/backup'
 import type { MotionPreference, Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
-import { savePreferences, useAppState, usePreferences, useProfile } from '@/core/db/settings'
+import { savePreferences, useAppState, usePreferences, useProfile, useTraining } from '@/core/db/settings'
 import { formatDateTime } from '@/core/lib/dates'
+import { levelNames, objectiveNames } from '@/core/lib/labels'
 import { isStandalone, useStorageStatus } from '@/core/pwa/platform'
 import { useUpdates } from '@/core/pwa/updates'
 import {
@@ -30,6 +33,7 @@ import {
   type TileTone,
 } from '@/design'
 import { ReportSheet } from '@/features/report/ReportSheet'
+import { CreditsSheet } from './CreditsSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 import { InstallSheet } from './InstallSheet'
 import css from './Profile.module.css'
@@ -180,6 +184,7 @@ function AppGroup() {
   const updates = useUpdates()
   const [installing, setInstalling] = useState(false)
   const [checking, setChecking] = useState(false)
+  const [credits, setCredits] = useState(false)
 
   const checkUpdates = async () => {
     if (updates.ready) return updates.apply()
@@ -226,7 +231,14 @@ function AppGroup() {
           detail="Botones, controles y paneles de la app"
           to="/perfil/muestrario"
         />
+        <ListRow
+          icon={tile(Image, 'orange')}
+          label="Créditos de las ilustraciones"
+          detail="Quién dibujó los ejercicios"
+          onClick={() => setCredits(true)}
+        />
       </ListGroup>
+      <CreditsSheet open={credits} onClose={() => setCredits(false)} />
       <InstallSheet open={installing} onClose={() => setInstalling(false)} />
     </>
   )
@@ -256,6 +268,20 @@ function IdentityCard() {
   )
 }
 
+function TrainingGroup() {
+  const training = useTraining()
+  return (
+    <ListGroup title="Entrenamiento">
+      <ListRow
+        icon={tile(Barbell, 'green')}
+        label="Objetivo y preferencias"
+        detail={training && `${levelNames[training.level]}, ${objectiveNames[training.objective].toLowerCase()}`}
+        to="/perfil/entrenamiento"
+      />
+    </ListGroup>
+  )
+}
+
 function ReportGroup() {
   const [open, setOpen] = useState(false)
   return (
@@ -278,6 +304,7 @@ export function ProfileScreen() {
   return (
     <Screen title="Perfil">
       <IdentityCard />
+      <TrainingGroup />
       {preferences && <PreferencesGroup preferences={preferences} />}
       <ReportGroup />
       <DataGroup />

@@ -7,7 +7,9 @@
   max-height: none;
   padding: 0;
   border: 0;
+  /* «clip» y no «hidden»: al enfocar el título, el navegador desplazaría un panel alto fuera de la pantalla. */
   overflow: hidden;
+  overflow: clip;
   background: none;
   color: inherit;
 }

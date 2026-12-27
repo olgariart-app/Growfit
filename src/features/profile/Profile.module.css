@@ -94,3 +94,43 @@
   display: grid;
   gap: var(--s5);
 }
+
+.block {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
+
+.block h2 {
+  font-size: var(--text-heading);
+}
+
+.block .notice {
+  margin-top: calc(-1 * var(--s2));
+}
+
+.chosen {
+  display: grid;
+  justify-self: stretch;
+}
+
+.chosen li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  font-weight: 550;
+}
+
+.credits {
+  display: grid;
+  gap: var(--s4);
+}
+
+.credits a {
+  color: var(--green-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

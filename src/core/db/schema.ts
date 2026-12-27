@@ -31,7 +31,7 @@ export interface ProfileRow extends Profile {
   id: 'profile'
 }
 
-export type SettingsRow = PreferencesRow | ProfileRow | AppStateRow
+export type SettingsRow = PreferencesRow | ProfileRow | AppStateRow | TrainingProfileRow
 
 export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',
@@ -42,30 +42,167 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
 export const MUSCLE_GROUPS = [
   'glutes',
-  'legs',
+  'quads',
+  'hamstrings',
+  'calves',
   'back',
   'chest',
   'shoulders',
-  'arms',
+  'biceps',
+  'triceps',
   'core',
   'cardio',
 ] as const
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number]
 
+export type Level = 'beginner' | 'intermediate' | 'advanced'
+export type Objective = 'strength' | 'hypertrophy' | 'endurance' | 'conditioning'
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'band' | 'cardio'
+export type ExerciseRole = 'main' | 'isolation' | 'accessory' | 'cardio'
+export type Difficulty = 1 | 2 | 3
+
+/**
+ * Qué se apunta en cada serie.
+ * load: peso y repeticiones · reps: solo repeticiones · assisted: el peso es la ayuda de la máquina
+ * time: segundos · cardio: tiempo y distancia
+ */
+export type Measure = 'load' | 'reps' | 'assisted' | 'time' | 'cardio'
+
+/** Preferencias de entrenamiento. Viven en `settings` junto a las demás. */
+export interface TrainingProfile {
+  level: Level
+  objective: Objective
+  sessionMinutes: number
+  equipment: Equipment[]
+  priorityMuscles: MuscleGroup[]
+  preferredExercises: string[]
+  avoidedExercises: string[]
+  suggestWeights: boolean
+  askEffort: boolean
+  restSound: boolean
+}
+
+export interface TrainingProfileRow extends TrainingProfile {
+  id: 'training'
+}
+
+export const DEFAULT_TRAINING: TrainingProfile = {
+  level: 'beginner',
+  objective: 'hypertrophy',
+  sessionMinutes: 60,
+  equipment: ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight', 'band', 'cardio'],
+  priorityMuscles: [],
+  preferredExercises: [],
+  avoidedExercises: [],
+  suggestWeights: true,
+  askEffort: true,
+  restSound: true,
+}
+
+export interface Exercise {
+  id: string
+  name: string
+  primaryMuscle: MuscleGroup
+  secondaryMuscles: MuscleGroup[]
+  equipment: Equipment
+  role: ExerciseRole
+  difficulty: Difficulty
+  /** Nivel de experiencia a partir del cual se recomienda. */
+  level: Level
+  measure: Measure
+  about: string
+  steps: string[]
+  mistakes: string[]
+  /** Número de posturas dibujadas. Los ejercicios propios no tienen imagen. */
+  frames: 0 | 1 | 2
+  custom?: boolean
+}
+
+/** Lo que la persona añade a cualquier ejercicio, sea del catálogo o propio. */
+export interface ExerciseNote {
+  id: string
+  note: string
+}
+
+export interface RoutineExercise {
+  id: string
+  exerciseId: string
+  sets: number
+  warmupSets: number
+  repsMin: number
+  repsMax: number
+  /** Objetivo de cada serie en los ejercicios por tiempo y en el cardio. */
+  seconds: number
+  /** Peso de referencia. Siempre en kilos. */
+  weightKg: number
+  restSeconds: number
+  /** Por qué lo eligió el diseñador. */
+  reason?: string
+}
+
+export interface Routine {
+  id: string
+  name: string
+  exercises: RoutineExercise[]
+  createdAt: string
+}
+
+/** Plan semanal: una rutina por día. 0 es domingo, como en Date.getDay(). */
+export interface ScheduleDay {
+  weekday: number
+  routineId: string
+}
+
+/** Un objetivo nuevo no sustituye al anterior: cada semana se juzga con el que tenía. */
+export interface Goal {
+  /** Primer día de la semana desde la que se aplica. */
+  effectiveFrom: string
+  sessionsPerWeek: number
+}
+
+export type PauseReason = 'rest' | 'illness' | 'injury' | 'travel'
+
+/** Las semanas que toca una pausa no cuentan para el objetivo. */
+export interface Pause {
+  id: string
+  from: string
+  /** Falta mientras la pausa sigue abierta. */
+  to?: string
+  reason: PauseReason
+}
+
+export type SetKind = 'normal' | 'warmup'
+
 export interface SetRecord {
-  /** Siempre en kilos; se convierte al mostrarlo. */
+  kind: SetKind
+  /** Siempre en kilos; se convierte al mostrarlo. En «assisted» es la ayuda, no la carga. */
   weightKg: number
   reps: number
+  seconds?: number
+  meters?: number
   done: boolean
+  doneAt?: string
 }
 
 /** Copia de lo que se hizo: cambiar después el ejercicio o la rutina no altera el historial. */
 export interface SessionExercise {
+  id: string
   exerciseId: string
   name: string
+  measure: Measure
   primaryMuscles: MuscleGroup[]
+  secondaryMuscles: MuscleGroup[]
+  /** Lo que pedía la rutina ese día. */
+  plan?: Pick<RoutineExercise, 'sets' | 'repsMin' | 'repsMax' | 'seconds' | 'weightKg' | 'restSeconds'>
   sets: SetRecord[]
   comment?: string
+  /** Cuántas repeticiones más habría podido hacer en la última serie. 4 significa «4 o más». */
+  repsInReserve?: number
+}
+
+export interface RestTimer {
+  endsAt: string
+  seconds: number
 }
 
 export interface Session {
@@ -73,8 +210,11 @@ export interface Session {
   /** Día local, AAAA-MM-DD. */
   day: string
   title: string
+  routineId?: string
   startedAt: string
   /** Falta mientras la sesión está en curso. */
   finishedAt?: string
   exercises: SessionExercise[]
+  /** Se guarda con la sesión para que siga bien aunque iOS cierre la app. */
+  rest?: RestTimer
 }

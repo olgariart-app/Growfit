@@ -9,7 +9,7 @@ Aplicación personal de entrenamiento con un jardín que crece con tu constancia
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1. Base | Proyecto, navegación, sistema de diseño, PWA, preferencias y copias | Hecha |
-| 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Pendiente |
+| 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Hecha |
 | 3. Estadísticas | Calendario y cifras por mes y año; faltan evolución por ejercicio y comparaciones | En parte |
 | 4. Cultivo | Semillas, crecimiento y modelos 3D | Pendiente |
 | 5. Jardín | Escenario 3D, colección y recompensas | Pendiente |
@@ -51,3 +51,8 @@ La ruta base se toma del nombre del repositorio. Al publicar una versión nueva 
 
 - [Arquitectura y reglas del código](docs/arquitectura.md)
 - [Fase 1: qué incluye y cómo se comprobó](docs/fase-1.md)
+- [Fase 2: qué incluye y cómo se comprobó](docs/fase-2.md)
+
+## Ilustraciones
+
+Los dibujos de `public/exercises` son una adaptación de [Workout Guide](https://github.com/bryllim/workout-guide), de Bryl Lim, basada en [Everkinetic](https://github.com/everkinetic/data), con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Autoría y cambios en [`public/exercises/LICENSE.md`](public/exercises/LICENSE.md).

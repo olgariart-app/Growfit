@@ -40,7 +40,18 @@
   font-size: 1rem;
 }
 
-.box input::placeholder {
+.box textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  line-height: 1.4;
+  resize: none;
+}
+
+.box :is(input, textarea)::placeholder {
   color: var(--ink-soft);
   opacity: 0.8;
 }

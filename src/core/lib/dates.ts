@@ -38,3 +38,32 @@ export function greeting(date: Date): string {
   if (hour >= 14 && hour < 21) return 'Buenas tardes'
   return 'Buenas noches'
 }
+
+/** Convierte AAAA-MM-DD en una fecha local. */
+export function fromDayKey(key: string): Date {
+  const [year = 1970, month = 1, day = 1] = key.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export const addDays = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+
+const mediumDate = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+/** «el lunes, 4 de enero» dentro de una frase. */
+export const formatDayInText = (date: Date) => mediumDate.format(date)
+
+/** «hoy», «ayer» o «hace 5 días». */
+export function daysAgo(key: string, now: Date): string {
+  const days = Math.round((Date.parse(`${toDayKey(now)}T00:00:00Z`) - Date.parse(`${key}T00:00:00Z`)) / 86_400_000)
+  if (days <= 0) return 'hoy'
+  return days === 1 ? 'ayer' : `hace ${days} días`
+}
+
+/** 95 → «1:35» */
+export function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const minutes = Math.floor(total / 60)
+  const rest = String(total % 60).padStart(2, '0')
+  if (minutes < 60) return `${minutes}:${rest}`
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${rest}`
+}

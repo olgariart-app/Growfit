@@ -9,7 +9,7 @@ src/
     db/       base de datos (Dexie), esquema y preferencias
     backup/   exportar, validar y restaurar copias
     pwa/      instalación, actualizaciones y almacenamiento persistente
-    lib/      fechas
+    lib/      fechas, unidades de peso, textos y formatos
   design/     sistema de diseño: tokens, movimiento y componentes
   features/   una carpeta por funcionalidad
 ```
@@ -24,6 +24,18 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 4. **Restaurar es una sola transacción.** O entra todo o no cambia nada.
 5. **Las preferencias se leen mezcladas con sus valores por defecto**, de modo que un campo nuevo no requiere migración.
 
+## Entrenamientos
+
+- **Biblioteca:** `features/exercises/catalog` viaja con la app; la tabla `exercises` solo guarda los propios. El `id` coincide con el nombre del dibujo en `public/exercises` (`<id>-1.svg`, `<id>-2.svg`). Un `id` publicado no se cambia: rutinas e historial lo usan.
+- **Dibujos:** se pintan como máscara CSS para tomar el color del tema. Tienen licencia CC BY-SA 4.0 y los créditos de Perfil son obligatorios.
+- **Sesión:** cada toque se escribe en la base (`updateSession`, leer y guardar en una transacción). La sesión en curso es la que no tiene `finishedAt`; solo puede haber una.
+- **Descanso:** se guarda la hora de fin, no una cuenta atrás. Por eso sigue bien tras cambiar de app o recargar.
+- **Series que cuentan:** hechas y normales (`effectiveSets`). Las de calentamiento no entran en volumen, récords ni series por semana.
+- **Series por músculo:** 1 para el principal y 0,5 para cada secundario.
+- **Sugerencia de peso** (`session/domain/suggest.ts`): máximo de repeticiones en todas las series, sube al siguiente peso; dos sesiones seguidas por debajo del mínimo, baja un paso; en otro caso, repite. Si la última serie fue al límite, no sube.
+- **Diseñador** (`designer/domain/design.ts`): reglas fijas y sin azar. Plantilla según los días, un ejercicio por hueco con puntuación y corte por duración.
+- **Pausas:** las semanas que toca una pausa no cuentan para el objetivo.
+
 ## Decisiones para las próximas fases
 
 - Los pesos se guardan en kilos y se convierten al mostrarlos.
@@ -36,7 +48,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 
 ## Navegación
 
-Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Cultivo, Entrenar, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (Jardín, Muestrario; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
+Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Cultivo, Entrenar, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (rutina, ejercicio, sesión, Jardín…; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
 
 ## Sistema de diseño
 

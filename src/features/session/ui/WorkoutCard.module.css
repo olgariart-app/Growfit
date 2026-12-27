@@ -1,0 +1,40 @@
+.card {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s6) var(--s5) var(--s5);
+}
+
+.card h2 {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.card > button {
+  margin-top: var(--s3);
+}
+
+.when {
+  color: var(--green-ink);
+  font-weight: 650;
+}
+
+.when::first-letter {
+  text-transform: uppercase;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.thumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  overflow: hidden;
+}
+
+.thumbs > span:last-child:not(:first-child) {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
