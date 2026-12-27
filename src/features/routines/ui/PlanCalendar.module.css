@@ -1,16 +1,7 @@
-.section {
-  display: grid;
-  gap: var(--s3);
-}
-
-.section > h2 {
-  font-size: var(--text-title);
-}
-
 .card {
   display: grid;
-  gap: var(--s4);
-  padding: var(--s4) var(--s3);
+  gap: var(--s3);
+  padding: var(--s3) 14px var(--s4);
 }
 
 .navigator {
@@ -19,19 +10,24 @@
   justify-content: space-between;
 }
 
-.navigator h3 {
-  font-size: var(--text-heading);
+.navigator button {
+  background: none;
+  box-shadow: none;
+}
+
+.navigator h2 {
+  font-size: 1.1875rem;
 }
 
 .weekdays,
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 5px;
 }
 
 .weekdays {
-  margin-bottom: calc(-1 * var(--s2));
+  margin-bottom: calc(-1 * var(--s1));
   color: var(--ink-soft);
   font-size: var(--text-caption);
   font-weight: 600;
@@ -40,13 +36,14 @@
 
 .day {
   display: grid;
-  grid-template-rows: 22px 20px;
   align-content: center;
   justify-items: center;
   gap: 3px;
-  height: 58px;
-  border-radius: 14px;
+  height: 46px;
+  border-radius: 16px;
+  color: var(--ink-soft);
   font-weight: 600;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   transition:
     background var(--t-fast) var(--ease-out),
@@ -57,55 +54,74 @@
   transform: scale(0.94);
 }
 
-.past {
-  color: var(--ink-soft);
-}
-
-.today {
-  color: var(--green-ink);
-  font-weight: 750;
-}
-
 .selected {
   background: var(--ground-deep);
+  color: var(--ink);
 }
 
-.today.selected,
-.today {
-  box-shadow: inset 0 0 0 2px var(--green);
+/* Previsto: fondo neutro y una raya del color de la rutina. */
+.planned {
+  background: var(--fill-soft);
+  color: var(--ink);
 }
 
-/* Texto en tinta sobre un tono suave: se lee con cualquiera de los ocho colores. */
+.planned i {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--routine);
+}
+
+/* Hecho: relleno entero. Sin rutina, el color de la app. */
+.trained {
+  background: var(--routine, var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 6px 10px -5px rgb(76 70 190 / 0.55);
+  color: var(--routine-ink, #fff);
+}
+
+.today:not(.trained) {
+  background: var(--surface-high);
+  box-shadow:
+    inset 0 0 0 3px var(--routine, var(--accent)),
+    0 6px 12px -5px rgb(76 70 190 / 0.5);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.today i {
+  display: none;
+}
+
+.today.trained,
+.selected.trained,
+.selected.planned {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* En la hoja para elegir rutina, con sus iniciales. */
 .routine {
   display: grid;
   place-items: center;
-  min-width: 32px;
-  height: 20px;
-  padding: 0 4px;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--routine) 30%, var(--surface-high));
-  box-shadow: inset 0 0 0 1.5px var(--routine);
-  color: var(--ink);
-  font-size: 0.6875rem;
-  font-weight: 750;
+  min-width: 42px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--routine);
+  color: var(--routine-ink);
+  font-size: var(--text-caption);
+  font-weight: 700;
   line-height: 1;
-}
-
-.trained {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 20px;
-  border-radius: 7px;
-  background: var(--fill-green);
-  color: #fff;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s4);
-  padding: 0 var(--s1);
+  gap: var(--s1) var(--s4);
+  padding: var(--s1) var(--s1) 0;
+  color: var(--ink-soft);
   font-size: var(--text-small);
 }
 
@@ -115,29 +131,48 @@
   gap: 6px;
 }
 
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--routine);
+}
+
 .detail {
-  display: grid;
-  justify-items: start;
-  gap: var(--s1);
-  min-height: 128px;
-  align-content: start;
-  padding: var(--s4) var(--s1) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 72px;
+  padding: var(--s3) var(--s1) 0;
   border-top: 1px solid var(--line);
 }
 
-.detail p {
+.detail > div {
+  display: grid;
+  min-width: 0;
+}
+
+.detail span {
   color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.detail strong,
+.detail a {
+  font-size: var(--text-heading);
+  font-weight: 700;
 }
 
 .detail a {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  color: var(--green-ink);
-  font-weight: 600;
+  min-height: 32px;
 }
 
-.detail button {
-  margin-top: var(--s2);
+.hint {
+  padding: 0 var(--s1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
 }

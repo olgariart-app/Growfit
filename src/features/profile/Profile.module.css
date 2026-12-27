@@ -62,16 +62,16 @@
 .avatar {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
-  border-radius: 24px;
-  background: var(--fill-green);
+  border-radius: 50%;
+  background: var(--fill-accent);
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.4),
-    0 14px 24px -10px rgb(9 107 49 / 0.65);
+    0 14px 24px -10px rgb(74 53 224 / 0.6);
   color: #fff;
-  font-size: 1.875rem;
+  font-size: 2.375rem;
   font-weight: 700;
 }
 
@@ -82,12 +82,182 @@
 
 .identityText h2 {
   overflow: hidden;
-  font-size: var(--text-title);
+  font-size: var(--text-display);
   text-overflow: ellipsis;
 }
 
 .identityText p {
   color: var(--ink-soft);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.card,
+.report {
+  padding: 18px 20px 20px;
+}
+
+.card h2,
+.report h2 {
+  font-size: 1.1875rem;
+}
+
+.card > p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pair button {
+  min-height: 52px;
+  padding: 0 4px;
+  font-size: clamp(0.875rem, 4.3vw, 1.0625rem);
+  white-space: nowrap;
+}
+
+.rowIcon {
+  flex-shrink: 0;
+  color: var(--accent-ink);
+}
+
+@media (max-width: 340px) {
+  .rowIcon {
+    display: none;
+  }
+}
+
+.rows {
+  margin: 4px 0 -12px;
+}
+
+.rows a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 58px;
+}
+
+.rows a + a {
+  border-top: 1px solid var(--line);
+}
+
+.rows a:active {
+  opacity: 0.6;
+}
+
+.rows strong {
+  flex: 1;
+  font-weight: 600;
+}
+
+.rows span,
+.rows a > svg:last-child {
+  color: var(--ink-soft);
+}
+
+/* Miniaturas de la app en claro, en oscuro y mitad y mitad */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: var(--s3);
+}
+
+.themes label {
+  min-width: 0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.themes label:has(:checked) {
+  font-weight: 700;
+}
+
+.look {
+  width: 100%;
+  height: 74px;
+  padding: 3px;
+  border: 4px solid transparent;
+  border-radius: 22px;
+}
+
+.themes :checked + .look {
+  border-color: var(--accent);
+}
+
+.themes :focus-visible + .look {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.look > span {
+  --page: #e2e1fa;
+  --piece: #ffffff;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 9px;
+  border-radius: 15px;
+  background: var(--page);
+  box-shadow: inset 0 0 0 1px rgb(76 70 190 / 0.2);
+}
+
+.look i {
+  height: 18px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #6a58f0, #3c5fe6);
+}
+
+.look i + i {
+  height: 15px;
+  background: var(--piece);
+}
+
+[data-look='dark'] .look > span {
+  --page: #14152c;
+  --piece: #34365f;
+}
+
+[data-look='system'] .look > span {
+  --page: linear-gradient(100deg, #e2e1fa 50%, #14152c 50%);
+  --piece: linear-gradient(100deg, #ffffff 50%, #34365f 50%);
+}
+
+.report {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 14px;
+  border-radius: var(--r-xl);
+  background: var(--fill-hero);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 18px 34px -12px rgb(66 60 210 / 0.6);
+  color: #fff;
+}
+
+.report p {
+  font-size: 0.9375rem;
+}
+
+.report .pair {
+  grid-column: 1 / -1;
 }
 
 .form {
@@ -129,7 +299,7 @@
 }
 
 .credits a {
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

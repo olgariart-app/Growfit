@@ -123,6 +123,8 @@ export const sessionVolume = (session: Session) =>
 export const sessionSets = (session: Session) =>
   session.exercises.reduce((total, exercise) => total + effectiveSets(exercise).length, 0)
 
+export const isDone = ({ sets }: Pick<SessionExercise, 'sets'>) => sets.every((set) => set.done || set.kind === 'warmup')
+
 export const pendingSets = (session: Session) =>
   session.exercises.reduce(
     (total, { sets }) => total + sets.filter((set) => !set.done && set.kind === 'normal').length,

@@ -19,13 +19,18 @@
   justify-content: space-between;
 }
 
+.navigator button {
+  background: none;
+  box-shadow: none;
+}
+
 .navigator h2 {
-  font-size: var(--text-title);
+  font-size: 1.1875rem;
 }
 
 .period {
   display: grid;
-  gap: var(--s5);
+  gap: 14px;
 }
 
 .notice {
@@ -38,7 +43,7 @@
 }
 
 .cardTitle {
-  font-size: var(--text-heading);
+  font-size: 1.1875rem;
 }
 
 .hint {
@@ -64,8 +69,8 @@
 
 .day {
   height: 44px;
-  border-radius: 13px;
-  font-weight: 550;
+  border-radius: 15px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   transition:
     background var(--t-base) var(--ease-out),
@@ -83,21 +88,21 @@
 }
 
 .today {
-  box-shadow: inset 0 0 0 2px var(--green);
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 
 .trained {
-  background: var(--fill-green);
+  background: var(--fill-accent);
   color: #fff;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.36),
-    0 5px 9px -4px rgb(9 107 49 / 0.6);
+    0 5px 9px -4px rgb(74 53 224 / 0.6);
 }
 
 .trained.today {
   box-shadow:
     0 0 0 2px var(--surface-high),
-    0 0 0 4px var(--green);
+    0 0 0 4px var(--accent);
 }
 
 .selected:not(.trained) {
@@ -109,7 +114,6 @@
 }
 
 .dayDetail {
-  min-height: 62px;
   margin-top: var(--s4);
   padding-top: var(--s4);
   border-top: 1px solid var(--line);
@@ -125,76 +129,59 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
-.legend {
-  display: flex;
-  gap: var(--s5);
-  color: var(--ink-soft);
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-}
-
-.legend span {
-  width: 16px;
-  height: 16px;
-  border-radius: 6px;
-}
-
-/* Cifras: una principal y tres de apoyo, no cuatro tarjetas iguales */
+/* Las tres cifras del periodo */
 .stats {
-  padding: var(--s5);
-  background: var(--fill-dark);
+  padding: 18px 20px;
+  background: var(--fill-hero);
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 18px 32px -14px rgb(14 20 17 / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 18px 34px -12px rgb(66 60 210 / 0.6);
 }
 
 .stats dl {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s5) var(--s3);
+  gap: var(--s2) var(--s4);
 }
 
 .stats dl > div {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
 }
 
-.mainStat {
-  grid-column: 1 / -1;
+.stats dt,
+.stats p {
+  font-size: 0.9375rem;
 }
 
-.stats dt {
-  color: rgb(255 255 255 / 0.72);
-  font-size: var(--text-caption);
-  font-weight: 550;
+.stats p {
+  margin-top: var(--s2);
 }
 
 .stats dd {
-  font-size: var(--text-title);
-  font-weight: 650;
+  font-size: 1.4375rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.22;
+  white-space: nowrap;
 }
 
 .stats small {
-  font-size: var(--text-small);
-  font-weight: 550;
+  font-size: inherit;
 }
 
-.mainStat dd {
-  color: var(--lime);
-  font-size: 3.5rem;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
+.stats .mainStat dd {
+  margin-bottom: 5px;
+  font-size: 4.5rem;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
 }
 
 /* Barras por mes */
@@ -237,7 +224,7 @@
 .barEmpty {
   width: min(16px, 62%);
   border-radius: 4px 4px 0 0;
-  background: var(--green);
+  background: var(--accent);
 }
 
 .barEmpty {
@@ -245,7 +232,7 @@
 }
 
 .barColumn:active .bar {
-  background: var(--green-ink);
+  background: var(--accent-ink);
 }
 
 .barLabel {
@@ -254,7 +241,7 @@
 }
 
 .barNow .barLabel {
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 750;
 }
 
@@ -284,17 +271,25 @@
 
 .muscleTrack {
   position: relative;
-  height: 12px;
+  height: 18px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
+}
+
+.muscleTrack::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  border-radius: 6px;
   background: var(--ground-deep);
+  box-shadow: var(--groove);
 }
 
 .muscleFill {
-  display: block;
-  height: 100%;
-  border-radius: 0 4px 4px 0;
-  background: var(--green);
+  position: absolute;
+  inset: 3px 0;
+  border-radius: 6px;
+  background: var(--fill-accent);
 }
 
 .muscleValue {
@@ -302,11 +297,22 @@
   text-align: right;
 }
 
-/* Franja orientativa: por encima de la barra para que se vea aunque esté llena. */
+/* Franja orientativa: detrás de la barra y más alta, para que se vea aunque esté llena. */
 .reference {
   position: absolute;
   inset: 0 auto;
-  border: solid var(--ink);
-  border-width: 0 2px;
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--blue) 34%, transparent);
+}
+
+.bodies {
+  display: flex;
+  justify-content: center;
+  gap: var(--s10);
+  margin: var(--s4) 0;
+  color: var(--ink-soft);
+}
+
+.bodies svg {
+  height: 190px;
 }

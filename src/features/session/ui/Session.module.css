@@ -6,16 +6,243 @@
   color: var(--ink);
 }
 
-.list {
+/* Sesión en curso: un ejercicio a la vez */
+.titleBar {
   display: grid;
-  gap: var(--s3);
+  flex: 1;
+  justify-items: center;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.titleBar strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .elapsed {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 
-/* Ejercicio cerrado */
+.focus {
+  display: grid;
+  gap: 14px;
+}
+
+/* Dibujo a la izquierda, nombre y última vez a la derecha. */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--r-xl);
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+}
+
+.figure {
+  flex: 0 0 44%;
+  height: clamp(124px, 20vh, 174px);
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--fill-tint);
+}
+
+.hero > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero h2 {
+  font-size: clamp(1.25rem, 6vw, 1.625rem);
+  font-weight: 700;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.hero p {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.hero p strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hero > div > button {
+  min-height: 44px;
+  margin-bottom: -8px;
+  color: var(--accent-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.note,
+.advice {
+  display: flex;
+  gap: var(--s2);
+  padding: 0 4px;
+  font-size: var(--text-small);
+}
+
+.note {
+  font-weight: 600;
+}
+
+.note svg {
+  color: var(--orange-ink);
+}
+
+.advice {
+  color: var(--ink-soft);
+}
+
+.advice-up {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.comment {
+  padding: 0 4px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  white-space: pre-line;
+}
+
+/* Fichas de las series */
+.sets {
+  display: flex;
+  gap: var(--s2);
+}
+
+.sets button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  height: 46px;
+  border-radius: 17px;
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    flex-grow var(--t-base) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.sets button:active {
+  transform: scale(0.95);
+}
+
+.sets .setChecked {
+  background: var(--fill-accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+
+.sets [aria-current] {
+  flex-grow: 1.9;
+  background: var(--surface-high);
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 8px 16px -8px rgb(76 70 190 / 0.6);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.sets .addSet {
+  flex: none;
+  width: 46px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-soft);
+}
+
+/* Peso y repeticiones: cifras y botones grandes */
+.cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+
+.bigCard {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 14px 16px;
+  border-radius: var(--r-xl);
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.bigNumber {
+  display: grid;
+  width: 100%;
+  height: 66px;
+  place-items: center;
+  border-radius: 18px;
+  cursor: text;
+}
+
+.bigNumber:focus-within {
+  outline: 2.5px solid var(--accent);
+}
+
+.bigNumber input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  width: 100%;
+  margin-top: 10px;
+}
+
+.steps button {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--fill-step);
+  box-shadow: var(--e1);
+  color: var(--soft-ink);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.steps button:active {
+  transform: scale(0.94);
+}
+
+/* Lista de ejercicios de la sesión */
 .closed {
   display: flex;
   align-items: center;
@@ -25,13 +252,17 @@
   padding-right: var(--s4);
   border-radius: var(--r-lg);
   background: var(--fill-card);
-  box-shadow: var(--e1);
+  box-shadow: var(--e2);
   text-align: left;
-  transition: transform var(--t-fast) var(--ease-out);
 }
 
 .closed:active {
-  transform: scale(0.985);
+  background: var(--press);
+}
+
+.list {
+  display: grid;
+  gap: var(--s2);
 }
 
 .entryText {
@@ -52,70 +283,7 @@
 }
 
 .complete {
-  color: var(--green);
-}
-
-/* Ejercicio abierto */
-.open {
-  scroll-margin: 70px 0 120px;
-  display: grid;
-  gap: var(--s4);
-  min-width: 0;
-  padding: var(--s3);
-  border-radius: var(--r-xl);
-  background: var(--fill-card);
-  box-shadow: var(--e3);
-}
-
-.openHeader {
-  border-radius: var(--r-lg);
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  padding-right: var(--s2);
-  text-align: left;
-}
-
-.openHeader strong {
-  font-size: 1.1875rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.caret {
-  color: var(--ink-soft);
-}
-
-.note,
-.advice {
-  display: flex;
-  gap: var(--s2);
-  padding: 0 var(--s1);
-  font-size: var(--text-small);
-}
-
-.note {
-  font-weight: 600;
-}
-
-.note svg {
-  color: var(--orange-ink);
-}
-
-.advice {
-  color: var(--ink-soft);
-}
-
-.advice-up {
-  color: var(--green-ink);
-  font-weight: 600;
-}
-
-.comment {
-  padding: 0 var(--s1);
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-  white-space: pre-line;
+  color: var(--accent);
 }
 
 /* Series */
@@ -173,7 +341,7 @@
 }
 
 .number:focus-within {
-  outline: 2.5px solid var(--green);
+  outline: 2.5px solid var(--accent);
 }
 
 .number input {
@@ -197,7 +365,7 @@
 }
 
 .setDone .number {
-  background: color-mix(in srgb, var(--green) 16%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   box-shadow: none;
 }
 
@@ -236,36 +404,21 @@
   padding: 0 12px;
 }
 
-/* Descanso */
-.restHost {
-  position: absolute;
-  z-index: 14;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: 0 var(--s3) max(var(--safe-bottom), var(--s3));
-  pointer-events: none;
-}
-
+/* Descanso: en su sitio bajo las tarjetas y, si no cabe, pegado al botón de abajo. */
 .rest {
-  position: relative;
+  position: sticky;
+  z-index: 5;
+  bottom: calc(max(var(--safe-bottom), var(--s4)) + 80px);
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--s2);
-  min-height: 76px;
-  padding: var(--s3) var(--s3) var(--s3) var(--s5);
+  min-height: 68px;
+  padding: 8px 10px 8px 18px;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--fill-dark);
-  box-shadow: 0 20px 40px -14px rgb(0 0 0 / 0.6);
-  color: #fff;
-  pointer-events: auto;
-}
-
-.restOver {
-  background: var(--fill-green);
+  background: var(--menu);
+  box-shadow: var(--e2);
 }
 
 .restProgress {
@@ -274,53 +427,54 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: var(--lime);
+  background: var(--accent);
   transform-origin: left;
   transition: transform 220ms linear;
 }
 
 .restText {
-  display: grid;
-  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s2);
 }
 
 .restText small {
-  font-size: var(--text-caption);
-  opacity: 0.8;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 .restText strong {
   font-size: 1.625rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .restOver .restText strong {
   font-size: var(--text-heading);
-  letter-spacing: 0;
 }
 
-.rest button {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 var(--s3);
-  border-radius: 15px;
-  background: rgb(255 255 255 / 0.14);
-  font-size: var(--text-small);
-  font-weight: 650;
+.restButtons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
 }
 
-.rest button:active {
-  background: rgb(255 255 255 / 0.26);
+.restButtons button {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 17px;
+  background: var(--fill-soft);
+  color: var(--soft-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
-/* Deja sitio para que la barra de descanso no tape el final. */
-.end {
-  display: grid;
-  gap: var(--s3);
-  padding-bottom: 96px;
+.restButtons button:active {
+  opacity: 0.6;
 }
 
 /* Panel del ejercicio */
@@ -339,7 +493,7 @@
 }
 
 .technique li::marker {
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -351,10 +505,10 @@
   gap: var(--s5) var(--s3);
   padding: var(--s5);
   border-radius: var(--r-xl);
-  background: var(--fill-dark);
+  background: var(--fill-hero);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    0 18px 32px -14px rgb(14 20 17 / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 18px 32px -14px rgb(74 53 224 / 0.6);
   color: #fff;
 }
 
@@ -381,13 +535,14 @@
 }
 
 .figures > div:first-child dd {
-  color: var(--lime);
+  color: #fff;
   font-size: 3.5rem;
   line-height: 1.05;
   letter-spacing: -0.045em;
 }
 
 .figures small {
+  letter-spacing: 0;
   font-size: var(--text-small);
   font-weight: 550;
 }
@@ -478,4 +633,48 @@
   justify-content: space-between;
   gap: var(--s3);
   font-weight: 550;
+}
+
+/* En pantallas bajas se compacta para que peso, repeticiones y descanso quepan a la vez. */
+@media (max-height: 700px) {
+  .focus {
+    gap: 10px;
+  }
+
+  .hero {
+    padding: 8px;
+  }
+
+  .figure {
+    height: 104px;
+  }
+
+  .hero h2 {
+    font-size: 1.1875rem;
+  }
+
+  .hero > div > button {
+    margin-top: -6px;
+  }
+
+  .bigCard {
+    padding: 8px 10px 10px;
+  }
+
+  .bigNumber {
+    height: 54px;
+  }
+
+  .steps {
+    margin-top: 4px;
+  }
+
+  .steps button {
+    height: 48px;
+  }
+
+  .rest {
+    min-height: 58px;
+    padding-block: 5px;
+  }
 }

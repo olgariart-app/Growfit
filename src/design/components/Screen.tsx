@@ -1,7 +1,8 @@
-import { CaretLeft } from '@phosphor-icons/react'
+import { CaretDown, CaretLeft } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { IconButton } from './Button'
+import { paintStatusBar } from '../statusBar'
 import { cx } from './cx'
 import css from './Screen.module.css'
 
@@ -14,17 +15,23 @@ interface ScreenProps {
   action?: ReactNode
   /** Ruta de la pantalla anterior. Si existe, muestra «Volver» y no reserva sitio para la barra inferior. */
   back?: string
+  /** «white» quita la luz de color del fondo: para el cultivo, donde manda la planta. */
+  tone?: 'white'
+  eyebrow?: ReactNode
+  /** Fila fija arriba, junto a «Volver», en lugar del título compacto. */
+  top?: ReactNode
+  /** Cabecera propia en lugar del título grande, que sigue ahí para el lector de pantalla. */
+  header?: ReactNode
   /** Acción fija al pie. Solo en pantallas con «Volver». */
   footer?: ReactNode
   children: ReactNode
 }
 
-export function Screen({ title, subtitle, action, back, footer, children }: ScreenProps) {
+export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, top, header, children }: ScreenProps) {
   const { pathname, key } = useLocation()
   const navigate = useNavigate()
   const returning = useNavigationType() === 'POP'
   const scroller = useRef<HTMLDivElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
   const [collapsed, setCollapsed] = useState(false)
 
   useLayoutEffect(() => {
@@ -45,18 +52,21 @@ export function Screen({ title, subtitle, action, back, footer, children }: Scre
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar en la pantalla
   }, [pathname, back])
 
+  useEffect(() => paintStatusBar(tone ? '--white-top' : '--ground-top'), [tone])
+
   useEffect(() => {
     document.title = `${title} · Growfit`
   }, [title])
 
   // El título grande cede el sitio a la barra compacta cuando se desplaza fuera de la vista.
   useEffect(() => {
-    if (!heading.current) return
+    const heading = scroller.current?.querySelector('[data-screen-title]')
+    if (!heading) return
     const observer = new IntersectionObserver(([entry]) => setCollapsed(!entry?.isIntersecting), {
       root: scroller.current,
       rootMargin: '-56px 0px 0px 0px',
     })
-    observer.observe(heading.current)
+    observer.observe(heading)
     return () => observer.disconnect()
   }, [])
 
@@ -64,28 +74,29 @@ export function Screen({ title, subtitle, action, back, footer, children }: Scre
   const goBack = () => (key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
 
   return (
-    <div className={css.screen}>
-      <div className={cx(css.bar, collapsed && css.barVisible)}>
-        <span aria-hidden="true">{title}</span>
-      </div>
+    <div className={cx(css.screen, tone && css[tone])}>
+      <div className={cx(css.bar, collapsed && css.barVisible)}>{!top && <span aria-hidden="true">{title}</span>}</div>
       {back && (
         <div className={css.back}>
-          <IconButton label="Volver" onClick={goBack}>
-            <CaretLeft size={20} weight="bold" />
+          <IconButton label={top ? 'Minimizar' : 'Volver'} onClick={goBack}>
+            {top ? <CaretDown size={20} weight="bold" /> : <CaretLeft size={20} weight="bold" />}
           </IconButton>
         </div>
       )}
+      {top && <div className={css.top}>{top}</div>}
       <div ref={scroller} className={css.scroller}>
         <main className={cx(css.content, back && css.pushed, Boolean(footer) && css.withFooter)}>
-          <header className={css.header}>
+          <header className={top || header ? 'sr-only' : css.header}>
             <div className={css.titles}>
-              <h1 ref={heading} tabIndex={-1} data-screen-title>
+              {eyebrow && <span>{eyebrow}</span>}
+              <h1 tabIndex={-1} data-screen-title={header ? undefined : ''}>
                 {title}
               </h1>
               {subtitle && <p>{subtitle}</p>}
             </div>
             {action}
           </header>
+          {header && <div data-screen-title="">{header}</div>}
           {children}
         </main>
       </div>

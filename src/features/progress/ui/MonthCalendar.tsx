@@ -51,9 +51,9 @@ export function MonthCalendar({ month, now, weekStart, sessions }: MonthCalendar
           )
         })}
       </div>
-      <div className={css.dayDetail} aria-live="polite">
-        {selectedDate ? (
-          <>
+      <div aria-live="polite">
+        {selectedDate && (
+          <div className={css.dayDetail}>
             <strong>{formatLongDate(selectedDate)}</strong>
             {selectedSessions.length === 0 && <p>Sin sesión registrada</p>}
             {selectedSessions.map((session) => (
@@ -62,16 +62,7 @@ export function MonthCalendar({ month, now, weekStart, sessions }: MonthCalendar
                 <CaretRight size={14} weight="bold" aria-hidden="true" />
               </Link>
             ))}
-          </>
-        ) : (
-          <ul className={css.legend}>
-            <li>
-              <span className={css.trained} /> Entrenado
-            </li>
-            <li>
-              <span className={css.today} /> Hoy
-            </li>
-          </ul>
+          </div>
         )}
       </div>
     </Surface>

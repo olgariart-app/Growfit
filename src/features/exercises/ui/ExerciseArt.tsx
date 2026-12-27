@@ -18,12 +18,12 @@ export function ExerciseThumb({ exercise, size = 56 }: { exercise?: Pick<Exercis
 }
 
 /** Alterna la postura inicial y la final. Con las animaciones reducidas se muestran las dos, una al lado de otra. */
-export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
+export function ExerciseDemo({ exercise, plain }: { exercise: Exercise; /** Sin tarjeta, directamente sobre el fondo. */ plain?: boolean }) {
   if (exercise.frames === 0) return null
   const animated = exercise.frames === 2
   return (
     <div
-      className={cx(css.demo, animated && css.animated)}
+      className={cx(css.demo, plain && css.plain, animated && css.animated)}
       role="img"
       aria-label={animated ? `${exercise.name}: postura inicial y final` : exercise.name}
     >

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Growfit</title>
     <meta name="description" content="Planifica tus rutinas, registra tus pesos y haz crecer un jardín con tu constancia." />
-    <meta name="theme-color" content="#f3f5f4" />
+    <meta name="theme-color" content="#dedcfe" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
@@ -23,7 +23,7 @@
         const dark = saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
         if (dark) {
           document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').content = '#0c110f'
+          document.querySelector('meta[name="theme-color"]').content = '#221f4e'
         }
       } catch {}
     </script>
@@ -31,10 +31,10 @@
     <!-- Pantalla de carga: va en el propio HTML para verse antes de que llegue nada más. -->
     <style>
       html {
-        background: #f3f5f4;
+        background: #eef0fd;
       }
       html[data-theme='dark'] {
-        background: #0c110f;
+        background: #0f1024;
       }
       #splash {
         position: fixed;

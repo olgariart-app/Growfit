@@ -1,13 +1,13 @@
 import { Books, HandGrabbing, Trophy } from '@phosphor-icons/react'
 import { Screen } from '@/design'
 import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePreview'
-import { PlotIllustration } from './PlotIllustration'
+import { Plot } from './Plot'
 import css from './GardenScreen.module.css'
 
 const features: PlannedFeature[] = [
   {
     icon: HandGrabbing,
-    tone: 'green',
+    tone: 'violet',
     title: 'Tu composición',
     summary: 'Coloca, mueve y gira cada elemento',
     details: ['Plantas, árboles, rocas, caminos y macetas', 'Guardar elementos sin perderlos', 'Nuevas parcelas al avanzar'],
@@ -30,8 +30,8 @@ const features: PlannedFeature[] = [
 
 export function GardenScreen() {
   return (
-    <Screen title="Jardín" subtitle="Tu parcela está lista. Aún no hay plantas." back="/cultivo">
-      <PlotIllustration className={css.plot} />
+    <Screen tone="white" title="Tu jardín" subtitle="La parcela está lista. Aún no hay plantas." back="/cultivo">
+      <Plot className={css.plot} alt="Parcela con césped y un sendero de piedra, sin plantas" />
       <FeaturePreview
         phase={5}
         intro="Las plantas que completes entrenando se quedarán aquí para siempre."

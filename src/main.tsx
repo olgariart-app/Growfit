@@ -1,7 +1,7 @@
 import './app/navigation'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/hanken-grotesk/wght.css'
+import '@fontsource-variable/figtree/wght.css'
 import './design/styles/tokens.css'
 import './design/styles/base.css'
 import { App } from './app/App'

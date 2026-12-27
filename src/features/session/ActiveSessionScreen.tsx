@@ -1,4 +1,4 @@
-import { Plus, Trash } from '@phosphor-icons/react'
+import { ListBullets, Plus } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Exercise, Session, SessionExercise, SetRecord } from '@/core/db/schema'
@@ -13,9 +13,10 @@ import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
 import { newRoutineExercise } from '@/features/routines/domain/routine'
 import { deleteSession, finishSession, putExercise, updateExercise, updateSession, useActiveSession, useSessions } from './data'
 import { exerciseHistory } from './domain/history'
-import { pendingSets, sessionSets } from './domain/session'
+import { isDone, pendingSets, sessionSets } from './domain/session'
 import { EntrySheet } from './ui/EntrySheet'
-import { ExerciseEntry, isDone } from './ui/ExerciseEntry'
+import { FocusEntry } from './ui/FocusEntry'
+import { OverviewSheet } from './ui/OverviewSheet'
 import { RestBar } from './ui/RestBar'
 import { unlockSound } from './ui/restSound'
 import { useWakeLock } from './ui/useWakeLock'
@@ -30,7 +31,7 @@ function Elapsed({ since }: { since: string }) {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [])
-  return <span className={css.elapsed}>{formatClock((now - Date.parse(since)) / 1000)}</span>
+  return <>{formatClock((now - Date.parse(since)) / 1000)}</>
 }
 
 type Dialog = 'finish' | 'discard' | null
@@ -43,6 +44,9 @@ function Workout({ session }: { session: Session }) {
   const profile = useTraining()
   const unit = usePreferences()?.weightUnit
   const [openId, setOpenId] = useState<string | null>(null)
+  /** Serie elegida a mano. Sin elegir, la primera por hacer. */
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [overview, setOverview] = useState(false)
   const [detailsId, setDetailsId] = useState<string | null>(null)
   const [picking, setPicking] = useState<{ replace?: SessionExercise } | null>(null)
   const [dialog, setDialog] = useState<Dialog>(null)
@@ -56,7 +60,13 @@ function Workout({ session }: { session: Session }) {
   if (!exercises || !sessions || !profile || !unit) return null
 
   // Sin elegir ninguno, se abre el primero que quede por terminar.
-  const current = session.exercises.find(({ id }) => id === openId) ?? session.exercises.find((entry) => !isDone(entry))
+  const current =
+    session.exercises.find(({ id }) => id === openId) ??
+    session.exercises.find((entry) => !isDone(entry)) ??
+    session.exercises.at(-1)
+  const nextSet = current?.sets.findIndex((set) => !set.done) ?? -1
+  const lastIndex = (current?.sets.length ?? 1) - 1
+  const selected = Math.min(chosen ?? (nextSet < 0 ? lastIndex : nextSet), lastIndex)
   const details = session.exercises.find(({ id }) => id === detailsId)
   const pending = pendingSets(session)
   const done = sessionSets(session)
@@ -73,6 +83,7 @@ function Workout({ session }: { session: Session }) {
     const last = pending === 1 && kind === 'normal'
     const time = new Date()
     setOpenId(entry.id)
+    setChosen(null)
     void updateSession(session.id, ({ exercises: entries }) => ({
       exercises: entries.map((other) =>
         other.id !== entry.id
@@ -91,17 +102,27 @@ function Workout({ session }: { session: Session }) {
     })).catch(failed)
   }
 
-  const next = (entry: SessionExercise) => {
-    const index = session.exercises.indexOf(entry)
-    const following = [...session.exercises.slice(index + 1), ...session.exercises.slice(0, index)].find((other) => !isDone(other))
-    setOpenId(following?.id ?? null)
+  const open = (entryId: string) => {
+    setOpenId(entryId)
+    setChosen(null)
+    setOverview(false)
+  }
+
+  const position = current ? session.exercises.indexOf(current) : -1
+  const following = [...session.exercises.slice(position + 1), ...session.exercises.slice(0, Math.max(0, position))].find(
+    (other) => !isDone(other),
+  )
+  const askFinish = () => {
+    setOverview(false)
+    if (pending > 0) setDialog('finish')
+    else void finish()
   }
 
   const pick = async (exercise: Exercise) => {
     const replaced = picking?.replace
     const base = newRoutineExercise(exercise, profile.objective, profile.level)
     try {
-      setOpenId(await putExercise(session.id, exercise, base, replaced?.id))
+      open(await putExercise(session.id, exercise, base, replaced?.id))
     } catch {
       failed()
     }
@@ -129,62 +150,93 @@ function Workout({ session }: { session: Session }) {
     <>
       <Screen
         title={session.title}
-        subtitle={<Elapsed since={session.startedAt} />}
         back="/entrenamientos"
-        action={
-          <IconButton label="Descartar la sesión" onClick={() => setDialog('discard')}>
-            <Trash size={20} />
-          </IconButton>
+        top={
+          <>
+            <div className={css.titleBar}>
+              <strong>{session.title}</strong>
+              <span className={css.elapsed}>
+                {current && `Ejercicio ${session.exercises.indexOf(current) + 1} de ${session.exercises.length}, `}
+                <Elapsed since={session.startedAt} />
+              </span>
+            </div>
+            <IconButton label="Ver todos los ejercicios" onClick={() => setOverview(true)}>
+              <ListBullets size={22} />
+            </IconButton>
+          </>
+        }
+        footer={
+          current &&
+          (chosen === null && isDone(current) ? (
+            <Button block size="large" onClick={() => (following ? open(following.id) : askFinish())}>
+              {following ? 'Siguiente ejercicio' : 'Terminar entrenamiento'}
+            </Button>
+          ) : current.sets[selected]?.done ? (
+            <Button block size="large" variant="secondary" onClick={() => toggle(current, selected, false)}>
+              Desmarcar esta serie
+            </Button>
+          ) : (
+            <Button block size="large" onClick={() => toggle(current, selected, true)}>
+              Serie hecha
+            </Button>
+          ))
         }
       >
-        {session.exercises.length === 0 && <p className={css.soft}>Añade el primer ejercicio y apunta tus series.</p>}
-        <div className={css.list}>
-          {session.exercises.map((entry) => (
-            <ExerciseEntry
-              key={entry.id}
-              entry={entry}
-              exercise={exercises.map.get(entry.exerciseId)}
-              history={histories.get(entry.id) ?? []}
-              profile={profile}
-              unit={unit}
-              now={now}
-              open={entry === current}
-              isLast={session.exercises.every((other) => other === entry || isDone(other))}
-              onOpen={() => setOpenId(entry.id)}
-              onDetails={() => setDetailsId(entry.id)}
-              onNext={() => next(entry)}
-              onChangeSets={(change) => changeEntry(entry.id, ({ sets }) => ({ sets: change(sets) }))}
-              onToggle={(index, isNowDone) => toggle(entry, index, isNowDone)}
-              onEffort={(reps) => changeEntry(entry.id, () => ({ repsInReserve: reps ?? undefined }))}
-            />
-          ))}
-        </div>
-        <div className={css.end}>
-          <Button variant="secondary" block icon={<Plus size={20} weight="bold" />} onClick={() => setPicking({})}>
-            Añadir ejercicio
-          </Button>
-          <Button
-            block
-            disabled={done === 0}
-            onClick={() => (pending > 0 ? setDialog('finish') : void finish())}
-          >
-            Terminar entrenamiento
-          </Button>
-        </div>
+        {current ? (
+          <FocusEntry
+            key={current.id}
+            entry={current}
+            exercise={exercises.map.get(current.exerciseId)}
+            history={histories.get(current.id) ?? []}
+            profile={profile}
+            unit={unit}
+            now={now}
+            selected={selected}
+            rest={
+              <RestBar
+                rest={session.rest}
+                sound={profile.restSound}
+                onAdjust={(seconds) =>
+                  void updateSession(session.id, ({ rest }) => ({
+                    rest: rest && {
+                      endsAt: new Date(Date.parse(rest.endsAt) + seconds * 1000).toISOString(),
+                      seconds: Math.max(1, rest.seconds + seconds),
+                    },
+                  })).catch(failed)
+                }
+                onClose={() => void updateSession(session.id, () => ({ rest: undefined })).catch(failed)}
+              />
+            }
+            onSelect={setChosen}
+            onDetails={() => setDetailsId(current.id)}
+            onChangeSets={(change) => changeEntry(current.id, ({ sets }) => ({ sets: change(sets) }))}
+            onEffort={(reps) => changeEntry(current.id, () => ({ repsInReserve: reps ?? undefined }))}
+          />
+        ) : (
+          <>
+            <p className={css.soft}>Añade el primer ejercicio y apunta tus series.</p>
+            <Button block icon={<Plus size={20} weight="bold" />} onClick={() => setPicking({})}>
+              Añadir ejercicio
+            </Button>
+          </>
+        )}
       </Screen>
 
-      <RestBar
-        rest={session.rest}
-        sound={profile.restSound}
-        onAdjust={(seconds) =>
-          void updateSession(session.id, ({ rest }) => ({
-            rest: rest && {
-              endsAt: new Date(Date.parse(rest.endsAt) + seconds * 1000).toISOString(),
-              seconds: Math.max(1, rest.seconds + seconds),
-            },
-          })).catch(failed)
-        }
-        onClose={() => void updateSession(session.id, () => ({ rest: undefined })).catch(failed)}
+      <OverviewSheet
+        open={overview}
+        session={session}
+        exercises={exercises.map}
+        onOpen={open}
+        onAdd={() => {
+          setOverview(false)
+          setPicking({})
+        }}
+        onFinish={askFinish}
+        onDiscard={() => {
+          setOverview(false)
+          setDialog('discard')
+        }}
+        onClose={() => setOverview(false)}
       />
 
       <EntrySheet

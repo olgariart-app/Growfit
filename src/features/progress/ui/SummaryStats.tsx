@@ -11,26 +11,23 @@ export function SummaryStats({ summary, unit }: { summary: Summary; unit: Weight
     <Surface className={css.stats}>
       <dl>
         <div className={css.mainStat}>
-          <dt>Sesiones</dt>
+          <dt>{summary.sessions === 1 ? 'sesión' : 'sesiones'}</dt>
           <dd>{whole.format(summary.sessions)}</dd>
         </div>
         <div>
-          <dt>Por semana</dt>
-          <dd>{decimal.format(summary.sessionsPerWeek)}</dd>
-        </div>
-        <div>
-          <dt>Tiempo</dt>
+          <dt>de tiempo</dt>
           <dd>
             {time} <small>{timeUnit}</small>
           </dd>
         </div>
         <div>
-          <dt>Volumen</dt>
+          <dt>de volumen</dt>
           <dd>
             {formatVolume(summary.volumeKg, unit)} <small>{unit}</small>
           </dd>
         </div>
       </dl>
+      {summary.sessions > 0 && <p>{decimal.format(summary.sessionsPerWeek)} por semana de media</p>}
     </Surface>
   )
 }

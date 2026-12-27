@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -11,16 +11,29 @@
     opacity var(--t-fast);
 }
 
+.large {
+  min-height: 70px;
+  border-radius: 28px;
+  font-size: 1.25rem;
+}
+
+@media (max-height: 700px) {
+  .large {
+    min-height: 60px;
+  }
+}
+
 .regular {
-  min-height: 52px;
+  font-size: 1.0625rem;
+  min-height: 58px;
   padding: 0 var(--s6);
-  border-radius: 17px;
+  border-radius: 29px;
 }
 
 .compact {
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 var(--s4);
-  border-radius: var(--r-md);
+  border-radius: 23px;
   font-size: var(--text-small);
 }
 
@@ -29,18 +42,33 @@
 }
 
 .primary {
-  background: var(--fill-green);
+  background: var(--fill-accent);
   color: var(--ink-inverse);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.38),
     inset 0 -2px 3px rgb(0 0 0 / 0.2),
-    0 1px 2px rgb(6 70 32 / 0.35),
-    0 12px 22px -8px rgb(9 107 49 / 0.6);
+    0 1px 2px rgb(74 53 224 / 0.6),
+    0 12px 22px -8px rgb(74 53 224 / 0.6);
 }
 
 .secondary {
+  color: var(--ink);
   background: var(--fill-raised);
   box-shadow: var(--e1);
+}
+
+.soft {
+  background: var(--fill-soft);
+  color: var(--soft-ink);
+}
+
+/* Sobre la pieza de color. */
+.light {
+  background: linear-gradient(#ffffff, #e6e4ff);
+  color: #3a28c4;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 8px 16px -6px rgb(20 10 120 / 0.55);
 }
 
 .danger {
@@ -55,10 +83,10 @@
 .iconButton {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
-  border-radius: var(--r-md);
+  border-radius: 50%;
   background: var(--fill-raised);
   box-shadow: var(--e1);
   transition:

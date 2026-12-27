@@ -1,5 +1,7 @@
 .plot {
-  width: calc(100% + 16px);
+  justify-self: center;
+  width: min(100%, 420px);
   height: auto;
-  margin: -8px -8px 0;
+  margin: var(--s4) 0;
+  filter: drop-shadow(0 26px 20px rgb(50 48 110 / 0.26));
 }

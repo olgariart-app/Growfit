@@ -25,7 +25,10 @@ const plural = (weekday: number) => {
 }
 
 const colorOf = (routine: Routine, routines: Routine[]) =>
-  ({ '--routine': `var(--routine-${routineColor(routine, routines)})` }) as CSSProperties
+  ({
+    '--routine': `var(--routine-${routineColor(routine, routines)})`,
+    '--routine-ink': `var(--routine-ink-${routineColor(routine, routines)})`,
+  }) as CSSProperties
 
 function Mark({ routine, routines }: { routine: Routine; routines: Routine[] }) {
   return (
@@ -119,7 +122,12 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
   const selectedKey = toDayKey(selected)
   const planned = selectedKey >= today ? routineOn(selected, plan, routines) : null
   const done = finished.filter(({ day }) => day === selectedKey)
-  const visible = routines.filter((routine) => days.some((day) => toDayKey(day) >= today && routineOn(day, plan, routines)?.id === routine.id))
+  const visible = routines.filter((routine) => days.some((day) => {
+      const key = toDayKey(day)
+      const sessionsThatDay = finished.filter((session) => session.day === key)
+      if (sessionsThatDay.length > 0) return sessionsThatDay.some(({ routineId }) => routineId === routine.id)
+      return key >= today && routineOn(day, plan, routines)?.id === routine.id
+    }))
 
   const move = (steps: number) => {
     const next = shiftPeriod(month, steps)
@@ -128,14 +136,13 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
   }
 
   return (
-    <section className={css.section}>
-      <h2>Calendario</h2>
+    <section aria-label="Calendario">
       <Surface className={css.card}>
         <div className={css.navigator}>
           <IconButton label="Mes anterior" onClick={() => move(-1)}>
             <CaretLeft size={18} weight="bold" />
           </IconButton>
-          <h3 aria-live="polite">{periodLabel(month)}</h3>
+          <h2 aria-live="polite">{periodLabel(month)}</h2>
           <IconButton label="Mes siguiente" onClick={() => move(1)}>
             <CaretRight size={18} weight="bold" />
           </IconButton>
@@ -149,26 +156,30 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
         <div className={css.days}>
           {days.map((day, index) => {
             const key = toDayKey(day)
-            const trained = finished.some((session) => session.day === key)
-            const routine = key >= today && !trained ? routineOn(day, plan, routines) : null
+            const session = finished.find((other) => other.day === key)
+            // Las sesiones libres o de rutinas borradas van con el color de la app.
+            const routine = session
+              ? routines.find(({ id }) => id === session.routineId)
+              : key >= today
+                ? routineOn(day, plan, routines)
+                : null
             return (
               <button
                 key={key}
                 type="button"
-                style={index === 0 ? { gridColumnStart: offset + 1 } : undefined}
-                className={cx(css.day, key < today && css.past, key === today && css.today, key === selectedKey && css.selected)}
+                style={{ ...(routine && colorOf(routine, routines)), ...(index === 0 && { gridColumnStart: offset + 1 }) }}
+                className={cx(
+                  css.day,
+                  session ? css.trained : routine && css.planned,
+                  key === today && css.today,
+                  key === selectedKey && css.selected,
+                )}
                 aria-pressed={key === selectedKey}
-                aria-label={[formatLongDate(day), trained && 'entrenado', routine?.name].filter(Boolean).join(', ')}
+                aria-label={[formatLongDate(day), session && 'entrenado', session?.title ?? routine?.name].filter(Boolean).join(', ')}
                 onClick={() => setSelected(day)}
               >
                 {day.getDate()}
-                {trained ? (
-                  <span className={css.trained}>
-                    <Check size={12} weight="bold" />
-                  </span>
-                ) : (
-                  routine && <Mark routine={routine} routines={routines} />
-                )}
+                {!session && routine && <i />}
               </button>
             )
           })}
@@ -178,7 +189,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
           <ul className={css.legend} aria-label="Rutinas de este mes">
             {visible.map((routine) => (
               <li key={routine.id}>
-                <Mark routine={routine} routines={routines} />
+                <i style={colorOf(routine, routines)} />
                 {routine.name}
               </li>
             ))}
@@ -186,34 +197,29 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions }: PlanC
         )}
 
         <div className={css.detail} aria-live="polite">
-          <strong>{formatLongDate(selected)}</strong>
-          {done.map((session) => (
-            <Link key={session.id} to={`/entrenamientos/sesiones/${session.id}`}>
-              {session.title}, {sessionMinutes(session)} min
-              <CaretRight size={14} weight="bold" aria-hidden="true" />
-            </Link>
-          ))}
-          {selectedKey < today && done.length === 0 && <p>Sin sesión registrada</p>}
-          {selectedKey >= today && (
-            <>
-              {planned ? (
-                <Link to={`/entrenamientos/rutina/${planned.id}`}>
-                  {planned.name}
-                  <CaretRight size={14} weight="bold" aria-hidden="true" />
-                </Link>
-              ) : (
-                done.length === 0 && <p>Descanso</p>
-              )}
-              {routines.length > 0 ? (
-                <Button variant="secondary" size="compact" onClick={() => setEditing(selected)}>
-                  Cambiar lo que toca
-                </Button>
-              ) : (
-                <p>Cuando tengas una rutina podrás ponerla en los días que quieras.</p>
-              )}
-            </>
+          <div>
+            <span>{selectedKey === today ? 'Hoy' : formatLongDate(selected)}</span>
+            {done.map((session) => (
+              <Link key={session.id} to={`/entrenamientos/sesiones/${session.id}`}>
+                {session.title}, {sessionMinutes(session)} min
+                <CaretRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
+            ))}
+            {planned && done.length === 0 && (
+              <Link to={`/entrenamientos/rutina/${planned.id}`}>
+                {planned.name}
+                <CaretRight size={14} weight="bold" aria-hidden="true" />
+              </Link>
+            )}
+            {!planned && done.length === 0 && <strong>{selectedKey < today ? 'Sin sesión registrada' : 'Descanso'}</strong>}
+          </div>
+          {selectedKey >= today && done.length === 0 && routines.length > 0 && (
+            <Button variant="soft" size="compact" onClick={() => setEditing(selected)}>
+              Cambiar
+            </Button>
           )}
         </div>
+        {routines.length === 0 && <p className={css.hint}>Cuando tengas una rutina podrás ponerla en los días que quieras.</p>}
       </Surface>
       <PlanSheet date={editing} routines={routines} plan={plan} onClose={() => setEditing(null)} />
     </section>

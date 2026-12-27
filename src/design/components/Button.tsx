@@ -3,8 +3,8 @@ import { cx } from './cx'
 import css from './Button.module.css'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger'
-  size?: 'regular' | 'compact'
+  variant?: 'primary' | 'secondary' | 'danger' | 'light' | 'soft'
+  size?: 'regular' | 'compact' | 'large'
   icon?: ReactNode
   block?: boolean
 }

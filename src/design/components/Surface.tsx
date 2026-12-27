@@ -11,7 +11,7 @@ export function Surface({
   return <div className={cx(css.surface, css[tone], className)} {...rest} />
 }
 
-export type TileTone = 'neutral' | 'green' | 'blue' | 'orange'
+export type TileTone = 'neutral' | 'violet' | 'blue' | 'orange'
 
 export function IconTile({ tone = 'neutral', children }: { tone?: TileTone; children: ReactNode }) {
   return (

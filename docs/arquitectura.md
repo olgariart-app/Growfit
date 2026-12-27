@@ -58,9 +58,10 @@ Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantal
 
 - Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
 - «Raised» sobresale, «inset» está excavado, «glass» flota.
-- Fondos neutros y color saturado: verde para la marca y las acciones, lima sobre tinta para destacar, azul y naranja para distinguir secciones.
-- El brillo verde solo aparece bajo la pestaña activa.
-- Los gráficos usan un solo tono (verde) y siempre muestran su valor en texto.
+- El estilo se llama «Cristal»: piezas translúcidas sobre luz azul y violeta. Violeta para la marca y las acciones; el degradado violeta y azul (`--fill-hero`) queda para la pieza principal de cada pantalla.
+- Cultivo y Jardín usan `tone="white"` en `Screen`: fondo casi blanco para que mande la planta, siempre centrada y sin maceta.
+- Los gráficos usan un solo tono (violeta) y siempre muestran su valor en texto. La franja azul es la zona orientativa.
+- Los colores de rutina (`--routine-0..7`) llevan su tinta (`--routine-ink-0..7`) y siempre un nombre cerca: leyenda, detalle del día o etiqueta accesible.
 - El modo oscuro redefine los mismos tokens en `:root[data-theme='dark']`. `index.html` aplica el tema antes de pintar leyendo `growfit-theme` de localStorage; la preferencia real está en la base de datos.
 - En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.
 - Con movimiento reducido (sistema o Perfil) no hay desplazamientos.

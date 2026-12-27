@@ -44,9 +44,9 @@ function Countdown({ rest, sound, onAdjust, onClose }: RestBarProps & { rest: Re
   return (
     <motion.div
       className={cx(css.rest, finished && css.restOver)}
-      initial={{ y: 120 }}
-      animate={{ y: 0, transition: spring.sheet }}
-      exit={{ y: 140, transition: timing.close }}
+      initial={{ opacity: 0, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1, transition: spring.sheet }}
+      exit={{ opacity: 0, transition: timing.close }}
     >
       {!finished && (
         <span
@@ -59,31 +59,29 @@ function Countdown({ rest, sound, onAdjust, onClose }: RestBarProps & { rest: Re
         <small>{finished ? 'Descanso terminado' : 'Descanso'}</small>
         <strong>{finished ? 'A por la siguiente' : formatClock(left)}</strong>
       </div>
-      {finished ? (
-        <button type="button" onClick={onClose}>
-          Entendido
-        </button>
-      ) : (
-        <>
-          <button type="button" aria-label="Quitar 15 segundos" onClick={() => onAdjust(-15)}>
-            −15
-          </button>
-          <button type="button" aria-label="Añadir 15 segundos" onClick={() => onAdjust(15)}>
-            +15
-          </button>
+      <div className={css.restButtons}>
+        {finished ? (
           <button type="button" onClick={onClose}>
-            Saltar
+            Entendido
           </button>
-        </>
-      )}
+        ) : (
+          <>
+            <button type="button" aria-label="Quitar 15 segundos" onClick={() => onAdjust(-15)}>
+              −15
+            </button>
+            <button type="button" onClick={onClose}>
+              Saltar
+            </button>
+            <button type="button" aria-label="Añadir 15 segundos" onClick={() => onAdjust(15)}>
+              +15
+            </button>
+          </>
+        )}
+      </div>
     </motion.div>
   )
 }
 
 export function RestBar(props: RestBarProps) {
-  return (
-    <div className={css.restHost}>
-      <AnimatePresence>{props.rest && <Countdown key="rest" {...props} rest={props.rest} />}</AnimatePresence>
-    </div>
-  )
+  return <AnimatePresence>{props.rest && <Countdown key="rest" {...props} rest={props.rest} />}</AnimatePresence>
 }

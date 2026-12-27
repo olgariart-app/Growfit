@@ -42,6 +42,7 @@ export function ProgressScreen() {
           animate={{ opacity: 1, y: 0 }}
           transition={timing.tab}
         >
+          <SummaryStats summary={summary} unit={preferences.weightUnit} />
           {period.kind === 'month' ? (
             <MonthCalendar
               month={period.start}
@@ -61,9 +62,9 @@ export function ProgressScreen() {
             shares={weeklySets(sessionsIn(sessions, period), summary.weeks)}
             last={lastTrained(sessions)}
             now={now}
+            figure={training.bodyFigure}
             showReference={training.level !== 'beginner'}
           />
-          <SummaryStats summary={summary} unit={preferences.weightUnit} />
         </motion.div>
       )}
     </Screen>

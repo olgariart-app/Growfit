@@ -16,12 +16,12 @@ export interface ReportInput {
 }
 
 type Color = [number, number, number]
-const INK: Color = [14, 20, 17]
-const SOFT: Color = [80, 91, 85]
-const FAINT: Color = [139, 150, 143]
-const TRACK: Color = [227, 232, 229]
-const GREEN: Color = [18, 161, 80]
-const LIME: Color = [196, 242, 69]
+const INK: Color = [25, 27, 59]
+const SOFT: Color = [85, 90, 125]
+const FAINT: Color = [138, 143, 176]
+const TRACK: Color = [224, 226, 245]
+const VIOLET: Color = [90, 70, 234]
+const GLOW: Color = [199, 191, 255]
 const WHITE: Color = [255, 255, 255]
 
 // A4 en milímetros
@@ -63,7 +63,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
   const summary = summarize(input.sessions, period, now)
   const [time, timeUnit] = splitDuration(summary.minutes)
   box(PAGE.margin, 16, CONTENT, 66, 7, INK)
-  text('Growfit', PAGE.margin + 9, 28, 11, LIME, { bold: true })
+  text('Growfit', PAGE.margin + 9, 28, 11, GLOW, { bold: true })
   doc.setFont('Hanken', 'normal').setFontSize(10)
   const person = [profile.name, profile.username && `@${profile.username}`].filter(Boolean).join('  ')
   text(fit(person, 100), RIGHT - 9, 28, 10, WHITE, { align: 'right' })
@@ -76,8 +76,8 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
   ]
   stats.forEach(([label, value], index) => {
     const x = PAGE.margin + 9 + index * 41
-    text(label, x, 61, 8.5, [178, 190, 183])
-    text(value, x, 70, 15, index === 0 ? LIME : WHITE, { bold: true })
+    text(label, x, 61, 8.5, [190, 193, 225])
+    text(value, x, 70, 15, index === 0 ? GLOW : WHITE, { bold: true })
   })
 
   // Actividad (izquierda) y músculos (derecha)
@@ -98,7 +98,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
       const x = PAGE.margin + (slot % 7) * cell
       const y = top + 12.5 + Math.floor(slot / 7) * 10
       const done = trained.has(toDayKey(new Date(period.start.getFullYear(), period.start.getMonth(), number)))
-      if (done) box(x + 1, y, cell - 2, 8.6, 2.4, GREEN)
+      if (done) box(x + 1, y, cell - 2, 8.6, 2.4, VIOLET)
       text(String(number), x + cell / 2, y + 5.8, 9.5, done ? WHITE : INK, { bold: done, align: 'center' })
     }
   } else {
@@ -111,7 +111,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
       const center = PAGE.margin + step * (index + 0.5)
       const height = (count / max) * 48
       if (count > 0) {
-        box(center - 1.9, base - height, 3.8, height, 1, GREEN)
+        box(center - 1.9, base - height, 3.8, height, 1, VIOLET)
         text(String(count), center, base - height - 1.8, 8, INK, { bold: true, align: 'center' })
       }
       text(monthInitial.format(new Date(2026, index, 1)), center, base + 5, 8, SOFT, { align: 'center' })
@@ -127,7 +127,7 @@ export function buildReport(doc: jsPDF, input: ReportInput): jsPDF {
     const y = top + 11 + index * muscleStep
     text(muscleNames[muscle], muscleX, y, 9.5)
     box(muscleX + 24, y - 2.7, 46, 3, 1, TRACK)
-    if (sets > 0) box(muscleX + 24, y - 2.7, Math.max(2, (sets / maxSets) * 46), 3, 1, GREEN)
+    if (sets > 0) box(muscleX + 24, y - 2.7, Math.max(2, (sets / maxSets) * 46), 3, 1, VIOLET)
     text(decimal.format(sets), RIGHT, y, 9.5, INK, { bold: true, align: 'right' })
   })
 

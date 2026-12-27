@@ -2,16 +2,16 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: 16px;
-  background: var(--ground-deep);
-  color: var(--ink-soft);
+  border-radius: 18px;
+  background: var(--fill-tint);
+  color: var(--accent-ink);
 }
 
 .art {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--ink);
+  background: var(--drawing, var(--ink));
   mask: center / contain no-repeat;
   -webkit-mask: center / contain no-repeat;
 }
@@ -23,6 +23,14 @@
   border-radius: var(--r-xl);
   background: var(--fill-card);
   box-shadow: var(--e2);
+}
+
+.plain {
+  aspect-ratio: auto;
+  height: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .demo .art {
@@ -106,7 +114,7 @@
 }
 
 .searchBox:focus-within {
-  outline: 2.5px solid var(--green);
+  outline: 2.5px solid var(--accent);
   outline-offset: 1px;
 }
 
@@ -141,7 +149,7 @@
   min-width: 20px;
   height: 20px;
   border-radius: 8px;
-  background: var(--green-ink);
+  background: var(--accent-ink);
   color: var(--ground);
   font-size: 0.75rem;
   font-weight: 700;
@@ -267,7 +275,7 @@
   height: 30px;
   border-radius: 10px;
   background: var(--fill-dark);
-  color: var(--lime);
+  color: var(--glow);
   font-size: var(--text-small);
   font-weight: 700;
 }

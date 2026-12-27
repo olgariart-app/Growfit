@@ -16,9 +16,9 @@ import {
 import css from './Profile.module.css'
 
 const colors = [
-  ['Verde', '--green'],
-  ['Verde texto', '--green-ink'],
-  ['Lima', '--lime'],
+  ['Verde', '--accent'],
+  ['Verde texto', '--accent-ink'],
+  ['Lima', '--glow'],
   ['Naranja', '--orange'],
   ['Azul', '--blue'],
   ['Tinta', '--ink'],

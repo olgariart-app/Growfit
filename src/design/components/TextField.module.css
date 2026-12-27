@@ -20,7 +20,7 @@
 }
 
 .box:focus-within {
-  outline: 2.5px solid var(--green);
+  outline: 2.5px solid var(--accent);
   outline-offset: 1px;
 }
 

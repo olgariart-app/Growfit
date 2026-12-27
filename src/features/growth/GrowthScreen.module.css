@@ -1,21 +1,54 @@
-.seed {
-  width: min(100%, 340px);
-  height: auto;
-  margin: -12px auto;
+/* Disco mate visto en perspectiva: el canto y la sombra le dan grosor. */
+.stand {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  justify-self: center;
+  width: min(100%, 300px);
+  padding: 96px 0 46px;
 }
 
-/* La puerta al jardín: es otro espacio, por eso cambia de color y no parece una fila más. */
+.stand::before {
+  content: '';
+  position: absolute;
+  bottom: 24px;
+  width: 280px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--stand);
+  box-shadow:
+    0 28px 34px -12px rgb(50 48 110 / 0.34),
+    0 11px 0 -1px var(--stand-edge),
+    inset 0 -3px 5px rgb(80 78 150 / 0.14);
+}
+
+.stand::after {
+  content: '';
+  position: absolute;
+  bottom: 48px;
+  width: 190px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(40 34 60 / 0.42);
+  filter: blur(8px);
+}
+
+.stand img {
+  position: relative;
+  z-index: 1;
+  width: 238px;
+  height: auto;
+}
+
 .garden {
   display: flex;
   align-items: center;
   gap: var(--s3);
-  padding: var(--s3) var(--s4) var(--s3) var(--s3);
-  border-radius: 24px;
-  background: var(--fill-dark);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 16px 28px -12px rgb(14 20 17 / 0.55);
+  min-height: 84px;
+  padding: var(--s3) var(--s5) var(--s3) var(--s3);
+  border-radius: 28px;
+  background: var(--fill-white-card);
+  box-shadow: var(--e2);
   transition: transform var(--t-base) var(--ease-out);
 }
 
@@ -24,7 +57,7 @@
 }
 
 .plot {
-  width: 116px;
+  width: 84px;
   height: auto;
   flex-shrink: 0;
 }
@@ -32,15 +65,14 @@
 .gardenText {
   display: grid;
   flex: 1;
-  gap: 2px;
 }
 
 .gardenText strong {
-  font-size: var(--text-heading);
-  font-weight: 650;
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .gardenText span {
-  color: rgb(255 255 255 / 0.74);
+  color: var(--ink-soft);
   font-size: var(--text-small);
 }

@@ -33,7 +33,7 @@ await rounded(64).toFile(path(`public/icons/favicon-${VERSION}.png`))
 await rounded(288).toFile(path(`public/icons/splash-${VERSION}.png`))
 
 for (const { width, height, ratio } of screens) {
-  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#f3f5f4' } })
+  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#eef0fd' } })
     .composite([{ input: await rounded(96 * ratio).toBuffer(), gravity: 'center' }])
     .png({ palette: true })
     .toFile(path(`public/splash/${width}x${height}@${ratio}-${VERSION}.png`))

@@ -51,7 +51,7 @@ export function ToastHost() {
             exit={{ opacity: 0, y: -12, transition: timing.close }}
           >
             {data.tone === 'success' ? (
-              <CheckCircle size={22} weight="fill" color="var(--green)" aria-hidden="true" />
+              <CheckCircle size={22} weight="fill" color="var(--accent)" aria-hidden="true" />
             ) : (
               <WarningCircle size={22} weight="fill" color="var(--danger)" aria-hidden="true" />
             )}

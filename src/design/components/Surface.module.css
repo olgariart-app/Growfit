@@ -25,11 +25,11 @@
   width: 42px;
   height: 42px;
   flex-shrink: 0;
-  border-radius: 13px;
+  border-radius: 15px;
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.42),
     inset 0 -1.5px 2px rgb(0 0 0 / 0.14),
-    0 5px 10px -4px rgb(14 40 26 / 0.42);
+    0 5px 10px -4px rgb(76 70 190 / 0.45);
   color: #fff;
 }
 
@@ -37,8 +37,8 @@
   background: var(--fill-dark);
 }
 
-.tile-green {
-  background: linear-gradient(#25c268, #0d9246);
+.tile-violet {
+  background: linear-gradient(#8677fb, #5a46ea);
 }
 
 .tile-blue {
@@ -54,7 +54,7 @@
   padding: 4px 10px;
   border-radius: 9px;
   background: var(--fill-dark);
-  color: var(--lime);
+  color: var(--glow);
   font-size: var(--text-caption);
   font-weight: 650;
   white-space: nowrap;

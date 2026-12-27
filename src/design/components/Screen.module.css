@@ -1,7 +1,11 @@
 .screen {
   position: absolute;
   inset: 0;
-  background: var(--ground);
+  background: var(--ground-light);
+}
+
+.white {
+  background: var(--white-ground);
 }
 
 .scroller {
@@ -14,8 +18,9 @@
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--s8);
+  gap: var(--s6);
   max-width: var(--content-max);
   min-height: calc(100% + 1px);
   margin: 0 auto;
@@ -40,7 +45,14 @@
 
 .header h1 {
   font-size: var(--text-display);
-  letter-spacing: -0.032em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.titles > span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink-soft);
 }
 
 .header p {
@@ -54,6 +66,26 @@
   z-index: 11;
   top: calc(var(--safe-top) + 6px);
   left: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
+}
+
+.top {
+  position: absolute;
+  z-index: 11;
+  top: calc(var(--safe-top) + 6px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  max-width: var(--content-max);
+  height: 48px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + 60px);
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
 }
 
 .bar {

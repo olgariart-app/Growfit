@@ -1,37 +1,48 @@
 import {
   ArrowsClockwise,
-  Barbell,
-  Image,
-  FilePdf,
-  PencilSimple,
+  CalendarBlank,
+  CalendarCheck,
+  CaretRight,
+  ChartLineUp,
   DeviceMobile,
   DownloadSimple,
+  FilePdf,
+  FilmStrip,
   HardDrives,
+  Image,
   Palette,
+  PencilSimple,
+  Scales,
+  Target,
   UploadSimple,
   type Icon,
 } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { countRecords } from '@/core/backup/backup'
 import type { MotionPreference, Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
 import { savePreferences, useAppState, usePreferences, useProfile, useTraining } from '@/core/db/settings'
-import { formatDateTime } from '@/core/lib/dates'
+import { formatDateTime, startOfWeek } from '@/core/lib/dates'
 import { levelNames, objectiveNames } from '@/core/lib/labels'
+import { useNow } from '@/core/lib/useNow'
 import { isStandalone, useStorageStatus } from '@/core/pwa/platform'
 import { useUpdates } from '@/core/pwa/updates'
 import {
+  Button,
   ConfirmDialog,
   IconButton,
-  IconTile,
   ListGroup,
   ListRow,
   Screen,
   SegmentedControl,
   SelectMenu,
+  Surface,
   toast,
   type Option,
-  type TileTone,
 } from '@/design'
+import { useGoals } from '@/features/goals/data'
+import { goalForWeek } from '@/features/goals/domain/goals'
+import type { PeriodKind } from '@/features/progress/domain/period'
 import { ReportSheet } from '@/features/report/ReportSheet'
 import { CreditsSheet } from './CreditsSheet'
 import { EditProfileSheet } from './EditProfileSheet'
@@ -55,29 +66,48 @@ const motionOptions: Option<MotionPreference>[] = [
 const themes: Option<ThemePreference>[] = [
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Oscuro' },
-  { value: 'system', label: 'Auto' },
+  { value: 'system', label: 'Automático' },
 ]
 
 const save = (changes: Partial<Preferences>) =>
   void savePreferences(changes).catch(() => toast.error('No se ha podido guardar el cambio.'))
 
+const row = (RowIcon: Icon) => <RowIcon size={23} weight="duotone" className={css.rowIcon} aria-hidden="true" />
+
+function AppearanceCard({ theme }: { theme: ThemePreference }) {
+  return (
+    <Surface className={css.card}>
+      <h2>Aspecto</h2>
+      <div className={css.themes} role="radiogroup" aria-label="Aspecto">
+        {themes.map(({ value, label }) => (
+          <label key={value} data-look={value}>
+            <input
+              type="radio"
+              name="theme"
+              className="sr-only"
+              checked={value === theme}
+              onChange={() => save({ theme: value })}
+            />
+            <span className={css.look} aria-hidden="true">
+              <span>
+                <i />
+                <i />
+              </span>
+            </span>
+            {label}
+          </label>
+        ))}
+      </div>
+    </Surface>
+  )
+}
+
 function PreferencesGroup({ preferences }: { preferences: Preferences }) {
   return (
     <ListGroup title="Preferencias">
       <ListRow
-        label="Aspecto"
-        trailing={
-          <SegmentedControl
-            label="Aspecto"
-            options={themes}
-            value={preferences.theme}
-            onChange={(theme) => save({ theme })}
-          />
-        }
-      />
-      <ListRow
+        icon={row(Scales)}
         label="Unidad de peso"
-        detail="Para tus pesos y tu volumen total"
         trailing={
           <SegmentedControl
             label="Unidad de peso"
@@ -88,6 +118,7 @@ function PreferencesGroup({ preferences }: { preferences: Preferences }) {
         }
       />
       <ListRow
+        icon={row(CalendarBlank)}
         label="La semana empieza en"
         trailing={
           <SelectMenu
@@ -99,6 +130,7 @@ function PreferencesGroup({ preferences }: { preferences: Preferences }) {
         }
       />
       <ListRow
+        icon={row(FilmStrip)}
         label="Animaciones"
         trailing={
           <SelectMenu
@@ -113,36 +145,26 @@ function PreferencesGroup({ preferences }: { preferences: Preferences }) {
   )
 }
 
-const tile = (TileIcon: Icon, tone: TileTone) => (
-  <IconTile tone={tone}>
-    <TileIcon size={22} weight="duotone" />
-  </IconTile>
-)
-
-function DataGroup() {
+function BackupCard() {
   const lastBackupAt = useAppState()?.lastBackupAt
   const input = useRef<HTMLInputElement>(null)
   const { pending, exportData, readFile, confirmRestore, cancelRestore } = useBackup()
 
   return (
-    <>
-      <ListGroup
-        title="Copias de seguridad"
-        note="Tus datos solo están en este dispositivo. Guarda una copia de vez en cuando en Archivos o iCloud Drive."
-      >
-        <ListRow
-          icon={tile(DownloadSimple, 'green')}
-          label="Crear una copia"
-          detail={lastBackupAt ? `Última: ${formatDateTime(new Date(lastBackupAt))}` : 'Todavía no has creado ninguna'}
-          onClick={() => void exportData()}
-        />
-        <ListRow
-          icon={tile(UploadSimple, 'blue')}
-          label="Restaurar una copia"
-          detail="Sustituye los datos actuales"
-          onClick={() => input.current?.click()}
-        />
-      </ListGroup>
+    <Surface className={css.card}>
+      <h2>Copias de seguridad</h2>
+      <p>
+        Tus datos solo están en este dispositivo.{' '}
+        {lastBackupAt ? `Última copia: ${formatDateTime(new Date(lastBackupAt))}.` : 'Todavía no has creado ninguna copia.'}
+      </p>
+      <div className={css.pair}>
+        <Button icon={<DownloadSimple size={20} weight="bold" />} onClick={() => void exportData()}>
+          Crear copia
+        </Button>
+        <Button variant="soft" icon={<UploadSimple size={20} weight="bold" />} onClick={() => input.current?.click()}>
+          Restaurar
+        </Button>
+      </div>
       <input
         ref={input}
         type="file"
@@ -172,7 +194,7 @@ function DataGroup() {
         onConfirm={() => void confirmRestore()}
         onCancel={cancelRestore}
       />
-    </>
+    </Surface>
   )
 }
 
@@ -200,20 +222,20 @@ function AppGroup() {
       <ListGroup title="Aplicación">
         {!isStandalone() && (
           <ListRow
-            icon={tile(DeviceMobile, 'orange')}
+            icon={row(DeviceMobile)}
             label="Instalar en el iPhone"
             detail="Pantalla completa y sin conexión"
             onClick={() => setInstalling(true)}
           />
         )}
         <ListRow
-          icon={tile(ArrowsClockwise, 'green')}
+          icon={row(ArrowsClockwise)}
           label={updates.ready ? 'Actualizar ahora' : 'Buscar actualizaciones'}
           detail={checking ? 'Comprobando…' : `Versión ${__APP_VERSION__}`}
           onClick={() => void checkUpdates()}
         />
         <ListRow
-          icon={tile(HardDrives, 'blue')}
+          icon={row(HardDrives)}
           label="Almacenamiento"
           detail={
             storage &&
@@ -226,13 +248,13 @@ function AppGroup() {
           }
         />
         <ListRow
-          icon={tile(Palette, 'neutral')}
+          icon={row(Palette)}
           label="Muestrario de diseño"
           detail="Botones, controles y paneles de la app"
           to="/perfil/muestrario"
         />
         <ListRow
-          icon={tile(Image, 'orange')}
+          icon={row(Image)}
           label="Créditos de las ilustraciones"
           detail="Quién dibujó los ejercicios"
           onClick={() => setCredits(true)}
@@ -253,7 +275,7 @@ function IdentityCard() {
     <>
       <div className={css.identity}>
         <span className={css.avatar} aria-hidden="true">
-          {profile.name ? profile.name.charAt(0).toUpperCase() : <PencilSimple size={26} weight="bold" />}
+          {profile.name ? profile.name.charAt(0).toUpperCase() : <PencilSimple size={30} weight="bold" />}
         </span>
         <div className={css.identityText}>
           <h2>{profile.name || 'Tu nombre'}</h2>
@@ -268,33 +290,59 @@ function IdentityCard() {
   )
 }
 
-function TrainingGroup() {
+function TrainingCard({ weekStart }: { weekStart: WeekStart }) {
+  const now = useNow()
   const training = useTraining()
+  const goals = useGoals()
+  if (!training || !goals) return null
+  const goal = goalForWeek(goals, startOfWeek(now, weekStart))
+  const rows: [Icon, string, string][] = [
+    [Target, 'Objetivo', objectiveNames[training.objective]],
+    [CalendarCheck, 'Días por semana', goal === null ? 'Elegir' : String(goal)],
+    [ChartLineUp, 'Nivel', levelNames[training.level]],
+  ]
   return (
-    <ListGroup title="Entrenamiento">
-      <ListRow
-        icon={tile(Barbell, 'green')}
-        label="Objetivo y preferencias"
-        detail={training && `${levelNames[training.level]}, ${objectiveNames[training.objective].toLowerCase()}`}
-        to="/perfil/entrenamiento"
-      />
-    </ListGroup>
+    <Surface className={css.card}>
+      <h2>Tu entrenamiento</h2>
+      <div className={css.rows}>
+        {rows.map(([RowIcon, label, value]) => (
+          <Link key={label} to="/perfil/entrenamiento">
+            {row(RowIcon)}
+            <strong>{label}</strong>
+            <span>{value}</span>
+            <CaretRight size={16} weight="bold" aria-hidden="true" />
+          </Link>
+        ))}
+      </div>
+    </Surface>
   )
 }
 
-function ReportGroup() {
+function ReportCard() {
   const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<PeriodKind>('month')
+  const show = (next: PeriodKind) => {
+    setKind(next)
+    setOpen(true)
+  }
   return (
     <>
-      <ListGroup title="Informes">
-        <ListRow
-          icon={tile(FilePdf, 'orange')}
-          label="PDF con tu progreso"
-          detail="De un mes o de un año"
-          onClick={() => setOpen(true)}
-        />
-      </ListGroup>
-      <ReportSheet open={open} onClose={() => setOpen(false)} />
+      <section className={css.report}>
+        <FilePdf size={38} weight="fill" aria-hidden="true" />
+        <div>
+          <h2>Informe en PDF</h2>
+          <p>Tus progresos, listos para compartir</p>
+        </div>
+        <div className={css.pair}>
+          <Button variant="light" onClick={() => show('month')}>
+            Este mes
+          </Button>
+          <Button variant="light" onClick={() => show('year')}>
+            Este año
+          </Button>
+        </div>
+      </section>
+      <ReportSheet open={open} kind={kind} onClose={() => setOpen(false)} />
     </>
   )
 }
@@ -302,12 +350,16 @@ function ReportGroup() {
 export function ProfileScreen() {
   const preferences = usePreferences()
   return (
-    <Screen title="Perfil">
-      <IdentityCard />
-      <TrainingGroup />
+    <Screen title="Perfil" header={<IdentityCard />}>
+      {preferences && (
+        <div className={css.cards}>
+          <TrainingCard weekStart={preferences.weekStart} />
+          <AppearanceCard theme={preferences.theme} />
+          <ReportCard />
+          <BackupCard />
+        </div>
+      )}
       {preferences && <PreferencesGroup preferences={preferences} />}
-      <ReportGroup />
-      <DataGroup />
       <AppGroup />
     </Screen>
   )

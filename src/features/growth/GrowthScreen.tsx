@@ -1,15 +1,15 @@
 import { CalendarCheck, CaretRight, Plant, Sparkle } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { Screen } from '@/design'
-import { PlotIllustration } from '@/features/garden/PlotIllustration'
+import { Plot } from '@/features/garden/Plot'
 import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePreview'
-import { SeedIllustration } from './SeedIllustration'
+import { Seed } from './Seed'
 import css from './GrowthScreen.module.css'
 
 const features: PlannedFeature[] = [
   {
     icon: CalendarCheck,
-    tone: 'green',
+    tone: 'violet',
     title: 'Crece con tu objetivo',
     summary: 'Cuenta cumplir tu plan, no entrenar más días',
     details: [
@@ -35,13 +35,13 @@ const features: PlannedFeature[] = [
 
 export function GrowthScreen() {
   return (
-    <Screen title="Cultivo" subtitle="Una planta, un reto. Crece mientras cumples tu plan.">
-      <SeedIllustration className={css.seed} />
+    <Screen tone="white" title="Cultivo" subtitle="Tu primera semilla te espera.">
+      <Seed />
       <Link to="/jardin" className={css.garden}>
-        <PlotIllustration className={css.plot} />
+        <Plot className={css.plot} />
         <span className={css.gardenText}>
           <strong>Ir al jardín</strong>
-          <span>Donde vivirán las plantas que completes</span>
+          <span>Aún sin plantas</span>
         </span>
         <CaretRight size={18} weight="bold" aria-hidden="true" />
       </Link>

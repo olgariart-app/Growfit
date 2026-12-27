@@ -5,16 +5,24 @@
   left: 0;
   right: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  width: min(100% - 2 * var(--gutter), 440px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  width: min(100% - 28px, 440px);
   height: var(--tabbar-height);
   margin: 0 auto;
-  padding: 5px;
-  border-radius: 26px;
+  border-radius: 30px;
+  box-shadow: var(--e3);
+}
+
+/* El desenfoque va en una capa propia: así el botón del cultivo puede sobresalir. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: var(--e-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
 }
 
 .tab {
@@ -22,37 +30,47 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 2px;
+  gap: 3px;
+  height: 60px;
   color: var(--ink-soft);
-  font-size: clamp(0.625rem, 2.85vw, 0.6875rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(0.625rem, 2.95vw, 0.71875rem);
   font-weight: 600;
   user-select: none;
   -webkit-user-select: none;
   transition: color var(--t-base) var(--ease-out);
 }
 
-.tab svg,
-.tab > span:last-child {
-  position: relative;
+.icon {
+  display: grid;
+  place-items: center;
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.tab:active svg {
-  transform: scale(0.88);
+.tab:active .icon {
+  transform: scale(0.9);
 }
 
 .active {
-  color: var(--green-ink);
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
-/* La luz verde bajo la pestaña activa: el único brillo de color de la interfaz. */
-.thumb {
-  position: absolute;
-  inset: 0;
-  border-radius: 21px;
-  background:
-    radial-gradient(64% 38% at 50% 100%, rgb(32 200 104 / 0.55), transparent),
-    var(--fill-raised);
-  box-shadow: var(--e1);
+/* El cultivo es el centro de la app y sobresale de la barra. */
+.growth {
+  align-content: end;
+  height: 94px;
+  margin-top: -30px;
+  padding-bottom: 6px;
+}
+
+.growth .icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--fill-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -2px 4px rgb(30 10 140 / 0.35),
+    0 12px 22px -8px rgb(74 53 224 / 0.6);
+  color: #fff;
 }
