@@ -11,6 +11,7 @@ import { LibraryScreen } from '@/features/exercises/LibraryScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
+import { ExerciseProgressScreen } from '@/features/progress/ExerciseProgressScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
 import { DesignGalleryScreen } from '@/features/profile/DesignGalleryScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
@@ -43,6 +44,7 @@ function Screens() {
         <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
         <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />
         <Route path="/progreso" element={<ProgressScreen />} />
+        <Route path="/progreso/:id" element={<ExerciseProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />

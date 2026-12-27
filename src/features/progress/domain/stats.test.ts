@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MuscleGroup, Session } from '@/core/db/schema'
-import { isCurrentPeriod, periodLabel, periodOf, periodRange, shiftPeriod } from './period'
+import { isCurrentPeriod, periodFromKey, periodKey, periodLabel, periodOf, periodRange, shiftPeriod } from './period'
 import { sessionsByMonth, sessionsIn, setsByMuscle, summarize } from './stats'
 
 const session = (day: string, options: { minutes?: number; muscles?: MuscleGroup[]; open?: boolean } = {}): Session => ({
@@ -34,6 +34,15 @@ describe('periodos', () => {
     expect(periodRange(december)).toEqual({ from: '2026-12-01', to: '2026-12-31' })
     expect(periodRange(periodOf('month', new Date(2028, 1, 9))).to).toBe('2028-02-29')
     expect(periodRange(periodOf('year', new Date(2026, 5, 1)))).toEqual({ from: '2026-01-01', to: '2026-12-31' })
+  })
+
+  it('se guarda en la dirección y se recupera', () => {
+    const year = periodOf('year', new Date(2026, 5, 1))
+    expect([december, year].map(periodKey)).toEqual(['2026-12', '2026'])
+    expect(periodFromKey('2026-12')).toEqual(december)
+    expect(periodFromKey('2026')).toEqual(year)
+    expect(periodFromKey('2026-13')).toBeNull()
+    expect(periodFromKey(null)).toBeNull()
   })
 
   it('avanza y retrocede cruzando el año', () => {

@@ -1,27 +1,89 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
-import { useState } from 'react'
-import { db } from '@/core/db/database'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router'
+import type { Goal, Pause, Preferences, Session, TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
 import { Screen } from '@/design'
 import { timing } from '@/design/motion'
-import { periodOf, type Period } from './domain/period'
-import { sessionsByMonth, sessionsIn, lastTrained, summarize, weeklySets } from './domain/stats'
-import { MonthCalendar } from './ui/MonthCalendar'
+import { useGoals, usePauses } from '@/features/goals/data'
+import { useSessions } from '@/features/session/data'
+import { comparePeriods, exerciseEvolutions, periodRecords, trainingWeeks } from './domain/evolution'
+import { periodFromKey, periodKey, periodOf, type Period } from './domain/period'
+import { lastTrained, sessionsByMonth, sessionsIn, summarize, weeklySets } from './domain/stats'
+import { Consistency } from './ui/Consistency'
+import { ExerciseList } from './ui/ExerciseList'
 import { MuscleChart } from './ui/MuscleChart'
+import { PeriodComparison } from './ui/PeriodComparison'
 import { PeriodPicker } from './ui/PeriodPicker'
+import { Records } from './ui/Records'
 import { SummaryStats } from './ui/SummaryStats'
 import { YearChart } from './ui/YearChart'
 import css from './ui/Progress.module.css'
+
+interface StatisticsProps {
+  period: Period
+  now: Date
+  sessions: Session[]
+  goals: Goal[]
+  pauses: Pause[]
+  preferences: Preferences
+  training: TrainingProfile
+  onPeriod: (period: Period) => void
+}
+
+function Statistics({ period, now, sessions, goals, pauses, preferences, training, onPeriod }: StatisticsProps) {
+  const { weightUnit: unit, weekStart } = preferences
+  const summary = summarize(sessions, period, now)
+  // Recorren todo el historial de cada ejercicio: no hace falta repetirlo cada minuto.
+  const records = useMemo(() => periodRecords(sessions, period), [sessions, period])
+  const evolutions = useMemo(() => exerciseEvolutions(sessions, period), [sessions, period])
+
+  return (
+    <motion.div
+      className={css.period}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={timing.tab}
+    >
+      <SummaryStats summary={summary} unit={unit} />
+      <PeriodComparison comparison={comparePeriods(sessions, period, now)} unit={unit} />
+      <Consistency
+        weeks={trainingWeeks(period, now, weekStart, { sessions, goals, pauses })}
+        detailed={period.kind === 'month'}
+      />
+      {period.kind === 'year' && (
+        <YearChart
+          year={period.start.getFullYear()}
+          now={now}
+          months={sessionsByMonth(sessions, period.start.getFullYear())}
+          onSelectMonth={(month) => onPeriod(periodOf('month', month))}
+        />
+      )}
+      <Records records={records} unit={unit} />
+      <MuscleChart
+        shares={weeklySets(sessionsIn(sessions, period), summary.weeks)}
+        last={lastTrained(sessions)}
+        now={now}
+        figure={training.bodyFigure}
+        showReference={training.level !== 'beginner'}
+      />
+      <ExerciseList evolutions={evolutions} unit={unit} />
+    </motion.div>
+  )
+}
 
 export function ProgressScreen() {
   const now = useNow()
   const preferences = usePreferences()
   const training = useTraining()
-  const sessions = useLiveQuery(() => db.sessions.toArray(), [])
-  const [period, setPeriod] = useState<Period>(() => periodOf('month', now))
-  const summary = sessions && summarize(sessions, period, now)
+  const sessions = useSessions()
+  const goals = useGoals()
+  const pauses = usePauses()
+  const [params, setParams] = useSearchParams()
+  const key = params.get('ver') ?? periodKey(periodOf('month', now))
+  const period = useMemo(() => periodFromKey(key) ?? periodOf('month', new Date()), [key])
+  const setPeriod = (next: Period) => setParams({ ver: periodKey(next) }, { replace: true })
 
   return (
     <Screen title="Progreso">
@@ -34,38 +96,12 @@ export function ProgressScreen() {
         )}
       </div>
 
-      {sessions && summary && preferences && training && (
-        <motion.div
-          key={`${period.kind}-${period.start.getTime()}`}
-          className={css.period}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={timing.tab}
-        >
-          <SummaryStats summary={summary} unit={preferences.weightUnit} />
-          {period.kind === 'month' ? (
-            <MonthCalendar
-              month={period.start}
-              now={now}
-              weekStart={preferences.weekStart}
-              sessions={sessionsIn(sessions, period)}
-            />
-          ) : (
-            <YearChart
-              year={period.start.getFullYear()}
-              now={now}
-              months={sessionsByMonth(sessions, period.start.getFullYear())}
-              onSelectMonth={(month) => setPeriod(periodOf('month', month))}
-            />
-          )}
-          <MuscleChart
-            shares={weeklySets(sessionsIn(sessions, period), summary.weeks)}
-            last={lastTrained(sessions)}
-            now={now}
-            figure={training.bodyFigure}
-            showReference={training.level !== 'beginner'}
-          />
-        </motion.div>
+      {sessions && goals && pauses && preferences && training && (
+        <Statistics
+          key={periodKey(period)}
+          {...{ period, now, sessions, goals, pauses, preferences, training }}
+          onPeriod={setPeriod}
+        />
       )}
     </Screen>
   )

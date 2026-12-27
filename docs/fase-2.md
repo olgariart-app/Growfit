@@ -16,7 +16,6 @@
 
 ## Qué no incluye
 
-- Evolución por ejercicio con gráficas y comparación entre periodos (fase 3).
 - La planta: entrenar todavía no hace crecer nada (fase 4).
 - Imagen para los ejercicios propios.
 

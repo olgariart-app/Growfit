@@ -52,6 +52,12 @@ const mediumDate = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'num
 /** «el lunes, 4 de enero» dentro de una frase. */
 export const formatDayInText = (date: Date) => mediumDate.format(date)
 
+const compactDate = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
+const compactDateWithYear = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+/** «4 dic», o «4 dic 2025» si no es de este año. */
+export const formatDay = (date: Date, now = new Date()) =>
+  (date.getFullYear() === now.getFullYear() ? compactDate : compactDateWithYear).format(date)
+
 /** «hoy», «ayer» o «hace 5 días». */
 export function daysAgo(key: string, now: Date): string {
   const days = Math.round((Date.parse(`${toDayKey(now)}T00:00:00Z`) - Date.parse(`${key}T00:00:00Z`)) / 86_400_000)

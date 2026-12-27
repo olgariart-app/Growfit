@@ -1,0 +1,227 @@
+.card {
+  padding: var(--s5) var(--s4);
+}
+
+.card h2,
+.all h2,
+.metric h3 {
+  font-size: 1.1875rem;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Listas de récords y ejercicios */
+.records,
+.exercises {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: var(--s2) 0 calc(var(--s3) * -1);
+}
+
+.records li + li,
+.exercises li + li {
+  border-top: 1px solid var(--line);
+}
+
+.records a,
+.exercises a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+}
+
+.records a > span,
+.exerciseName {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.records strong,
+.exercises strong {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.records small,
+.records time,
+.exercises small {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.records time {
+  align-self: start;
+  white-space: nowrap;
+}
+
+.records svg {
+  flex: none;
+  color: var(--orange);
+}
+
+.exercises a > svg {
+  flex: none;
+  color: var(--ink-faint);
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.better {
+  color: var(--accent-ink);
+}
+
+.exercises .spark path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exercises .spark circle {
+  fill: var(--accent);
+}
+
+/* Una tarjeta por medida */
+.metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.metric {
+  padding: var(--s5) var(--s4);
+}
+
+.metric header p,
+.reading,
+.best {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.reading {
+  margin: var(--s3) 0;
+}
+
+.reading strong {
+  margin-right: 4px;
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.best {
+  margin-top: var(--s3);
+}
+
+.best strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chart {
+  display: flex;
+  gap: var(--s2);
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Con un único valor, la cifra acompaña a la línea del centro. */
+.scale span:only-child {
+  margin: auto 0;
+}
+
+.plot {
+  flex: 1;
+  min-width: 0;
+  height: 128px;
+}
+
+.plot svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grid,
+.cursor {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cursor {
+  stroke: var(--ink-faint);
+}
+
+.area {
+  fill: var(--accent);
+  opacity: 0.1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot,
+.dotCurrent {
+  fill: var(--accent);
+  stroke: var(--surface-high);
+  stroke-width: 2;
+}
+
+/* Todas las sesiones */
+.all {
+  display: grid;
+  gap: var(--s2);
+}
+
+.sessions li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sessions li + li {
+  border-top: 1px solid var(--line);
+}
+
+.sessions span {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.sessions strong {
+  font-weight: 550;
+  text-align: right;
+}

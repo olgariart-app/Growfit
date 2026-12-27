@@ -47,7 +47,7 @@ export function YearChart({ year, now, months, onSelectMonth }: YearChartProps) 
           )
         })}
       </div>
-      <p className={css.hint}>Toca un mes para ver su calendario.</p>
+      <p className={css.hint}>Toca un mes para verlo por dentro.</p>
     </Surface>
   )
 }

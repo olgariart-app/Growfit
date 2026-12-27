@@ -3,10 +3,9 @@ import { useState } from 'react'
 import { useLocation, useParams, useNavigate } from 'react-router'
 import type { Session, SetRecord, WeightUnit } from '@/core/db/schema'
 import { usePreferences } from '@/core/db/settings'
-import { formatClock, formatDayInText, fromDayKey } from '@/core/lib/dates'
+import { formatDayInText, fromDayKey } from '@/core/lib/dates'
 import { decimal, formatVolume, plural, splitDuration, whole } from '@/core/lib/labels'
 import { formatSets } from '@/core/lib/sets'
-import { formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { Button, ConfirmDialog, IconButton, Screen, Stepper, TextArea, toast } from '@/design'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
@@ -15,8 +14,9 @@ import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress } from '@/features/goals/domain/goals'
 import { deleteSession, updateExercise, updateSession, useSession, useSessions } from './data'
 import { effectiveSets } from './domain/history'
-import { previousOfRoutine, sessionMinutes, sessionRecords, sessionSets, sessionVolume, type PersonalRecord } from './domain/session'
+import { previousOfRoutine, sessionMinutes, sessionRecords, sessionSets, sessionVolume } from './domain/session'
 import { SetTable } from './ui/SetTable'
+import { recordText } from './ui/recordText'
 import css from './ui/Session.module.css'
 
 const failed = () => toast.error('No se ha podido guardar el cambio.')
@@ -50,12 +50,6 @@ function Figures({ session, unit }: { session: Session; unit: WeightUnit }) {
       </div>
     </dl>
   )
-}
-
-function recordText({ kind, value, previous }: PersonalRecord, unit: WeightUnit) {
-  const format = (amount: number) =>
-    kind === 'weight' ? formatWeight(amount, unit) : kind === 'reps' ? plural(amount, 'repetición', 'repeticiones') : formatClock(amount)
-  return `${format(value)}. Tu mejor marca era ${format(previous)}`
 }
 
 function Comparison({ session, previous, unit }: { session: Session; previous: Session; unit: WeightUnit }) {

@@ -3,15 +3,13 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Exercise, Routine, WeightUnit } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
-import { daysAgo } from '@/core/lib/dates'
 import { difficultyNames, equipmentNames, joinMuscles, levelNames, muscleNames, roleNames } from '@/core/lib/labels'
-import { formatSets } from '@/core/lib/sets'
-import { useNow } from '@/core/lib/useNow'
 import { Button, ConfirmDialog, IconButton, ListGroup, ListRow, Screen, Sheet, toast } from '@/design'
+import { ExerciseCharts, ExerciseSessions } from '@/features/progress/ui/ExerciseCharts'
 import { createRoutine, updateRoutine, useRoutines } from '@/features/routines/data'
 import { newRoutineExercise } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
-import { effectiveSets, exerciseHistory } from '@/features/session/domain/history'
+import { exerciseHistory } from '@/features/session/domain/history'
 import { deleteOwnExercise, useExercises } from './data'
 import { ExerciseDemo } from './ui/ExerciseArt'
 import { ExerciseNoteField } from './ui/ExerciseNoteField'
@@ -21,26 +19,19 @@ import css from './ui/Exercises.module.css'
 const HISTORY_SIZE = 8
 
 function History({ exercise, unit }: { exercise: Exercise; unit: WeightUnit }) {
-  const now = useNow()
   const sessions = useSessions()
   if (!sessions) return null
-  const history = exerciseHistory(sessions, exercise.id).slice(0, HISTORY_SIZE)
+  const history = exerciseHistory(sessions, exercise.id)
   return (
     <section className={css.section}>
       <h2>Tu historial</h2>
       {history.length === 0 ? (
         <p className={css.lead}>Aún no lo has hecho. Cuando lo registres, aquí verás cada sesión.</p>
       ) : (
-        <ul className={css.history}>
-          {history.map((past) => (
-            <li key={past.exercise.id}>
-              <span>{daysAgo(past.day, now)}</span>
-              <strong>
-                {formatSets(effectiveSets(past.exercise), past.exercise.measure, unit)}
-              </strong>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ExerciseCharts history={history} unit={unit} />
+          <ExerciseSessions history={history.slice(0, HISTORY_SIZE)} unit={unit} />
+        </>
       )}
     </section>
   )

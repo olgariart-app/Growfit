@@ -305,32 +305,6 @@
   color: var(--orange-ink);
 }
 
-.history {
-  display: grid;
-}
-
-.history li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s4);
-  padding: var(--s3) 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.history li + li {
-  border-top: 1px solid var(--line);
-}
-
-.history span {
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-
-.history strong {
-  font-weight: 550;
-  text-align: right;
-}
-
 .form {
   display: grid;
   gap: var(--s5);

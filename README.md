@@ -10,7 +10,7 @@ Aplicación personal de entrenamiento con un jardín que crece con tu constancia
 | --- | --- | --- |
 | 1. Base | Proyecto, navegación, sistema de diseño, PWA, preferencias y copias | Hecha |
 | 2. Entrenamientos | Perfil, biblioteca, rutinas, diseñador y registro de sesiones | Hecha |
-| 3. Estadísticas | Calendario y cifras por mes y año; faltan evolución por ejercicio y comparaciones | En parte |
+| 3. Estadísticas | Comparación entre periodos, constancia, récords, series por músculo y evolución de cada ejercicio | Terminada |
 | 4. Cultivo | Semillas, crecimiento y modelos 3D | Pendiente |
 | 5. Jardín | Escenario 3D, colección y recompensas | Pendiente |
 | 6. Acabado | Rendimiento, pruebas en iPhone y revisión final | Pendiente |

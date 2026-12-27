@@ -37,3 +37,12 @@ export function periodLabel({ kind, start }: Period): string {
   const text = monthName.format(start).replace(' de ', ' ')
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
+
+/** «2026-12» o «2026», para guardar el periodo en la dirección y volver a él desde un ejercicio. */
+export const periodKey = ({ kind, start }: Period) => toDayKey(start).slice(0, kind === 'month' ? 7 : 4)
+
+export function periodFromKey(key: string | null): Period | null {
+  const [, year, month] = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(key ?? '') ?? []
+  if (!year) return null
+  return periodOf(month ? 'month' : 'year', new Date(Number(year), Number(month ?? 1) - 1, 1))
+}
