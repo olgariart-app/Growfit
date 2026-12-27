@@ -36,7 +36,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 
 ## Navegación
 
-Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (fundido lateral) y pantallas que se abren encima (entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
+Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Cultivo, Entrenamientos y Progreso, con fundido lateral) y pantallas que se abren encima (Jardín, Ajustes; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
 
 ## Sistema de diseño
 
@@ -44,7 +44,9 @@ Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantal
 
 - Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
 - «Raised» sobresale, «inset» está excavado, «glass» flota.
-- La luz cálida solo aparece bajo la pestaña activa.
+- Fondos neutros y color saturado: verde para la marca y las acciones, lima sobre tinta para destacar, azul y naranja para distinguir secciones.
+- El brillo verde solo aparece bajo la pestaña activa.
+- Los gráficos usan un solo tono (verde) y siempre muestran su valor en texto.
 - En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.
 - Con movimiento reducido (sistema o Ajustes) no hay desplazamientos.
 

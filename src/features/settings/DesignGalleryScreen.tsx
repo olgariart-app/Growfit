@@ -16,14 +16,14 @@ import {
 import css from './Settings.module.css'
 
 const colors = [
-  ['Blanco roto', '--surface'],
-  ['Gris perla', '--ground-deep'],
-  ['Salvia', '--sage'],
-  ['Vegetal', '--green'],
-  ['Azul grisáceo', '--blue'],
-  ['Terracota', '--clay'],
-  ['Arcilla clara', '--clay-soft'],
-  ['Grafito', '--ink'],
+  ['Verde', '--green'],
+  ['Verde texto', '--green-ink'],
+  ['Lima', '--lime'],
+  ['Naranja', '--orange'],
+  ['Azul', '--blue'],
+  ['Tinta', '--ink'],
+  ['Fondo', '--ground'],
+  ['Hueco', '--ground-deep'],
 ] as const
 
 function Group({ title, children }: { title: string; children: ReactNode }) {

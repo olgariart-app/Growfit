@@ -8,9 +8,9 @@ import css from './TabBar.module.css'
 
 const icons: Record<(typeof tabs)[number]['path'], Icon> = {
   '/': House,
+  '/cultivo': Plant,
   '/entrenamientos': Barbell,
   '/progreso': ChartBar,
-  '/jardin': Plant,
 }
 
 export function TabBar() {

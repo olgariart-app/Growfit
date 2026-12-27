@@ -51,7 +51,7 @@ export function HomeScreen() {
 
       {suggestInstall && (
         <Surface tone="inset" className={css.install}>
-          <IconTile tone="clay">
+          <IconTile tone="orange">
             <DeviceMobile size={22} weight="duotone" />
           </IconTile>
           <div>

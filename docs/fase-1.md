@@ -2,7 +2,8 @@
 
 ## Qué funciona
 
-- Navegación entre Inicio, Entrenamientos, Progreso y Jardín, más Cultivo, Ajustes y Muestrario.
+- Navegación entre Inicio, Cultivo, Entrenamientos y Progreso. El Jardín se abre desde Cultivo.
+- Progreso (adelantado de la fase 3): calendario, cifras por mes y año, y series por grupo muscular. Lee la tabla `sessions`, vacía hasta la fase 2.
 - Preferencias guardadas en el dispositivo: unidad de peso, inicio de semana y animaciones.
 - Copias de seguridad: crear, validar y restaurar con confirmación.
 - Instalación como app, uso sin conexión y aviso de versión nueva.
@@ -10,13 +11,13 @@
 
 ## Qué no incluye
 
-Perfil, rutinas, ejercicios, sesiones, gráficos, cultivo y jardín 3D. Sus pantallas lo indican con «Llega en la fase N». La parcela y el semillero son ilustraciones, no modelos 3D. La unidad de peso se guarda, pero no se usa hasta la fase 2.
+Perfil, rutinas, ejercicios, registro de sesiones, evolución por ejercicio, cultivo y jardín 3D. Sus pantallas lo indican con «Llega en la fase N». La parcela y el semillero son ilustraciones, no modelos 3D. La unidad de peso ya se aplica al volumen.
 
 ## Comprobaciones
 
 | Qué | Cómo | Resultado |
 | --- | --- | --- |
-| Copias, preferencias y fechas | 11 pruebas automáticas | Correcto |
+| Copias, preferencias, fechas, estadísticas y migración | 19 pruebas automáticas | Correcto |
 | Los datos siguen tras recargar | Chrome con tamaño de iPhone | Correcto |
 | Crear una copia, cambiar datos y restaurarla | Chrome con tamaño de iPhone | Correcto |
 | Archivo que no es una copia | Avisa y no cambia nada | Correcto |

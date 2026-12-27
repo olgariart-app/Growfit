@@ -1,0 +1,285 @@
+.toolbar {
+  display: grid;
+  gap: var(--s4);
+}
+
+.kind {
+  display: grid;
+}
+
+.kind > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-self: stretch;
+}
+
+.navigator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navigator h2 {
+  font-size: var(--text-title);
+}
+
+.period {
+  display: grid;
+  gap: var(--s5);
+}
+
+.notice {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.card {
+  padding: var(--s5) var(--s4);
+}
+
+.cardTitle {
+  font-size: var(--text-heading);
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* Calendario */
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.weekdays {
+  margin-bottom: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-align: center;
+}
+
+.day {
+  height: 44px;
+  border-radius: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.day:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.day:disabled {
+  color: #8b968f;
+  cursor: default;
+}
+
+.today {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+
+.trained {
+  background: var(--fill-green);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.36),
+    0 5px 9px -4px rgb(9 107 49 / 0.6);
+}
+
+.trained.today {
+  box-shadow:
+    0 0 0 2px var(--surface-high),
+    0 0 0 4px var(--green);
+}
+
+.selected:not(.trained) {
+  background: var(--ground-deep);
+}
+
+.selected.trained {
+  background: var(--fill-dark);
+}
+
+.dayDetail {
+  min-height: 62px;
+  margin-top: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+
+.dayDetail p {
+  color: var(--ink-soft);
+}
+
+.legend {
+  display: flex;
+  gap: var(--s5);
+  color: var(--ink-soft);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.legend span {
+  width: 16px;
+  height: 16px;
+  border-radius: 6px;
+}
+
+/* Cifras: una principal y tres de apoyo, no cuatro tarjetas iguales */
+.stats {
+  padding: var(--s5);
+  background: var(--fill-dark);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 18px 32px -14px rgb(14 20 17 / 0.6);
+}
+
+.stats dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: var(--s5) var(--s3);
+}
+
+.stats dl > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.mainStat {
+  grid-column: 1 / -1;
+}
+
+.stats dt {
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-caption);
+  font-weight: 550;
+}
+
+.stats dd {
+  font-size: var(--text-title);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.stats small {
+  font-size: var(--text-small);
+  font-weight: 550;
+}
+
+.mainStat dd {
+  color: var(--lime);
+  font-size: 3.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+/* Barras por mes */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: var(--s4) 0 var(--s3);
+}
+
+.barColumn {
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+  color: var(--ink-soft);
+}
+
+.barColumn:disabled {
+  cursor: default;
+}
+
+.barArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 150px;
+  border-bottom: 1px solid var(--line);
+}
+
+.barValue {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar,
+.barEmpty {
+  width: min(16px, 62%);
+  border-radius: 4px 4px 0 0;
+  background: var(--green);
+}
+
+.barEmpty {
+  background: var(--ground-deep);
+}
+
+.barColumn:active .bar {
+  background: var(--green-ink);
+}
+
+.barLabel {
+  font-size: var(--text-caption);
+  font-weight: 550;
+}
+
+.barNow .barLabel {
+  color: var(--green-ink);
+  font-weight: 750;
+}
+
+/* Grupos musculares */
+.muscles {
+  display: grid;
+  gap: 14px;
+  margin-top: var(--s4);
+}
+
+.muscles li {
+  display: grid;
+  grid-template-columns: 74px 1fr 34px;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--text-small);
+  font-weight: 550;
+}
+
+.muscleTrack {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ground-deep);
+}
+
+.muscleFill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--green);
+}
+
+.muscleValue {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

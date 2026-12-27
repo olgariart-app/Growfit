@@ -8,7 +8,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
-const VERSION = 'v2'
+const VERSION = 'v3'
 const root = new URL('../', import.meta.url)
 const path = (relative) => fileURLToPath(new URL(relative, root))
 const screens = JSON.parse(await readFile(path('scripts/ios-screens.json'), 'utf8'))
@@ -33,7 +33,7 @@ await rounded(64).toFile(path(`public/icons/favicon-${VERSION}.png`))
 await rounded(288).toFile(path(`public/icons/splash-${VERSION}.png`))
 
 for (const { width, height, ratio } of screens) {
-  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#eeefec' } })
+  await sharp({ create: { width: width * ratio, height: height * ratio, channels: 3, background: '#f3f5f4' } })
     .composite([{ input: await rounded(96 * ratio).toBuffer(), gravity: 'center' }])
     .png({ palette: true })
     .toFile(path(`public/splash/${width}x${height}@${ratio}-${VERSION}.png`))

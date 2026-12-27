@@ -32,7 +32,7 @@ function iosSplash(): Plugin {
         injectTo: 'head',
         attrs: {
           rel: 'apple-touch-startup-image',
-          href: `${base}splash/${width}x${height}@${ratio}-v2.png`,
+          href: `${base}splash/${width}x${height}@${ratio}-v3.png`,
           media: `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`,
         },
       })),
@@ -51,7 +51,7 @@ export default defineConfig({
       // la app por sorpresa en mitad de un entrenamiento.
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icons/favicon-v2.png', 'icons/splash-v2.png'],
+      includeAssets: ['icons/favicon-v3.png', 'icons/splash-v3.png'],
       manifest: {
         id: base,
         name: 'Growfit: entrenamiento y jardín',
@@ -63,13 +63,13 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#eeefec',
-        theme_color: '#eeefec',
+        background_color: '#f3f5f4',
+        theme_color: '#f3f5f4',
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
-          { src: 'icons/icon-192-v2.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512-v2.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-maskable-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-192-v3.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512-v3.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512-v3.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

@@ -26,3 +26,42 @@ export const DEFAULT_PREFERENCES: Preferences = {
   weekStart: 'monday',
   motion: 'system',
 }
+
+export const MUSCLE_GROUPS = [
+  'glutes',
+  'legs',
+  'back',
+  'chest',
+  'shoulders',
+  'arms',
+  'core',
+  'cardio',
+] as const
+export type MuscleGroup = (typeof MUSCLE_GROUPS)[number]
+
+export interface SetRecord {
+  /** Siempre en kilos; se convierte al mostrarlo. */
+  weightKg: number
+  reps: number
+  done: boolean
+}
+
+/** Copia de lo que se hizo: cambiar después el ejercicio o la rutina no altera el historial. */
+export interface SessionExercise {
+  exerciseId: string
+  name: string
+  primaryMuscles: MuscleGroup[]
+  sets: SetRecord[]
+  comment?: string
+}
+
+export interface Session {
+  id: string
+  /** Día local, AAAA-MM-DD. */
+  day: string
+  title: string
+  startedAt: string
+  /** Falta mientras la sesión está en curso. */
+  finishedAt?: string
+  exercises: SessionExercise[]
+}

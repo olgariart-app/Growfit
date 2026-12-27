@@ -47,16 +47,16 @@
 }
 
 .active {
-  color: var(--ink);
+  color: var(--green-ink);
 }
 
-/* La luz cálida bajo la pestaña activa: el único brillo de color de la interfaz. */
+/* La luz verde bajo la pestaña activa: el único brillo de color de la interfaz. */
 .thumb {
   position: absolute;
   inset: 0;
   border-radius: 21px;
   background:
-    radial-gradient(60% 34% at 50% 100%, rgb(217 133 89 / 0.42), transparent),
+    radial-gradient(64% 38% at 50% 100%, rgb(32 200 104 / 0.55), transparent),
     linear-gradient(#ffffff, #f6f6f3);
   box-shadow:
     inset 0 1px 0 #fff,

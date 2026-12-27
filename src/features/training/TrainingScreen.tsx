@@ -5,7 +5,7 @@ import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePr
 const features: PlannedFeature[] = [
   {
     icon: ClipboardText,
-    tone: 'sage',
+    tone: 'green',
     title: 'Rutinas',
     summary: 'Crea tus entrenamientos y repártelos en la semana',
     details: ['Series, repeticiones, peso y descanso', 'Asignación a días de la semana', 'Duplicar, editar y reordenar'],
@@ -26,7 +26,7 @@ const features: PlannedFeature[] = [
   },
   {
     icon: SlidersHorizontal,
-    tone: 'clay',
+    tone: 'orange',
     title: 'Diseñador de entrenamientos',
     summary: 'Una propuesta según tu objetivo y tu tiempo',
     details: ['Adaptado a tu nivel y a tus días disponibles', 'Equilibrio entre grupos musculares', 'La última palabra siempre es tuya'],

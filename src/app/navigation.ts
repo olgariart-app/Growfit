@@ -1,8 +1,8 @@
 export const tabs = [
   { path: '/', label: 'Inicio' },
+  { path: '/cultivo', label: 'Cultivo' },
   { path: '/entrenamientos', label: 'Entrenamientos' },
   { path: '/progreso', label: 'Progreso' },
-  { path: '/jardin', label: 'Jardín' },
 ] as const
 
 export const isTab = (path: string) => tabs.some((tab) => tab.path === path)

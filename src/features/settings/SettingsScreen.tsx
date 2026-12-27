@@ -50,7 +50,7 @@ function PreferencesGroup({ preferences }: { preferences: Preferences }) {
     <ListGroup title="Preferencias">
       <ListRow
         label="Unidad de peso"
-        detail="Se usará al registrar pesos, desde la fase 2"
+        detail="Para tus pesos y tu volumen total"
         trailing={
           <SegmentedControl
             label="Unidad de peso"
@@ -104,7 +104,7 @@ function DataGroup() {
         note="Tus datos solo están en este dispositivo. Guarda una copia de vez en cuando en Archivos o iCloud Drive."
       >
         <ListRow
-          icon={tile(DownloadSimple, 'sage')}
+          icon={tile(DownloadSimple, 'green')}
           label="Crear una copia"
           detail={lastBackupAt ? `Última: ${formatDateTime(new Date(lastBackupAt))}` : 'Todavía no has creado ninguna'}
           onClick={() => void exportData()}
@@ -172,14 +172,14 @@ function AppGroup() {
       <ListGroup title="Aplicación">
         {!isStandalone() && (
           <ListRow
-            icon={tile(DeviceMobile, 'clay')}
+            icon={tile(DeviceMobile, 'orange')}
             label="Instalar en el iPhone"
             detail="Pantalla completa y sin conexión"
             onClick={() => setInstalling(true)}
           />
         )}
         <ListRow
-          icon={tile(ArrowsClockwise, 'sage')}
+          icon={tile(ArrowsClockwise, 'green')}
           label={updates.ready ? 'Actualizar ahora' : 'Buscar actualizaciones'}
           detail={checking ? 'Comprobando…' : `Versión ${__APP_VERSION__}`}
           onClick={() => void checkUpdates()}

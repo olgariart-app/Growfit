@@ -4,31 +4,31 @@
  * base ligeramente más oscura y sombra difusa hacia abajo.
  */
 :root {
-  /* Superficies */
-  --ground: #eeefec;
-  --ground-deep: #e3e5e1;
-  --surface: #fafbf9;
+  /* Superficies: neutras y limpias, para que el color destaque */
+  --ground: #f3f5f4;
+  --ground-deep: #e3e8e5;
+  --surface: #fcfdfc;
   --surface-high: #ffffff;
-  --glass: rgb(248 249 246 / 0.74);
+  --glass: rgb(250 252 251 / 0.84);
 
   /* Texto: contraste mínimo de 4,5:1 sobre --ground */
-  --ink: #1e2320;
-  --ink-soft: #59605b;
-  --ink-inverse: #f7f8f5;
-  --line: rgb(40 52 45 / 0.1);
+  --ink: #0e1411;
+  --ink-soft: #505b55;
+  --ink-inverse: #ffffff;
+  --line: rgb(14 40 26 / 0.1);
 
-  /* Acentos naturales. Los «-ink» sirven para texto. */
-  --sage: #9db3a1;
-  --sage-soft: #dfe7df;
-  --green: #4b7a5b;
-  --green-ink: #35603f;
-  --blue: #8a9ba8;
-  --blue-soft: #dfe5e9;
-  --blue-ink: #4b5f6e;
-  --clay: #d98559;
-  --clay-soft: #f3e1d6;
-  --clay-ink: #994b26;
-  --danger: #a63d2f;
+  /* Color de marca y acentos, saturados. Los «-ink» sirven para texto. */
+  --green: #12a150;
+  --green-ink: #08733a;
+  --lime: #c4f245;
+  --blue: #2b6bf3;
+  --orange: #ff6a1f;
+  --orange-ink: #b93c08;
+  --danger: #d02a1e;
+
+  /* Rellenos con volumen */
+  --fill-green: linear-gradient(#10873f, #096b31);
+  --fill-dark: linear-gradient(#2b342f, #0e1411);
 
   /* Tipografía */
   --font: 'Hanken Grotesk Variable', -apple-system, 'SF Pro Text', system-ui, sans-serif;
