@@ -56,3 +56,5 @@ La ruta base se toma del nombre del repositorio. Al publicar una versión nueva 
 ## Ilustraciones
 
 Los dibujos de `public/exercises` son una adaptación de [Workout Guide](https://github.com/bryllim/workout-guide), de Bryl Lim, basada en [Everkinetic](https://github.com/everkinetic/data), con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Autoría y cambios en [`public/exercises/LICENSE.md`](public/exercises/LICENSE.md).
+
+Las siluetas del mapa muscular son una adaptación de [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), con [licencia MIT](public/exercises/LICENSE-body-highlighter.txt).

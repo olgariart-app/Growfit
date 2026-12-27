@@ -5,8 +5,9 @@ import { addDays, formatDayInText, toDayKey } from '@/core/lib/dates'
 import { joinMuscles, plural } from '@/core/lib/labels'
 import { Button, Surface } from '@/design'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
-import { useRoutines, useSchedule } from '@/features/routines/data'
-import { nextWorkout, routineMinutes, routineMuscles } from '@/features/routines/domain/routine'
+import { usePlan, useRoutines } from '@/features/routines/data'
+import { nextWorkout } from '@/features/routines/domain/calendar'
+import { routineMinutes, routineMuscles } from '@/features/routines/domain/routine'
 import { sessionSets } from '../domain/session'
 import { useStartSession } from '../useStartSession'
 import css from './WorkoutCard.module.css'
@@ -24,9 +25,9 @@ interface WorkoutCardProps {
 export function WorkoutCard({ now, active, sessions, exercises }: WorkoutCardProps) {
   const navigate = useNavigate()
   const routines = useRoutines()
-  const schedule = useSchedule()
+  const plan = usePlan()
   const start = useStartSession()
-  if (!routines || !schedule) return null
+  if (!routines || !plan) return null
 
   if (active) {
     return (
@@ -41,18 +42,18 @@ export function WorkoutCard({ now, active, sessions, exercises }: WorkoutCardPro
     )
   }
 
-  const next = nextWorkout(schedule, routines, sessions, now)
+  const next = nextWorkout(plan, routines, sessions, now)
   if (!next) {
     return (
       <Surface className={css.card}>
         <h2>{routines.length > 0 ? 'Elige qué días entrenas' : 'Prepara tu primera rutina'}</h2>
         <p className={css.soft}>
           {routines.length > 0
-            ? 'Asigna tus rutinas a la semana y aquí verás siempre la que toca.'
+            ? 'Ponlas en el calendario de Entrenar y aquí verás siempre la que toca.'
             : 'Responde unas preguntas y el diseñador te propone un plan que podrás cambiar.'}
         </p>
         <Button block onClick={() => navigate(routines.length > 0 ? '/entrenamientos' : '/entrenamientos/disenador')}>
-          {routines.length > 0 ? 'Ver el plan semanal' : 'Diseñar mi plan'}
+          {routines.length > 0 ? 'Abrir el calendario' : 'Diseñar mi plan'}
         </Button>
       </Surface>
     )

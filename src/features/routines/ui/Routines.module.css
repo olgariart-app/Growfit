@@ -146,11 +146,17 @@
   gap: var(--s4);
 }
 
-/* Lista de rutinas en Entrenar */
-.card {
-  display: flex;
-  align-items: center;
-  gap: var(--s4);
+/* Entrenar */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.tiles a {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
   padding: var(--s4);
   border-radius: var(--r-lg);
   background: var(--fill-card);
@@ -158,8 +164,42 @@
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.card:active {
-  transform: scale(0.985);
+.tiles a:active {
+  transform: scale(0.97);
+}
+
+.tiles strong {
+  margin-top: var(--s2);
+  font-size: var(--text-heading);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.tiles span:last-child {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  padding-right: var(--s2);
+  border-radius: var(--r-lg);
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+}
+
+.cardMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s4) var(--s2) var(--s4) var(--s4);
+}
+
+.cardMain:active {
+  opacity: 0.6;
 }
 
 .cardText {

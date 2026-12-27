@@ -5,12 +5,13 @@ import type { Exercise, Routine } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { weekDays } from '@/core/lib/dates'
 import { joinMuscles, plural, weekdayNames } from '@/core/lib/labels'
-import { Button, ConfirmDialog, IconButton, ListGroup, ListRow, Screen, Sheet, TextField, toast } from '@/design'
+import { Button, IconButton, ListGroup, ListRow, Screen, Sheet, TextField, toast } from '@/design'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
 import { useStartSession } from '@/features/session/useStartSession'
-import { assignRoutine, deleteRoutine, duplicateRoutine, updateRoutine, useRoutine, useRoutines, useSchedule } from './data'
+import { assignRoutine, duplicateRoutine, updateRoutine, useRoutine, usePlan, useRoutines } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
+import { DeleteRoutineDialog } from './ui/DeleteRoutineDialog'
 import { RoutineItems } from './ui/RoutineItems'
 import { RoutineItemSheet } from './ui/RoutineItemSheet'
 import css from './ui/Routines.module.css'
@@ -19,7 +20,7 @@ const failed = () => toast.error('No se ha podido guardar el cambio.')
 
 function WeekdayPicker({ routine }: { routine: Routine }) {
   const weekStart = usePreferences()?.weekStart
-  const schedule = useSchedule()
+  const schedule = usePlan()?.schedule
   const routines = useRoutines()
   if (!weekStart || !schedule) return null
 
@@ -36,7 +37,7 @@ function WeekdayPicker({ routine }: { routine: Routine }) {
 
   return (
     <section className={css.block}>
-      <h2>Días de la semana</h2>
+      <h2>Todas las semanas</h2>
       <div className={css.days}>
         {weekDays(new Date(), weekStart).map((date) => {
           const weekday = date.getDay()
@@ -80,7 +81,6 @@ function RenameForm({ routine, onDone }: { routine: Routine; onDone: () => void 
 function OptionsSheet({ routine, open, onClose }: { routine: Routine; open: boolean; onClose: () => void }) {
   const navigate = useNavigate()
   const [renaming, setRenaming] = useState(false)
-  const [deleting, setDeleting] = useState(false)
 
   const duplicate = async () => {
     try {
@@ -90,14 +90,6 @@ function OptionsSheet({ routine, open, onClose }: { routine: Routine; open: bool
       toast.success('Rutina duplicada')
     } catch {
       toast.error('No se ha podido duplicar.')
-    }
-  }
-  const remove = async () => {
-    try {
-      await deleteRoutine(routine.id)
-      navigate('/entrenamientos', { replace: true })
-    } catch {
-      toast.error('No se ha podido borrar.')
     }
   }
 
@@ -114,28 +106,11 @@ function OptionsSheet({ routine, open, onClose }: { routine: Routine; open: bool
             }}
           />
           <ListRow icon={<Copy size={22} />} label="Duplicar" onClick={() => void duplicate()} />
-          <ListRow
-            icon={<Trash size={22} />}
-            label="Borrar rutina"
-            onClick={() => {
-              onClose()
-              setDeleting(true)
-            }}
-          />
         </ListGroup>
       </Sheet>
       <Sheet open={renaming} onClose={() => setRenaming(false)} title="Nombre de la rutina">
         <RenameForm routine={routine} onDone={() => setRenaming(false)} />
       </Sheet>
-      <ConfirmDialog
-        open={deleting}
-        title={`¿Borrar ${routine.name}?`}
-        message={<p>Saldrá también de tu plan semanal. Las sesiones que ya hiciste se conservan.</p>}
-        confirmLabel="Borrar"
-        danger
-        onConfirm={() => void remove()}
-        onCancel={() => setDeleting(false)}
-      />
     </>
   )
 }
@@ -170,7 +145,9 @@ export function RoutineScreen() {
   const training = useTraining()
   const unit = usePreferences()?.weightUnit
   const start = useStartSession()
+  const navigate = useNavigate()
   const [options, setOptions] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [picking, setPicking] = useState<'add' | 'swap' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   // El panel ya se ha cerrado cuando se elige el sustituto: hay que recordar a quién sustituye.
@@ -254,6 +231,15 @@ export function RoutineScreen() {
       </div>
 
       <WeekdayPicker routine={routine} />
+
+      <Button variant="secondary" block icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
+        Eliminar rutina
+      </Button>
+      <DeleteRoutineDialog
+        routine={deleting ? routine : null}
+        onDeleted={() => navigate('/entrenamientos', { replace: true })}
+        onCancel={() => setDeleting(false)}
+      />
 
       <RoutineItemSheet
         item={open}

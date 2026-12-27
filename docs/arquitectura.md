@@ -34,6 +34,8 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 - **Series por músculo:** 1 para el principal y 0,5 para cada secundario.
 - **Sugerencia de peso** (`session/domain/suggest.ts`): máximo de repeticiones en todas las series, sube al siguiente peso; dos sesiones seguidas por debajo del mínimo, baja un paso; en otro caso, repite. Si la última serie fue al límite, no sube.
 - **Diseñador** (`designer/domain/design.ts`): reglas fijas y sin azar. Plantilla según los días, un ejercicio por hueco con puntuación y corte por duración.
+- **Qué toca un día:** `routineOn` mira primero `dayPlans` (cambio de una fecha; `null` es descanso) y después `schedule` (todas las semanas). Asignar un día de la semana borra sus cambios sueltos de hoy en adelante.
+- **Plantillas:** `features/templates/domain` guarda solo ids de ejercicio; series y repeticiones salen del perfil al añadirlas.
 - **Pausas:** las semanas que toca una pausa no cuentan para el objetivo.
 
 ## Decisiones para las próximas fases

@@ -3,12 +3,8 @@ import type {
   Level,
   MuscleGroup,
   Objective,
-  Routine,
   RoutineExercise,
-  ScheduleDay,
-  Session,
 } from '@/core/db/schema'
-import { addDays, toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
 
 type Prescription = Pick<RoutineExercise, 'sets' | 'repsMin' | 'repsMax' | 'seconds' | 'restSeconds'>
@@ -87,26 +83,4 @@ export const setsText = (item: RoutineExercise): string => {
     return item.sets === 1 ? time : `${item.sets} × ${time}`
   }
   return `${item.sets} × ${item.repsMin === item.repsMax ? item.repsMin : `${item.repsMin}–${item.repsMax}`}`
-}
-
-export interface PlannedWorkout {
-  routine: Routine
-  date: Date
-}
-
-/** Hoy si toca y aún no se ha entrenado; si no, el siguiente día con rutina. */
-export function nextWorkout(
-  schedule: ScheduleDay[],
-  routines: Routine[],
-  sessions: Session[],
-  now: Date,
-): PlannedWorkout | null {
-  const trainedToday = sessions.some(({ day, finishedAt }) => finishedAt && day === toDayKey(now))
-  for (let offset = trainedToday ? 1 : 0; offset <= 7; offset++) {
-    const date = addDays(now, offset)
-    const planned = schedule.find(({ weekday }) => weekday === date.getDay())
-    const routine = routines.find(({ id }) => id === planned?.routineId)
-    if (routine) return { routine, date }
-  }
-  return null
 }

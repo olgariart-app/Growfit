@@ -7,7 +7,8 @@ import { ListGroup, Screen } from '@/design'
 import { useExercises } from '@/features/exercises/data'
 import { WeekGoal } from '@/features/goals/ui/WeekGoal'
 import { SeedIllustration } from '@/features/growth/SeedIllustration'
-import { useRoutines, useSchedule } from '@/features/routines/data'
+import { usePlan, useRoutines } from '@/features/routines/data'
+import { routineOn } from '@/features/routines/domain/calendar'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { WorkoutCard } from '@/features/session/ui/WorkoutCard'
@@ -21,24 +22,23 @@ export function HomeScreen() {
   const weekStart = usePreferences()?.weekStart
   const name = useProfile()?.name
   const sessions = useSessions()
-  const schedule = useSchedule()
+  const plan = usePlan()
   const routines = useRoutines()
   const exercises = useExercises()
 
   const finished = sessions
     ?.filter(({ finishedAt }) => finishedAt)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
-  const planned = schedule?.filter(({ routineId }) => routines?.some(({ id }) => id === routineId))
 
   return (
     <Screen title={name ? `${greeting(now)}, ${name}` : greeting(now)} subtitle={formatLongDate(now)}>
-      {weekStart && finished && sessions && planned && exercises && (
+      {weekStart && finished && sessions && plan && routines && exercises && (
         <>
           <WeekStrip
             now={now}
             weekStart={weekStart}
             trained={new Set(finished.map(({ day }) => day))}
-            planned={new Set(planned.map(({ weekday }) => weekday))}
+            isPlanned={(day) => routineOn(day, plan, routines) !== null}
           />
           <WorkoutCard
             now={now}

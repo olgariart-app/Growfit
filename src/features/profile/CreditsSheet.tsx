@@ -26,6 +26,13 @@ export function CreditsSheet({ open, onClose }: { open: boolean; onClose: () => 
           </a>
           .
         </p>
+        <p>
+          Las siluetas del mapa muscular son una adaptación de{' '}
+          <a href="https://github.com/HichamELBSI/react-native-body-highlighter" {...external}>
+            react-native-body-highlighter
+          </a>
+          , copyright (c) 2022 ELABBASSI Hicham, con licencia MIT.
+        </p>
         <p className={css.notice}>
           Cambios: selección de ejercicios y posturas, simplificación de los trazos, encuadre y color según el tema.
         </p>

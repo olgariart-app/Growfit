@@ -80,6 +80,8 @@ export interface TrainingProfile {
   suggestWeights: boolean
   askEffort: boolean
   restSound: boolean
+  /** Silueta del mapa muscular. */
+  bodyFigure: 'a' | 'b'
 }
 
 export interface TrainingProfileRow extends TrainingProfile {
@@ -97,6 +99,7 @@ export const DEFAULT_TRAINING: TrainingProfile = {
   suggestWeights: true,
   askEffort: true,
   restSound: true,
+  bodyFigure: 'a',
 }
 
 export interface Exercise {
@@ -145,6 +148,14 @@ export interface Routine {
   name: string
   exercises: RoutineExercise[]
   createdAt: string
+  /** Hueco de la paleta del calendario, de 0 a 7. Se fija al crearla para que no cambie al borrar otras. */
+  color?: number
+}
+
+/** Cambio para una fecha concreta. Manda sobre el plan semanal; `null` es descanso. */
+export interface DayPlan {
+  day: string
+  routineId: string | null
 }
 
 /** Plan semanal: una rutina por día. 0 es domingo, como en Date.getDay(). */

@@ -33,3 +33,27 @@ it('actualiza una base de la versión 2 y conserva perfil y sesiones', async () 
   expect(await current.routines.count()).toBe(0)
   await current.delete()
 })
+
+it('actualiza una base de la versión 3 y conserva rutinas y plan semanal', async () => {
+  const name = 'test-migration-3'
+  const old = new Dexie(name)
+  old.version(1).stores({ settings: 'id' })
+  old.version(2).stores({ sessions: 'id, day' })
+  old.version(3).stores({
+    routines: 'id',
+    schedule: 'weekday',
+    goals: 'effectiveFrom',
+    pauses: 'id',
+    exercises: 'id',
+    exerciseNotes: 'id',
+  })
+  await old.table('routines').put({ id: 'r', name: 'Pierna', exercises: [], createdAt: '' })
+  await old.table('schedule').put({ weekday: 1, routineId: 'r' })
+  old.close()
+
+  const current = new GrowfitDatabase(name)
+  expect((await current.routines.get('r'))?.name).toBe('Pierna')
+  expect(await current.schedule.toArray()).toEqual([{ weekday: 1, routineId: 'r' }])
+  expect(await current.dayPlans.count()).toBe(0)
+  await current.delete()
+})

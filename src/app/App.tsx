@@ -6,6 +6,7 @@ import { UpdatesProvider } from '@/core/pwa/updates'
 import { ToastHost } from '@/design'
 import { DesignerScreen } from '@/features/designer/DesignerScreen'
 import { ExerciseScreen } from '@/features/exercises/ExerciseScreen'
+import { MuscleMapScreen } from '@/features/exercises/MuscleMapScreen'
 import { LibraryScreen } from '@/features/exercises/LibraryScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
@@ -17,6 +18,7 @@ import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
 import { RoutineScreen } from '@/features/routines/RoutineScreen'
 import { ActiveSessionScreen } from '@/features/session/ActiveSessionScreen'
 import { SessionScreen } from '@/features/session/SessionScreen'
+import { TemplatesScreen } from '@/features/templates/TemplatesScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ScreenTransition } from './ScreenTransition'
@@ -35,6 +37,8 @@ function Screens() {
         <Route path="/entrenamientos/rutina/:id" element={<RoutineScreen />} />
         <Route path="/entrenamientos/ejercicios" element={<LibraryScreen />} />
         <Route path="/entrenamientos/ejercicios/:id" element={<ExerciseScreen />} />
+        <Route path="/entrenamientos/mapa" element={<MuscleMapScreen />} />
+        <Route path="/entrenamientos/plantillas" element={<TemplatesScreen />} />
         <Route path="/entrenamientos/disenador" element={<DesignerScreen />} />
         <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
         <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />

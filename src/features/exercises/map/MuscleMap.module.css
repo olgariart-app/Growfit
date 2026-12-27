@@ -1,0 +1,81 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s4);
+}
+
+.body {
+  width: auto;
+  max-width: 100%;
+  height: clamp(340px, 54vh, 520px);
+  overflow: visible;
+}
+
+.rest {
+  fill: var(--ink);
+  opacity: 0.16;
+}
+
+/* El borde transparente amplía la zona que responde al dedo sin cambiar el dibujo. */
+.muscle {
+  fill: color-mix(in srgb, var(--green) 55%, var(--surface));
+  stroke: transparent;
+  stroke-width: 26;
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+  transition: fill var(--t-base) var(--ease-out);
+}
+
+.muscle:active {
+  fill: color-mix(in srgb, var(--green) 90%, var(--surface));
+}
+
+.muscle:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+.on {
+  fill: var(--orange);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s3);
+}
+
+.results {
+  display: grid;
+  gap: var(--s5);
+  scroll-margin-top: 70px;
+}
+
+.results h2 {
+  font-size: var(--text-title);
+}
+
+.results h3 {
+  font-size: var(--text-heading);
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.group {
+  display: grid;
+  gap: var(--s2);
+}
+
+.group li + li button {
+  border-top: 1px solid var(--line);
+}

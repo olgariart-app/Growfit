@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
+  DayPlan,
   Exercise,
   ExerciseNote,
   Goal,
@@ -19,6 +20,7 @@ export class GrowfitDatabase extends Dexie {
   sessions!: EntityTable<Session, 'id'>
   routines!: EntityTable<Routine, 'id'>
   schedule!: EntityTable<ScheduleDay, 'weekday'>
+  dayPlans!: EntityTable<DayPlan, 'day'>
   goals!: EntityTable<Goal, 'effectiveFrom'>
   pauses!: EntityTable<Pause, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
@@ -46,6 +48,11 @@ export class GrowfitDatabase extends Dexie {
       pauses: 'id',
       exercises: 'id',
       exerciseNotes: 'id',
+    })
+
+    // Cambios del plan para una fecha concreta.
+    this.version(4).stores({
+      dayPlans: 'day',
     })
   }
 }

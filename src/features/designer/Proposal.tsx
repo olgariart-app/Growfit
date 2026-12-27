@@ -117,7 +117,7 @@ export function Proposal(props: ProposalProps) {
       <Surface>
         <ListRow
           label="Repartir en la semana"
-          detail={replacesPlan ? 'Sustituye tu plan semanal actual. Tus rutinas se conservan.' : 'Podrás cambiar los días después'}
+          detail={replacesPlan ? 'Sustituye los días de tu calendario. Tus rutinas se conservan.' : 'Podrás cambiar los días después'}
           trailing={<Switch label="Repartir en la semana" checked={assign} onChange={onAssign} />}
         />
       </Surface>

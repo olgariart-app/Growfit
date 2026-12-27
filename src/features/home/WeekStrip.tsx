@@ -8,19 +8,18 @@ interface WeekStripProps {
   weekStart: WeekStart
   /** Días con sesión terminada, AAAA-MM-DD. */
   trained: Set<string>
-  /** Días de la semana con rutina asignada. */
-  planned: Set<number>
+  isPlanned: (day: Date) => boolean
 }
 
 /** Semana en curso. Un día previsto que ya pasó no se marca: no hace falta señalar lo que no se hizo. */
-export function WeekStrip({ now, weekStart, trained, planned }: WeekStripProps) {
+export function WeekStrip({ now, weekStart, trained, isPlanned }: WeekStripProps) {
   const today = toDayKey(now)
   return (
     <ol className={css.week} aria-label="Semana en curso">
       {weekDays(now, weekStart).map((day) => {
         const key = toDayKey(day)
         const done = trained.has(key)
-        const expected = !done && key >= today && planned.has(day.getDay())
+        const expected = !done && key >= today && isPlanned(day)
         return (
           <li
             key={key}

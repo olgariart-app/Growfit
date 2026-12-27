@@ -31,6 +31,16 @@
   --orange-ink: #b93c08;
   --danger: #d02a1e;
 
+  /* Rutinas en el calendario. Siempre con sus iniciales: el color solo ayuda a encontrarlas. */
+  --routine-0: #257de0;
+  --routine-1: #f47230;
+  --routine-2: #00b894;
+  --routine-3: #f2a600;
+  --routine-4: #ee7fac;
+  --routine-5: #008a17;
+  --routine-6: #6a4ce2;
+  --routine-7: #ec4647;
+
   /* Rellenos con volumen */
   --fill-raised: linear-gradient(#ffffff, #f1f4f2);
   --fill-card: linear-gradient(#ffffff, #fcfdfc 40%);
@@ -119,6 +129,15 @@
   --green-ink: #4be08a;
   --orange-ink: #ff9b64;
   --blue: #4d86ff;
+
+  --routine-0: #338ced;
+  --routine-1: #e76624;
+  --routine-2: #00a888;
+  --routine-3: #d28e05;
+  --routine-4: #e24d8b;
+  --routine-5: #0aac23;
+  --routine-6: #9887ef;
+  --routine-7: #eb6263;
 
   --fill-raised: linear-gradient(#303b36, #252e2a);
   --fill-card: linear-gradient(#1d2622, #161d1a 40%);

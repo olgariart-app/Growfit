@@ -12,7 +12,7 @@ import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { useGoals } from '@/features/goals/data'
 import { goalForWeek } from '@/features/goals/domain/goals'
 import { ExerciseListEditor } from '@/features/profile/ExerciseListEditor'
-import { saveProposal, useSchedule } from '@/features/routines/data'
+import { saveProposal, usePlan } from '@/features/routines/data'
 import { designWeek, type Design, type DesignInput } from './domain/design'
 import { Proposal } from './Proposal'
 import css from './Designer.module.css'
@@ -168,7 +168,7 @@ interface ResultProps {
 
 function Result({ input, design, exercises, onBack }: ResultProps) {
   const navigate = useNavigate()
-  const schedule = useSchedule()
+  const plan = usePlan()
   const [routines, setRoutines] = useState<Routine[]>(design.routines)
   const [weekdays, setWeekdays] = useState<number[]>(design.weekdays)
   const [assign, setAssign] = useState(true)
@@ -196,7 +196,7 @@ function Result({ input, design, exercises, onBack }: ResultProps) {
       missing={design.missing}
       exercises={exercises}
       assign={assign}
-      replacesPlan={(schedule?.length ?? 0) > 0}
+      replacesPlan={(plan?.schedule.length ?? 0) > 0}
       onAssign={setAssign}
       onWeekdays={setWeekdays}
       onChange={setRoutines}
