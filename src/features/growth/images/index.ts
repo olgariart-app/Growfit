@@ -1,12 +1,12 @@
 import type { SpeciesId } from '@/core/db/schema'
-import clusia from './clusia.webp'
-import cosmos from './cosmos.webp'
-import echeveria from './echeveria.webp'
-import gazania from './gazania.webp'
-import lavender from './lavender.webp'
+import { plantColor, plantColors } from '../domain/colors'
 import ground from './ground.webp'
-import tulip from './tulip.webp'
 
-/** Los mismos modelos 3D, ya florecidos y con fondo transparente. */
-export const plantImages: Record<SpeciesId, string> = { clusia, cosmos, echeveria, gazania, lavender, tulip }
+const files = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' })
+
+/** Los mismos modelos 3D, ya florecidos y con fondo transparente. Se generan con `npm run images:plants`. */
+export function plantImage(species: SpeciesId, colorId?: string): string {
+  const color = plantColor(species, colorId)
+  return files[color === plantColors[species][0] ? `./${species}.webp` : `./${species}-${color.id}.webp`]!
+}
 export { ground as groundImage }

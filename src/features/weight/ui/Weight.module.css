@@ -2,18 +2,6 @@
   padding: var(--s5) var(--s4);
 }
 
-.card header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
-}
-
-.card header button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .card h2 {
   font-size: 1.1875rem;
 }
@@ -90,11 +78,22 @@
   margin-top: var(--s2);
 }
 
-.card > button {
-  margin-top: var(--s4);
+.add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
 }
 
 .formula {
   display: grid;
   gap: var(--s2);
+}
+
+.recent {
+  display: grid;
+  gap: var(--s3);
+}
+
+.recent > button {
+  justify-self: center;
 }

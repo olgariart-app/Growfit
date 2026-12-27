@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Exercise, RoutineExercise, WeightUnit } from '@/core/db/schema'
 import { displayWeight, fromUnit, weightStep } from '@/core/lib/units'
 import { Button, Sheet, Stepper } from '@/design'
+import { workRange } from '@/features/session/domain/suggest'
 import css from './Routines.module.css'
 
 interface RoutineItemSheetProps {
@@ -15,6 +16,12 @@ interface RoutineItemSheetProps {
   onSwap: () => void
   onRemove: () => void
   onClose: () => void
+}
+
+function raiseText(item: RoutineExercise) {
+  const { min, once, twice } = workRange(item)
+  const when = once === twice ? `al completar ${once} en todas las series` : `al completar ${once} en todas las series, o ${twice} dos sesiones seguidas`
+  return `Te propondremos subir de peso ${when}. Después, lo normal es volver a unas ${min}.`
 }
 
 function Fields({ item, exercise, unit, onChange }: { item: RoutineExercise; exercise: Exercise } & Pick<RoutineItemSheetProps, 'unit' | 'onChange'>) {
@@ -86,6 +93,7 @@ function Fields({ item, exercise, unit, onChange }: { item: RoutineExercise; exe
               onChange={(repsMax) => onChange({ repsMax, repsMin: Math.min(repsMax, item.repsMin) })}
             />
           </div>
+          {weighted && <p className={css.small}>{raiseText(item)}</p>}
         </>
       )}
       {weighted && (

@@ -210,6 +210,7 @@ function Workout({ session }: { session: Session }) {
             onSelect={setChosen}
             onDetails={() => setDetailsId(current.id)}
             onChangeSets={(change) => changeEntry(current.id, ({ sets }) => ({ sets: change(sets) }))}
+            onAdvice={(change) => changeEntry(current.id, change)}
             onEffort={(reps) => changeEntry(current.id, () => ({ repsInReserve: reps ?? undefined }))}
           />
         ) : (

@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import type { BodyWeight, Goal, Pause, Preferences, Session, TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
+import { fromDayKey, toDayKey } from '@/core/lib/dates'
 import { useNow } from '@/core/lib/useNow'
 import { Screen } from '@/design'
 import { timing } from '@/design/motion'
@@ -11,15 +12,18 @@ import { useGoals, usePauses } from '@/features/goals/data'
 import { useSessions } from '@/features/session/data'
 import { useBodyWeights } from '@/features/weight/data'
 import { WeightCard } from '@/features/weight/ui/WeightCard'
+import { highlightOf } from './domain/highlight'
 import { comparePeriods, exerciseEvolutions, periodRecords, trainingWeeks } from './domain/evolution'
 import { periodFromKey, periodKey, periodOf, type Period } from './domain/period'
 import { lastTrained, sessionsByMonth, sessionsIn, summarize, weeklySets } from './domain/stats'
 import { Consistency } from './ui/Consistency'
 import { ExerciseList } from './ui/ExerciseList'
+import { HighlightCard } from './ui/HighlightCard'
 import { MuscleChart } from './ui/MuscleChart'
 import { PeriodComparison } from './ui/PeriodComparison'
 import { PeriodPicker } from './ui/PeriodPicker'
 import { Records } from './ui/Records'
+import { SessionCalendar } from './ui/SessionCalendar'
 import { SummaryStats } from './ui/SummaryStats'
 import { YearChart } from './ui/YearChart'
 import css from './ui/Progress.module.css'
@@ -51,6 +55,7 @@ function Statistics({ period, now, sessions, goals, pauses, weights, preferences
       transition={timing.tab}
     >
       <SummaryStats summary={summary} unit={unit} />
+      {period.kind === 'month' && <SessionCalendar month={period} now={now} weekStart={weekStart} sessions={sessions} />}
       <PeriodComparison comparison={comparePeriods(sessions, period, now)} unit={unit} />
       <Consistency
         weeks={trainingWeeks(period, now, weekStart, { sessions, goals, pauses })}
@@ -92,8 +97,19 @@ export function ProgressScreen() {
   const period = useMemo(() => periodFromKey(key) ?? periodOf('month', new Date()), [key])
   const setPeriod = (next: Period) => setParams({ ver: periodKey(next) }, { replace: true })
 
+  const today = toDayKey(now)
+  // Recorre todo el historial: basta con una vez al día o cuando cambian los datos.
+  const highlight = useMemo(
+    () =>
+      sessions && goals && pauses && preferences
+        ? highlightOf({ sessions, goals, pauses, weekStart: preferences.weekStart, unit: preferences.weightUnit }, fromDayKey(today))
+        : null,
+    [sessions, goals, pauses, preferences, today],
+  )
+
   return (
     <Screen title="Progreso">
+      {highlight && <HighlightCard highlight={highlight} />}
       <div className={css.toolbar}>
         <PeriodPicker period={period} now={now} onChange={setPeriod} />
         {sessions && !sessions.some(({ finishedAt }) => finishedAt) && (

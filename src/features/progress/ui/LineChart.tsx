@@ -49,7 +49,7 @@ export function LineChart({ points, selected, onSelect, format, label }: LineCha
         <span>{format(high)}</span>
         {high !== low && <span>{format(low)}</span>}
       </div>
-      <div ref={box} className={css.plot}>
+      <div ref={box} className={css.plot} data-no-swipe>
         {width > 0 && (
           <svg width={width} height={HEIGHT} role="img" aria-label={label} onPointerDown={pick} onPointerMove={pick}>
             {(high === low ? [HEIGHT / 2] : [EDGE, HEIGHT - EDGE]).map((y) => (

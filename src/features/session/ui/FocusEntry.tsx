@@ -3,12 +3,13 @@ import type { ReactNode } from 'react'
 import type { Exercise, SessionExercise, SetRecord, TrainingProfile, WeightUnit } from '@/core/db/schema'
 import { daysAgo } from '@/core/lib/dates'
 import { formatSets } from '@/core/lib/sets'
-import { SingleChips, cx } from '@/design'
+import { formatWeight } from '@/core/lib/units'
+import { Button, SingleChips, cx } from '@/design'
 import { useExerciseNote } from '@/features/exercises/data'
 import { ExerciseDemo } from '@/features/exercises/ui/ExerciseArt'
 import { effectiveSets, type PastExercise } from '../domain/history'
 import { isDone } from '../domain/session'
-import { suggestWeight } from '../domain/suggest'
+import { applySuggestion, isWeighted, suggestWeight, targetReps, workRange } from '../domain/suggest'
 import { addSet, columnsFor, writeSet } from './columns'
 import { NumberField } from './NumberField'
 import css from './Session.module.css'
@@ -30,23 +31,41 @@ interface FocusEntryProps {
   onDetails: () => void
   onChangeSets: (change: (sets: SetRecord[]) => SetRecord[]) => void
   onEffort: (reps: number | null) => void
+  /** Respuesta a la recomendación de peso. */
+  onAdvice: (change: (entry: SessionExercise) => Partial<SessionExercise>) => void
 }
 
-function Advice({ entry, exercise, history, profile, unit }: Pick<FocusEntryProps, 'entry' | 'exercise' | 'history' | 'profile' | 'unit'>) {
+function Advice({ entry, exercise, history, profile, unit, onAdvice }: Pick<FocusEntryProps, 'entry' | 'exercise' | 'history' | 'profile' | 'unit' | 'onAdvice'>) {
+  if (!exercise || !entry.plan || entry.advice === 'ignored') return null
   if (history.length === 0) {
-    const weighted = entry.measure === 'load' || entry.measure === 'assisted'
-    if (!weighted || !entry.plan?.repsMin) return null
-    return <p className={css.advice}>Elige un peso con el que completes {entry.plan.repsMin} repeticiones con buena técnica.</p>
+    if (!isWeighted(entry) || !entry.plan.repsMin) return null
+    return <p className={css.advice}>Elige un peso con el que completes {workRange(entry.plan).min} repeticiones exigentes con buena técnica.</p>
   }
-  const suggestion =
-    profile.suggestWeights && entry.plan && exercise ? suggestWeight(history, entry.plan, exercise.equipment, unit) : null
+  const suggestion = profile.suggestWeights ? suggestWeight(history, entry.plan, exercise.equipment, unit) : null
   if (!suggestion) return null
-  const Icon = changeIcons[suggestion.change]
+  const { change, reason, detail, weightKg } = suggestion
+  const Icon = changeIcons[change]
+  // Con las series ya hechas no queda nada que cambiar.
+  const pending = entry.sets.some(({ done, kind }) => !done && kind === 'normal')
+  const asks = change !== 'same' && !entry.advice && pending
   return (
-    <p className={cx(css.advice, css[`advice-${suggestion.change}`])}>
+    <div className={cx(css.advice, asks && css.adviceCard)}>
       <Icon size={20} weight="bold" aria-hidden="true" />
-      <span>{suggestion.reason}</span>
-    </p>
+      <div>
+        <strong>{entry.advice === 'accepted' ? `Hoy pruebas con ${formatWeight(weightKg, unit)}.` : reason}</strong>
+        {detail && <span>{detail}</span>}
+        {asks && (
+          <div className={css.adviceActions}>
+            <Button size="compact" onClick={() => onAdvice((current) => applySuggestion(current, suggestion, exercise.equipment, unit))}>
+              Probar {formatWeight(weightKg, unit)}
+            </Button>
+            <Button size="compact" variant="secondary" onClick={() => onAdvice(() => ({ advice: 'ignored' }))}>
+              Hoy no
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -151,7 +170,7 @@ export function FocusEntry(props: FocusEntryProps) {
                 {column.key === 'reps' && (
                   <span>
                     {target
-                      ? `objetivo: ${target.repsMin === target.repsMax ? target.repsMin : `${target.repsMin}–${target.repsMax}`}`
+                      ? `objetivo: ${targetReps(target, isWeighted(entry))}`
                       : 'hechas'}
                   </span>
                 )}

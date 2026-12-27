@@ -1,6 +1,9 @@
 import { Color, Group, InstancedMesh, MeshPhysicalMaterial, Object3D, Quaternion, Vector3, type BufferGeometry } from 'three'
 import { blade, dome, puck, smooth } from './shapes'
-import { species, type Finish, type Piece, type SpeciesId, type Stalk } from './species'
+import type { SpeciesId } from '@/core/db/schema'
+import { plantColor } from '../domain/colors'
+import { BUD, recolor, tint } from './recolor'
+import { species, type Finish, type Piece, type Stalk } from './species'
 
 export const STAGES = ['Tierra', 'Brote', 'Planta pequeña', 'En desarrollo', 'Adulta', 'Florecida'] as const
 export const LAST_STAGE = STAGES.length - 1
@@ -43,9 +46,11 @@ interface Moving {
   phase: number
 }
 
-/** `stage` va de 0 (solo tierra) a 5 (florecida). */
-export function createPlant(id: SpeciesId, stage = 0): Plant {
+/** `stage` va de 0 (solo tierra) a 5 (florecida). Sin `colorId`, la original de la especie. */
+export function createPlant(id: SpeciesId, colorId?: string, stage = 0): Plant {
   const plan = species[id]()
+  const color = plantColor(id, colorId)
+  recolor(plan, color)
   const root = new Group()
   // Las piezas son nudos sin dibujo dentro de `rig`. Las que comparten forma se pintan juntas
   // en un InstancedMesh: una planta entera son unas diez órdenes de dibujo, no doscientas.
@@ -104,6 +109,7 @@ export function createPlant(id: SpeciesId, stage = 0): Plant {
   }
 
   const tipBud = blade({ base: '#2f7433', main: '#4a9a40', tip: '#6cb653', length: 0.3, width: 0.17, thickness: 0.16, widest: 0.42, point: 0.7, detail: 0.6 })
+  if (color.tones) tint(tipBud, color.tones.petal[1], BUD)
   const stalks = plan.stalks.map((stalk: Stalk, i) => {
     const base = new Group()
     base.position.copy(stalk.root)

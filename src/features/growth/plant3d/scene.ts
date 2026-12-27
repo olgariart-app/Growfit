@@ -16,10 +16,12 @@ import {
   WebGLRenderer,
 } from 'three'
 import { createPlant, type Plant } from './plant'
-import type { SpeciesId } from './species'
+import type { SpeciesId } from '@/core/db/schema'
 
 export interface GrowthSceneOptions {
   species: SpeciesId
+  /** Variante de color. Sin ella, la original. */
+  color?: string
   stage: number
   /** Sin vaivén ni animación al crecer. */
   still?: boolean
@@ -31,7 +33,7 @@ export interface GrowthScene {
   growTo: (stage: number, seconds?: number) => void
   /** Muestra una fase sin animar. */
   setStage: (stage: number) => void
-  setSpecies: (species: SpeciesId, stage: number) => void
+  setSpecies: (species: SpeciesId, color: string | undefined, stage: number) => void
   setDark: (dark: boolean) => void
   setStill: (still: boolean) => void
   resize: () => void
@@ -139,7 +141,7 @@ export function createGrowthScene(canvas: HTMLCanvasElement, options: GrowthScen
   scene.add(turntable)
   const camera = new PerspectiveCamera(24, 1, 0.1, 40)
 
-  let plant: Plant = createPlant(options.species, options.stage)
+  let plant: Plant = createPlant(options.species, options.color, options.stage)
   turntable.add(plant.root)
   let still = options.still ?? false
   let stage = options.stage
@@ -262,10 +264,10 @@ export function createGrowthScene(canvas: HTMLCanvasElement, options: GrowthScen
       stage = next
       restart()
     },
-    setSpecies: (id, next) => {
+    setSpecies: (id, color, next) => {
       turntable.remove(plant.root)
       plant.dispose()
-      plant = createPlant(id, next)
+      plant = createPlant(id, color, next)
       turntable.add(plant.root)
       growth = null
       stage = next

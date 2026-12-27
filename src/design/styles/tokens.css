@@ -66,4 +66,6 @@
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
+  /* Arriba, negro liso que continúa la barra de estado del iPhone y se funde con la luz del fondo. */
+  --top-fade: linear-gradient(#000000 calc(var(--safe-top) + 16px), transparent calc(var(--safe-top) + 190px));
 }

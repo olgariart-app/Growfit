@@ -11,11 +11,12 @@ import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress, type WeekProgress } from '@/features/goals/domain/goals'
 import { usePlan, useRoutines } from '@/features/routines/data'
+import { pendingActivities } from '@/features/activities/domain/pending'
 import { nextWorkout, routineOn } from '@/features/routines/domain/calendar'
 import { setsText } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
-import { SessionCalendar } from './SessionCalendar'
+import { ActivityCheck } from './ActivityCheck'
 import { StartOther } from './StartOther'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
@@ -56,6 +57,8 @@ export function HomeScreen() {
 
   const { weekStart, weightUnit } = preferences
   const active = sessions.find(({ finishedAt }) => !finishedAt) ?? null
+  const pending = pendingActivities(plan, routines, sessions, now)
+  const asking = pending.some(({ day }) => day === toDayKey(now))
   const next = nextWorkout(plan, routines, sessions, now)
   const date = next?.date ?? now
   const key = toDayKey(date)
@@ -78,19 +81,23 @@ export function HomeScreen() {
         routineFor={(when) => routineOn(when, plan, routines)}
         exercises={exercises.map}
       />
-      <div className={css.start}>
+      {pending.map(({ day, routine }) => (
+        <ActivityCheck key={`${day} ${routine.id}`} day={day} routine={routine} now={now} />
+      ))}
+      {/* La actividad de hoy ya tiene su tarjeta. */}
+      {(active || !asking) && (
         <TodayCard
           active={active}
           next={next}
           when={isToday ? 'Rutina de hoy' : `Próxima rutina, ${day}`}
           isToday={isToday}
           hasRoutines={routines.length > 0}
+          exercises={exercises.map}
         />
-        {!active && <StartOther routines={routines} today={isToday ? next.routine.id : null} exercises={exercises.map} now={now} />}
-      </div>
-      <SessionCalendar now={now} weekStart={weekStart} sessions={sessions} />
+      )}
+      {!active && <StartOther routines={routines} today={isToday ? next.routine.id : null} exercises={exercises.map} now={now} />}
 
-      {!active && next && next.routine.exercises.length > 0 && (
+      {!active && !asking && next && next.routine.exercises.length > 0 && (
         <section className={css.exercises}>
           <header>
             <h2>{isToday ? 'Ejercicios de hoy' : `Ejercicios para ${day}`}</h2>

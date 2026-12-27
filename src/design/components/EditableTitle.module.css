@@ -1,0 +1,40 @@
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  margin: -4px 0 -4px -10px;
+  padding: 4px 0 4px 10px;
+  border-radius: var(--r-sm);
+  transition: background var(--t-fast) var(--ease-out);
+}
+
+.title:focus-within {
+  background: var(--press);
+}
+
+.title textarea {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  font-size: var(--text-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.title button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  margin-top: -3px;
+  flex-shrink: 0;
+  color: var(--accent-ink);
+}

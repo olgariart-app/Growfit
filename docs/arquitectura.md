@@ -35,7 +35,9 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 - **Descanso:** se guarda la hora de fin, no una cuenta atrás. Por eso sigue bien tras cambiar de app o recargar.
 - **Series que cuentan:** hechas y normales (`effectiveSets`). Las de calentamiento no entran en volumen, récords ni series por semana.
 - **Series por músculo:** 1 para el principal y 0,5 para cada secundario.
-- **Sugerencia de peso** (`session/domain/suggest.ts`): máximo de repeticiones en todas las series, sube al siguiente peso; dos sesiones seguidas por debajo del mínimo, baja un paso; en otro caso, repite. Si la última serie fue al límite, no sube.
+- **Subir de peso** (`session/domain/suggest.ts`): progresión doble con prioridad para la carga. Con el rango habitual (8 a 10, hasta 12) recomienda subir al completar 12 en todas las series de trabajo con el mismo peso, o 10 en todas durante dos sesiones seguidas. Tras subir, el objetivo vuelve a 8. No recomienda subir si la última serie fue al límite. Dos sesiones seguidas por debajo del mínimo, propone bajar. Fuerza (menos de 8) y resistencia (más de 12) usan su propio rango. Es una recomendación: la sesión se prepara con el peso anterior y solo cambia al aceptarla (`SessionExercise.advice`).
+- **Mensaje de Progreso** (`progress/domain/highlight.ts`): sale solo de lo apuntado. Marcas de peso y fuerza estimada (fórmula de Epley, mínimo dos ejercicios de la zona) en las últimas cuatro semanas; volumen y tiempo frente a los mismos días del mes anterior, con tres sesiones o más en cada lado. Por debajo del 3 % no se cuenta como mejora. Cambia cada día entre las más relevantes y, si no hay ninguna, habla de constancia.
+- **Actividades por confirmar** (`activities/domain/pending.ts`): la actividad planificada para hoy o ayer se pregunta en Inicio. «Sí» guarda una sesión normal con lo habitual; «No» guarda `dayPlans.skippedId` y ninguna sesión. Nada se apunta sin respuesta.
 - **Diseñador** (`designer/domain/design.ts`): reglas fijas y sin azar. Plantilla según los días, un ejercicio por hueco con puntuación y corte por duración.
 - **Otras actividades:** una actividad guardada es una `Routine` con `activity` y sin ejercicios, y una hecha es una `Session` con `activity`. Así se planifican, cuentan para el objetivo y salen en los calendarios sin código aparte, y no suman series ni volumen.
 - **Qué toca un día:** `routineOn` mira primero `dayPlans` (cambio de una fecha; `null` es descanso) y después `schedule` (todas las semanas). Asignar un día de la semana borra sus cambios sueltos de hoy en adelante.
@@ -82,6 +84,8 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 
 ## iPhone
 
-- `apple-mobile-web-app-status-bar-style` es `default`. El modo translúcido tiene un error abierto desde iOS 26.1 ([WebKit 301994](https://bugs.webkit.org/show_bug.cgi?id=301994)).
+- **Barra de estado:** `apple-mobile-web-app-status-bar-style` es `default`. El modo translúcido deja una franja borrosa desde iOS 26.1 ([WebKit 301994](https://bugs.webkit.org/show_bug.cgi?id=301994)). `design/statusBar.ts` pone el mismo color en `theme-color` y en una franja fija arriba (`.status` en `App.module.css`), porque según la versión iOS mira uno u otra. En oscuro es negro.
+- iOS decide si el reloj y los iconos van en blanco o en negro según ese color: una web no puede fijarlo. La etiqueta parece leerse al instalar ([WebKit 316008](https://bugs.webkit.org/show_bug.cgi?id=316008)), y las imágenes de arranque siguen siendo claras.
 - El documento no se desplaza; cada pantalla tiene su propio desplazamiento.
 - Las imágenes de arranque deben coincidir con el tamaño exacto de cada modelo. Para añadir uno: `scripts/ios-screens.json` y `npm run assets`.
+- **Deslizar entre pestañas:** `app/useTabSwipe.ts`. Solo en las cinco pestañas. No actúa en campos, paneles, el 3D ni zonas con `data-no-swipe` o desplazamiento horizontal propio, y deja libres 24 px en los bordes para el gesto de volver de iOS. Una zona nueva que se toque en horizontal necesita `data-no-swipe`.

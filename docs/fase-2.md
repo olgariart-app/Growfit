@@ -11,10 +11,11 @@
 - **Mapa muscular (0.5.0):** cuerpo por delante y por detrás. Tocar un músculo enseña sus ejercicios.
 - **Calendario (0.5.0):** mes completo con la rutina de cada día. El cuadrado entero lleva su color y un tick marca lo hecho. Se cambia solo una fecha o todas las semanas.
 - **Diseñador:** siete preguntas y una propuesta con el motivo de cada ejercicio. Se puede cambiar o quitar cualquiera antes de guardar.
-- **Sesión:** un ejercicio en pantalla, fichas de series y dos tarjetas grandes para peso y repeticiones. Lo que se hizo la última vez junto a cada serie, peso sugerido con su motivo, descanso con aviso, cambio de ejercicio sobre la marcha, comentarios y esfuerzo. Se guarda sola y se puede retomar.
+- **Sesión:** un ejercicio en pantalla, fichas de series y dos tarjetas grandes para peso y repeticiones. Lo que se hizo la última vez junto a cada serie, recomendación de peso que se acepta o se deja pasar, descanso con aviso, cambio de ejercicio sobre la marcha, comentarios y esfuerzo. Se guarda sola y se puede retomar.
 - **Resumen:** duración, series, volumen, récords y comparación con la misma rutina. Las sesiones pasadas se pueden editar y borrar.
 - **Objetivo semanal y pausas.** Cambiar el objetivo solo afecta a las semanas siguientes.
-- **Inicio:** la semana con una tarjeta por sesión del objetivo, la rutina que toca (tocarla abre su edición), el calendario de sesiones hechas y últimas sesiones.
+- **Inicio:** la semana con una tarjeta por sesión del objetivo, la rutina que toca (tocarla abre su edición) y, en otra tarjeta, entrenar otra cosa. Desde la 0.18.0 pregunta si se ha hecho la actividad planificada y no lleva calendario.
+- **Nombre de la rutina (0.18.0):** se cambia tocándolo y se guarda al aceptarlo. El fondo solo cambia si se elige un color.
 - **Progreso y PDF:** series por semana de cada músculo.
 
 ## Qué no incluye

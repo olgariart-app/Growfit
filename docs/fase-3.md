@@ -2,7 +2,7 @@
 
 ## Qué funciona
 
-Todo está a la vista en Progreso, por mes o por año. El calendario de sesiones vive ahora en Inicio.
+Todo está a la vista en Progreso, por mes o por año. Desde la 0.18.0, arriba hay un mensaje con una mejora real y el mes incluye su calendario de sesiones.
 
 - **Frente al periodo anterior:** sesiones, series, repeticiones, volumen y tiempo, cada uno por separado.
 - **Constancia:** semanas con el objetivo cumplido, con el detalle de cada una al ver el mes.
@@ -11,8 +11,8 @@ Todo está a la vista en Progreso, por mes o por año. El calendario de sesiones
 - **Tus ejercicios:** qué ha cambiado en cada uno. Tocarlo abre sus gráficas de peso y repeticiones (o tiempo y distancia) y la mejor marca. Desde la 0.16.0 no incluye volumen ni la lista de sesiones, que siguen en el calendario. Las gráficas están también en la ficha del ejercicio.
 
 - **Otras actividades (0.9.0):** sesiones, tiempo y distancia de natación, senderismo o deportes. Suman sesiones y tiempo, nunca series ni volumen.
-- **Peso corporal (0.9.0):** un registro por día, con gráfica del periodo y pantalla propia para ver, corregir y borrar. Entra en las copias de seguridad. El cambio se dice sin valorarlo.
-- **Altura e índices (0.17.0):** la altura se edita en Perfil y en Peso corporal. Con el último peso da el índice de masa corporal. Con cuello, cintura y cadera se estima la grasa y la masa magra. Nada aparece hasta tener los datos que necesita.
+- **Peso corporal (0.9.0):** un registro por día, con gráfica del periodo y pantalla propia para verlo. Desde la 0.18.0 se apunta, corrige y borra solo en Perfil, «Datos corporales». Entra en las copias de seguridad. El cambio se dice sin valorarlo.
+- **Altura e índices (0.17.0):** la altura y las medidas se editan en Perfil. Con el último peso da el índice de masa corporal. Con cuello, cintura y cadera se estima la grasa y la masa magra. Nada aparece hasta tener los datos que necesita.
 
 ## Cómo se calcula
 

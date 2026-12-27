@@ -116,7 +116,7 @@ export function TrainingProfileScreen() {
       <ListGroup title="Durante la sesión">
         <ListRow
           label="Sugerir el peso"
-          detail="Según lo que hiciste las últimas veces"
+          detail="Te avisa cuando toca subir. Tú decides"
           trailing={
             <Switch label="Sugerir el peso" checked={training.suggestWeights} onChange={(suggestWeights) => save({ suggestWeights })} />
           }

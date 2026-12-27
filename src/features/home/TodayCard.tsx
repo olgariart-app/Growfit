@@ -1,12 +1,12 @@
 import { PencilSimple, Play } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Session } from '@/core/db/schema'
-import { plural } from '@/core/lib/labels'
+import type { Exercise, Session } from '@/core/db/schema'
+import { joinMuscles, plural } from '@/core/lib/labels'
 import { Button } from '@/design'
 import { activities, planText } from '@/features/activities/domain/activities'
 import type { PlannedWorkout } from '@/features/routines/domain/calendar'
-import { routineMinutes } from '@/features/routines/domain/routine'
+import { routineMinutes, routineMuscles } from '@/features/routines/domain/routine'
 import { sessionSets } from '@/features/session/domain/session'
 import { useStartSession } from '@/features/session/useStartSession'
 import css from './HomeScreen.module.css'
@@ -18,7 +18,10 @@ interface TodayCardProps {
   when: string
   isToday: boolean
   hasRoutines: boolean
+  exercises: Map<string, Exercise>
 }
+
+const MUSCLES = 3
 
 interface CardProps {
   label: string
@@ -52,7 +55,7 @@ function Card({ label, title, detail, edit, action }: CardProps) {
 }
 
 /** Lo siguiente que toca: continuar la sesión abierta, la rutina de hoy o la próxima. */
-export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCardProps) {
+export function TodayCard({ active, next, when, isToday, hasRoutines, exercises }: TodayCardProps) {
   const navigate = useNavigate()
   const start = useStartSession()
 
@@ -89,6 +92,7 @@ export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCar
   const page = `/entrenamientos/rutina/${routine.id}`
   const sets = routine.exercises.reduce((total, item) => total + item.sets, 0)
   const { activity } = routine
+  const muscles = routineMuscles(routine.exercises, exercises).primary.slice(0, MUSCLES)
   const empty = !activity && routine.exercises.length === 0
   return (
     <Card
@@ -106,6 +110,8 @@ export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCar
           'Aún no tiene ejercicios.'
         ) : (
           <>
+            {joinMuscles(muscles)}
+            <br />
             {plural(routine.exercises.length, 'ejercicio', 'ejercicios')}, {plural(sets, 'serie', 'series')}
             <br />
             {routineMinutes(routine.exercises)} min aprox.
@@ -119,7 +125,7 @@ export function TodayCard({ active, next, when, isToday, hasRoutines }: TodayCar
           </Button>
         ) : (
           <Button variant="light" icon={!activity && <Play size={17} weight="fill" />} onClick={() => void start(routine)}>
-            {activity ? 'Apuntar' : isToday ? 'Empezar' : 'Empezar ya'}
+            {activity ? 'Apuntar hoy' : isToday ? 'Empezar' : 'Empezar ya'}
           </Button>
         )
       }

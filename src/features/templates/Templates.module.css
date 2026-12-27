@@ -113,6 +113,11 @@
   font-weight: 600;
 }
 
+.reps small {
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
 .reps > div {
   justify-self: stretch;
 }

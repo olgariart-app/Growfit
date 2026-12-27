@@ -26,7 +26,7 @@ function Draft({ day, routine, exercises, sessions, profile, unit }: DraftProps)
   // No se guarda nada hasta confirmarlo: lo que sale escrito es una propuesta, no un registro.
   const [draft, setDraft] = useState(() => {
     const minutes = routine ? routineMinutes(routine.exercises) : profile.sessionMinutes
-    return buildPastSession(routine, day, minutes, exercises, sessions, profile, unit, new Date())
+    return buildPastSession(routine, day, minutes, exercises, sessions, unit, new Date())
   })
 
   const save = async () => {

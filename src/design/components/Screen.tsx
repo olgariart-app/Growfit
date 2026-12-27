@@ -1,10 +1,11 @@
 import { CaretDown, CaretLeft } from '@phosphor-icons/react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { IconButton } from './Button'
 import { paintStatusBar } from '../statusBar'
 import { useTint } from '../Tinted'
 import { cx } from './cx'
+import { EditableTitle, type Rename } from './EditableTitle'
 import css from './Screen.module.css'
 
 /** Cada pestaña recuerda dónde estaba. Las pantallas abiertas encima, solo cuando se vuelve a ellas. */
@@ -12,6 +13,8 @@ const scrollMemory = new Map<string, number>()
 
 interface ScreenProps {
   title: string
+  /** Título que se puede cambiar tocándolo. */
+  rename?: Rename
   subtitle?: ReactNode
   action?: ReactNode
   /** Ruta de la pantalla anterior. Si existe, muestra «Volver» y no reserva sitio para la barra inferior. */
@@ -19,7 +22,7 @@ interface ScreenProps {
   /** «white» quita la luz de color del fondo: para el cultivo, donde manda la planta. */
   tone?: 'white'
   eyebrow?: ReactNode
-  /** Fila fija arriba, junto a «Volver», en lugar del título compacto. */
+  /** Fila fija arriba, junto a «Volver», en lugar del título. El contenido se desplaza por debajo de ella. */
   top?: ReactNode
   /** Cabecera propia en lugar del título grande, que sigue ahí para el lector de pantalla. */
   header?: ReactNode
@@ -28,14 +31,13 @@ interface ScreenProps {
   children: ReactNode
 }
 
-export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, top, header, children }: ScreenProps) {
+export function Screen({ title, rename, subtitle, action, back, footer, tone, eyebrow, top, header, children }: ScreenProps) {
   const { pathname, key } = useLocation()
   const navigate = useNavigate()
   const returning = useNavigationType() === 'POP'
   const tint = useTint()
   const root = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const [collapsed, setCollapsed] = useState(false)
 
   useLayoutEffect(() => {
     const element = scroller.current
@@ -61,24 +63,11 @@ export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, t
     document.title = `${title} · Growfit`
   }, [title])
 
-  // El título grande cede el sitio a la barra compacta cuando se desplaza fuera de la vista.
-  useEffect(() => {
-    const heading = scroller.current?.querySelector('[data-screen-title]')
-    if (!heading) return
-    const observer = new IntersectionObserver(([entry]) => setCollapsed(!entry?.isIntersecting), {
-      root: scroller.current,
-      rootMargin: '-56px 0px 0px 0px',
-    })
-    observer.observe(heading)
-    return () => observer.disconnect()
-  }, [])
-
   // «default» es la primera entrada del historial: no hay nada a lo que volver.
   const goBack = () => (key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
 
   return (
     <div ref={root} className={cx(css.screen, tone && css[tone], tint.className)} style={tint.style}>
-      <div className={cx(css.bar, collapsed && css.barVisible)}>{!top && <span aria-hidden="true">{title}</span>}</div>
       {back && (
         <div className={css.back}>
           <IconButton label={top ? 'Minimizar' : 'Volver'} onClick={goBack}>
@@ -87,14 +76,15 @@ export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, t
         </div>
       )}
       {top && <div className={css.top}>{top}</div>}
-      <div ref={scroller} className={css.scroller}>
+      <div ref={scroller} className={cx(css.scroller, Boolean(top) && css.belowTop)}>
         <main className={cx(css.content, back && css.pushed, Boolean(footer) && css.withFooter)}>
           <header className={top || header ? 'sr-only' : css.header}>
             <div className={css.titles}>
               {eyebrow && <span>{eyebrow}</span>}
-              <h1 tabIndex={-1} data-screen-title={header ? undefined : ''}>
+              <h1 tabIndex={-1} data-screen-title={header ? undefined : ''} className={cx(rename && 'sr-only')}>
                 {title}
               </h1>
+              {rename && <EditableTitle value={title} rename={rename} />}
               {subtitle && <p>{subtitle}</p>}
             </div>
             {action}

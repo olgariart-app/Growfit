@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useBlocker, useLocation, useNavigate } from 'react-router'
 import type { Routine } from '@/core/db/schema'
 import { toast } from '@/design'
-import { saveRoutine, usePlan, type RoutineDraft } from './data'
+import { saveRoutine, updateRoutine, usePlan, type RoutineDraft } from './data'
 
 export type RoutineEditor = ReturnType<typeof useRoutineEditor>
 
@@ -48,6 +48,17 @@ export function useRoutineEditor(saved: Routine) {
     weekdays,
     change: (next: (draft: RoutineDraft) => Partial<RoutineDraft>) =>
       setEdits((before) => ({ ...before, ...next({ ...current, ...before }) })),
+    /** El nombre se guarda al aceptarlo, sin esperar al resto de cambios. */
+    rename: {
+      change: (name: string) => setEdits((before) => ({ ...before, name })),
+      accept: (name: string) => {
+        if (name === saved.name) return
+        void updateRoutine(saved.id, () => ({ name })).then(
+          () => toast.success('Nombre guardado'),
+          () => toast.error('No se ha podido guardar el nombre.'),
+        )
+      },
+    },
     toggleDay: (weekday: number) =>
       setEdits((before) => {
         const days = before.weekdays ?? current.weekdays

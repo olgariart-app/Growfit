@@ -3,16 +3,19 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { timing } from '@/design/motion'
 import { isSystemTransition, transitionBetween, type TransitionKind } from './navigation'
+import { useTabSwipe } from './useTabSwipe'
 import css from './App.module.css'
 
-const TAB_SHIFT = 22
+/** Entre pestañas, las dos pantallas se desplazan un tercio del ancho mientras se cruzan. */
+const TAB_SHIFT = 34
+const towards = (kind: TransitionKind) => (kind === 'tab-forward' ? 1 : -1)
 
 const variants: Variants = {
   enter: (kind: TransitionKind) => {
     if (kind === 'push') return { x: '100%' }
     if (kind === 'pop') return { x: '-26%', filter: 'brightness(0.94)' }
     if (kind === 'none') return {}
-    return { opacity: 0, x: kind === 'tab-forward' ? TAB_SHIFT : -TAB_SHIFT }
+    return { opacity: 0, x: `${towards(kind) * TAB_SHIFT}%` }
   },
   center: (kind: TransitionKind) => ({
     x: 0,
@@ -24,13 +27,14 @@ const variants: Variants = {
     if (kind === 'push') return { x: '-26%', filter: 'brightness(0.94)', transition: timing.push }
     if (kind === 'pop') return { x: '100%', transition: timing.push }
     if (kind === 'none') return { opacity: 0, transition: { duration: 0 } }
-    return { opacity: 0, transition: { duration: 0.12 } }
+    return { opacity: 0, x: `${-towards(kind) * TAB_SHIFT}%`, transition: { ...timing.tab, opacity: { duration: 0.16 } } }
   },
 }
 
-function Layer({ kind, children }: { kind: TransitionKind; children: ReactNode }) {
+function Layer({ path, kind, children }: { path: string; kind: TransitionKind; children: ReactNode }) {
   const present = useIsPresent()
   const ref = useRef<HTMLDivElement>(null)
+  const dragged = useTabSwipe(ref, path)
 
   // Al llegar a una pantalla, el lector de pantalla empieza por su título.
   useEffect(() => {
@@ -51,7 +55,9 @@ function Layer({ kind, children }: { kind: TransitionKind; children: ReactNode }
       animate="center"
       exit="exit"
     >
-      {children}
+      <motion.div className={css.layer} style={{ x: dragged }}>
+        {children}
+      </motion.div>
     </motion.div>
   )
 }
@@ -68,7 +74,7 @@ export function ScreenTransition({ children }: { children: ReactNode }) {
 
   return (
     <AnimatePresence initial={false} custom={current.kind}>
-      <Layer key={pathname} kind={current.kind}>
+      <Layer key={pathname} path={pathname} kind={current.kind}>
         {children}
       </Layer>
     </AnimatePresence>

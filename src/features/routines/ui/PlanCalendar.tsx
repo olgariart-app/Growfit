@@ -7,8 +7,8 @@ import { weekdayNames } from '@/core/lib/labels'
 import { Button, IconButton, ListGroup, ListRow, SegmentedControl, Sheet, Surface, cx, toast } from '@/design'
 import { periodLabel, periodOf, shiftPeriod } from '@/features/progress/domain/period'
 import { sessionMinutes } from '@/features/session/domain/session'
-import { assignRoutine, planDay, resetDay, type Plan } from '../data'
-import { initials, routineOn } from '../domain/calendar'
+import { assignRoutine, planDay, resetDay } from '../data'
+import { initials, routineOn, type Plan } from '../domain/calendar'
 import { routineColors, type RoutineColor } from '../domain/zones'
 import { routineStyle } from './routineColor'
 import css from './PlanCalendar.module.css'
@@ -192,6 +192,8 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
   const planned = selectedKey >= today ? routineOn(selected, plan, routines) : null
   // En un día pasado, la rutina solo sirve para proponerla al apuntar.
   const expected = routineOn(selected, plan, routines)
+  const skippedId = plan.dayPlans.find(({ day }) => day === selectedKey)?.skippedId
+  const skipped = routines.find(({ id }) => id === skippedId)
   const done = finished.filter(({ day }) => day === selectedKey)
 
   const move = (steps: number) => {
@@ -265,7 +267,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
                 <CaretRight size={14} weight="bold" aria-hidden="true" />
               </Link>
             )}
-            {!planned && done.length === 0 && <strong>{selectedKey < today ? 'Sin sesión registrada' : 'Descanso'}</strong>}
+            {!planned && done.length === 0 && <strong>{skipped ? `${skipped.name}, no realizada` : selectedKey < today ? 'Sin sesión registrada' : 'Descanso'}</strong>}
           </div>
           <div className={css.actions}>
             {selectedKey >= today && done.length === 0 && routines.length > 0 && (
@@ -283,7 +285,7 @@ export function PlanCalendar({ now, weekStart, routines, plan, sessions, exercis
         {routines.length === 0 && <p className={css.hint}>Cuando tengas una rutina podrás ponerla en los días que quieras.</p>}
       </Surface>
       <PlanSheet colors={colors} date={editing} routines={routines} plan={plan} onClose={() => setEditing(null)} />
-      <PastSheet day={logging} planned={expected} routines={routines} colors={colors} onClose={() => setLogging(null)} />
+      <PastSheet day={logging} planned={expected ?? skipped ?? null} routines={routines} colors={colors} onClose={() => setLogging(null)} />
     </section>
   )
 }

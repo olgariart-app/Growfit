@@ -1,56 +1,32 @@
-import { useState } from 'react'
-import type { BodyWeight } from '@/core/db/schema'
-import { usePreferences } from '@/core/db/settings'
-import { formatDay, fromDayKey } from '@/core/lib/dates'
-import { formatWeight } from '@/core/lib/units'
-import { Button, ListGroup, ListRow, Screen, Surface } from '@/design'
-import { useBodyWeights } from './data'
-import { BodyIndexes } from './ui/BodyIndexes'
+import { usePreferences, useBody } from '@/core/db/settings'
+import { Screen, Surface } from '@/design'
+import { useBodyWeights, useMeasurements } from './data'
+import { BodyHistory, CompositionCard, MassIndexCard } from './ui/BodyIndexes'
 import { WeightChart } from './ui/WeightChart'
-import { WeightSheet } from './ui/WeightSheet'
 import css from './ui/Weight.module.css'
 
+/** Solo enseña lo registrado: se apunta y se corrige en Perfil, en «Datos corporales». */
 export function BodyWeightScreen() {
   const entries = useBodyWeights()
+  const measurements = useMeasurements()
+  const body = useBody()
   const unit = usePreferences()?.weightUnit
-  const [sheet, setSheet] = useState<{ editing?: BodyWeight } | null>(null)
-  if (!entries || !unit) return <Screen title="Peso corporal" back="/progreso">{null}</Screen>
+  if (!entries || !measurements || !body || !unit) return <Screen title="Datos corporales" back="/progreso">{null}</Screen>
+  const shared = { body, entries, unit, measurements }
 
   return (
     <Screen
-      title="Peso corporal"
-      subtitle="Varía cada día por el agua y la comida. Fíjate en la tendencia."
+      title="Datos corporales"
+      subtitle="El peso varía cada día por el agua y la comida. Fíjate en la tendencia. Se apuntan y se corrigen en Perfil."
       back="/progreso"
-      footer={
-        <Button block onClick={() => setSheet({})}>
-          Apuntar peso
-        </Button>
-      }
     >
-      {entries.length > 0 ? (
-        <>
-          <Surface className={css.card}>
-            <WeightChart points={entries} unit={unit} />
-          </Surface>
-          <BodyIndexes entries={entries} unit={unit} />
-          <ListGroup title="Pesos apuntados" note="Toca uno para corregirlo o borrarlo.">
-            {entries.toReversed().map((entry) => (
-              <ListRow
-                key={entry.day}
-                label={formatWeight(entry.weightKg, unit)}
-                detail={formatDay(fromDayKey(entry.day))}
-                onClick={() => setSheet({ editing: entry })}
-              />
-            ))}
-          </ListGroup>
-        </>
-      ) : (
-        <>
-          <p className={css.note}>Aún no hay registros.</p>
-          <BodyIndexes entries={entries} unit={unit} />
-        </>
-      )}
-      <WeightSheet open={sheet !== null} entries={entries} unit={unit} editing={sheet?.editing} onClose={() => setSheet(null)} />
+      <Surface className={css.card}>
+        <h2>Peso corporal</h2>
+        {entries.length > 0 ? <WeightChart points={entries} unit={unit} /> : <p className={css.note}>Aún no hay registros.</p>}
+      </Surface>
+      <CompositionCard {...shared} />
+      <MassIndexCard {...shared} />
+      <BodyHistory {...shared} />
     </Screen>
   )
 }

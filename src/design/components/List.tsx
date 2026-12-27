@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import css from './List.module.css'
 
-export function ListGroup({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+export function ListGroup({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
   return (
     <section className={css.section}>
-      <h2 className={css.title}>{title}</h2>
+      {title && <h2 className={css.title}>{title}</h2>}
       <div className={css.group}>{children}</div>
       {note && <p className={css.note}>{note}</p>}
     </section>

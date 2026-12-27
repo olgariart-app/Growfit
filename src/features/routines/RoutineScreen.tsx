@@ -10,7 +10,6 @@ import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
 import { useRoutine } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
-import { automaticTint } from './domain/zones'
 import { LeaveDialog, SaveButton } from './ui/EditorActions'
 import { RoutineItems } from './ui/RoutineItems'
 import { RoutineItemSheet } from './ui/RoutineItemSheet'
@@ -97,9 +96,10 @@ function RoutineEditor({ routine: saved }: { routine: Routine }) {
     })
 
   return (
-    <Tinted tint={routine.tint ?? automaticTint(routine, exercises.map)}>
+    <Tinted tint={routine.tint ?? null}>
       <Screen
         title={routine.name}
+        rename={editor.rename}
         back="/entrenamientos"
         action={
           <IconButton label="Opciones de la rutina" onClick={() => setOptions(true)}>

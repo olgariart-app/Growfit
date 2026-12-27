@@ -69,9 +69,9 @@ export function sessionsToNextStage(plant: Plant, { size }: Growth, goal: number
 }
 
 /** Las sesiones del día que ya completaron una planta no hacen crecer también a la siguiente. */
-export function newPlant(id: string, speciesId: SpeciesId, weeks: number, now: Date, plants: Plant[], sessions: Session[]): Plant {
+export function newPlant(id: string, speciesId: SpeciesId, color: string, weeks: number, now: Date, plants: Plant[], sessions: Session[]): Plant {
   const today = toDayKey(now)
   const reused = plants.some(({ completedOn }) => completedOn === today)
   const spent = reused ? sessions.filter(({ day, finishedAt }) => finishedAt && day === today).map((session) => session.id) : []
-  return { id, species: speciesId, plantedOn: today, weeks, spent, seen: 0 }
+  return { id, species: speciesId, color, plantedOn: today, weeks, spent, seen: 0 }
 }

@@ -58,7 +58,8 @@ export function RoutineOptions({ editor, open, onClose }: { editor: RoutineEdito
           <div>
             <h2>Color</h2>
             <p className={css.small}>
-              {routine.activity ? 'En automático, según la actividad.' : 'En automático, según el músculo que más trabaja.'}
+              {routine.activity ? 'En automático, según la actividad.' : 'En automático, según el músculo que más trabaja.'} Si eliges uno, esta
+              ventana también lo tendrá de fondo.
             </p>
           </div>
           {exercises && (

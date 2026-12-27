@@ -57,19 +57,15 @@ export function useCultivation() {
   return cultivation
 }
 
-/** Solo hay una planta en Cultivo: si ya existe, no se planta otra. */
-export async function plantSeed(speciesId: SpeciesId, now = new Date(), database: GrowfitDatabase = db) {
+/** Solo hay una planta en Cultivo: si ya existe, no se planta otra. La especie y el color ya no se cambian después. */
+export async function plantSeed(speciesId: SpeciesId, color: string, now = new Date(), database: GrowfitDatabase = db) {
   await database.transaction('rw', database.plants, database.sessions, async () => {
     const plants = await database.plants.toArray()
     if (plants.some(({ gardenOn }) => !gardenOn)) return
     const sessions = await database.sessions.toArray()
-    await database.plants.add(newPlant(newId(), speciesId, species[speciesId].weeks, now, plants, sessions))
+    await database.plants.add(newPlant(newId(), speciesId, color, species[speciesId].weeks, now, plants, sessions))
   })
 }
-
-/** Cambia de especie sin perder lo entrenado: cuentan las mismas sesiones. */
-export const changeSpecies = (id: string, speciesId: SpeciesId, database: GrowfitDatabase = db) =>
-  database.plants.update(id, { species: speciesId, weeks: species[speciesId].weeks, seen: 0 })
 
 export const markSeen = (id: string, seen: number, database: GrowfitDatabase = db) => database.plants.update(id, { seen })
 

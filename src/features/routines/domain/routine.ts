@@ -24,8 +24,10 @@ export function prescribe(exercise: Exercise, objective: Objective, level: Level
         ? { sets: 3 + extra, repsMin: 4, repsMax: 6, seconds: 0, restSeconds: 180 }
         : { sets: 3, repsMin: 8, repsMax: 10, seconds: 0, restSeconds: 90 }
     case 'hypertrophy':
-      return main
-        ? { sets: 3 + extra, repsMin: 8, repsMax: 10, seconds: 0, restSeconds: 120 }
+      if (main) return { sets: 3 + extra, repsMin: 8, repsMax: 10, seconds: 0, restSeconds: 120 }
+      // Con peso, unas 8 exigentes y a subir la carga. Sin él, solo se puede progresar en repeticiones.
+      return loaded
+        ? { sets: 3, repsMin: 8, repsMax: 10, seconds: 0, restSeconds: 90 }
         : { sets: 3, repsMin: 10, repsMax: 15, seconds: 0, restSeconds: 75 }
     case 'endurance':
       return { sets: 3, repsMin: 15, repsMax: 20, seconds: 0, restSeconds: 45 }

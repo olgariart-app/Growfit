@@ -5,15 +5,17 @@ import { Link, useNavigate } from 'react-router'
 import { SPECIES_IDS, type Plant, type SpeciesId } from '@/core/db/schema'
 import { formatDayInText, fromDayKey } from '@/core/lib/dates'
 import { plural } from '@/core/lib/labels'
-import { Button, Screen, Sheet, cx, toast } from '@/design'
+import { Button, ConfirmDialog, Screen, cx, toast } from '@/design'
 import { spring } from '@/design/motion'
 import { GoalSheet } from '@/features/goals/ui/GoalEditor'
-import { changeSpecies, markSeen, moveToGarden, plantSeed, useCultivation, type Cultivation } from './data'
+import { markSeen, moveToGarden, plantSeed, useCultivation, type Cultivation } from './data'
+import { plantColor, plantColors } from './domain/colors'
 import { LAST_STAGE, STAGES, sessionsToNextStage, type Growth } from './domain/growth'
 import { FIRST_SPECIES, species, stageNames } from './domain/species'
-import { plantImages, groundImage } from './images'
+import { plantImage, groundImage } from './images'
 import css from './GrowthScreen.module.css'
 import note from './ui/GrowthNote.module.css'
+import { ColorPicker } from './ui/ColorPicker'
 import { PlantView } from './ui/PlantView'
 import { SpeciesPicker } from './ui/SpeciesPicker'
 
@@ -23,7 +25,7 @@ function GardenLink({ garden }: { garden: Plant[] }) {
   const last = garden[0]
   return (
     <Link to="/jardin" className={note.note}>
-      <img src={last ? plantImages[last.species] : groundImage} alt="" width={400} height={400} />
+      <img src={last ? plantImage(last.species, last.color) : groundImage} alt="" width={400} height={400} />
       <span>
         <strong>Ir al jardín</strong>
         <span>{last ? plural(garden.length, 'planta', 'plantas') : 'Aún sin plantas'}</span>
@@ -48,29 +50,52 @@ function GoalPrompt({ weekStart, text }: { weekStart: Cultivation['weekStart']; 
 
 function Choosing({ cultivation: { garden, completed, goal, weekStart } }: { cultivation: Cultivation }) {
   const [chosen, setChosen] = useState<SpeciesId>(SPECIES_IDS[0])
+  const [colorId, setColor] = useState(plantColors[chosen][0].id)
+  const [confirming, setConfirming] = useState(false)
   const { name, about, weeks } = species[chosen]
+  const color = plantColor(chosen, colorId)
+  const choose = (id: SpeciesId) => {
+    setChosen(id)
+    setColor(plantColors[id][0].id)
+  }
   return (
     <Screen
       tone="white"
       title="Cultivo"
       subtitle={garden.length > 0 ? 'Elige otra planta cuando te apetezca.' : 'Elige tu primera planta.'}
     >
-      <PlantView species={chosen} size={LAST_STAGE} label={`${name} florecida, en 3D`} />
+      <PlantView species={chosen} color={color.id} size={LAST_STAGE} label={`${name} florecida en 3D, color: ${color.name.toLowerCase()}`} />
       <div className={css.caption}>
         <h2>{name}</h2>
         <p>
           {about}. Florece con {plural(weeks, 'semana', 'semanas')} de objetivo cumplido, seguidas o no.
         </p>
       </div>
-      <SpeciesPicker value={chosen} completed={completed} onChange={setChosen} />
+      <SpeciesPicker value={chosen} completed={completed} onChange={choose} />
+      <section className={css.color}>
+        <h2>Color</h2>
+        <p>Se nota desde el brote, y del todo al florecer.</p>
+        <ColorPicker species={chosen} value={color.id} onChange={setColor} />
+      </section>
       {goal === null ? (
         <GoalPrompt weekStart={weekStart} text="Tu planta crece al cumplir tu objetivo. Dime primero cuántos días quieres entrenar." />
       ) : (
-        <Button block size="large" onClick={() => void plantSeed(chosen).catch(failed)}>
+        <Button block size="large" onClick={() => setConfirming(true)}>
           Plantar {name.toLowerCase()}
         </Button>
       )}
       <GardenLink garden={garden} />
+      <ConfirmDialog
+        open={confirming}
+        title={`¿Plantar ${name.toLowerCase()}?`}
+        message={`Color: ${color.name.toLowerCase()}. La planta y el color no se podrán cambiar hasta que la completes y plantes otra.`}
+        confirmLabel="Plantar"
+        onConfirm={() => {
+          setConfirming(false)
+          void plantSeed(chosen, color.id).catch(failed)
+        }}
+        onCancel={() => setConfirming(false)}
+      />
     </Screen>
   )
 }
@@ -104,7 +129,6 @@ function Growing({ cultivation }: { cultivation: Cultivation & { current: { plan
   const { plant, growth } = current
   const { name } = species[plant.species]
   const navigate = useNavigate()
-  const [changing, setChanging] = useState(false)
   const done = growth.completedOn
   const unlocked = plant.completedOn ? SPECIES_IDS[FIRST_SPECIES + completed - 1] : undefined
 
@@ -123,6 +147,7 @@ function Growing({ cultivation }: { cultivation: Cultivation & { current: { plan
       <PlantView
         key={plant.id}
         species={plant.species}
+        color={plant.color}
         size={growth.size}
         from={Math.min(plant.seen, growth.size)}
         label={`${name} en 3D, fase: ${stageNames[growth.stage]}`}
@@ -161,30 +186,10 @@ function Growing({ cultivation }: { cultivation: Cultivation & { current: { plan
             <p>Cada sesión la hace crecer hasta cumplir tu objetivo de la semana. Si descansas, te espera tal como está.</p>
           </section>
           {goal === null && <GoalPrompt weekStart={weekStart} text="Sin objetivo semanal, tu planta no puede crecer." />}
-          <Button variant="soft" onClick={() => setChanging(true)}>
-            Cambiar de planta
-          </Button>
-          <ChangeSheet open={changing} plant={plant} completed={completed} onClose={() => setChanging(false)} />
         </>
       )}
       <GardenLink garden={garden} />
     </Screen>
-  )
-}
-
-function ChangeSheet({ open, plant, completed, onClose }: { open: boolean; plant: Plant; completed: number; onClose: () => void }) {
-  return (
-    <Sheet open={open} onClose={onClose} title="Cambiar de planta">
-      <p className={css.soft}>Las semanas que llevas también cuentan para la nueva.</p>
-      <SpeciesPicker
-        value={plant.species}
-        completed={completed}
-        onChange={(id) => {
-          if (id === plant.species) onClose()
-          else void changeSpecies(plant.id, id).then(onClose, failed)
-        }}
-      />
-    </Sheet>
   )
 }
 

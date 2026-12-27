@@ -57,10 +57,11 @@ export function ActivityScreen({ routine: saved, plan: savedPlan }: { routine: R
   }
 
   return (
-    <Tinted tint={routine.tint ?? activities[plan.kind].tint}>
+    <Tinted tint={routine.tint ?? null}>
       <Screen
         title={routine.name}
-        subtitle="Cuando la termines, apúntala desde Inicio. Contará como una sesión."
+        rename={editor.rename}
+        subtitle="Los días que la planifiques, Inicio te preguntará si la has hecho. Cuenta como una sesión."
         back="/entrenamientos"
         action={
           <IconButton label="Opciones de la actividad" onClick={() => setOptions(true)}>

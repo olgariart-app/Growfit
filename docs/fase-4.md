@@ -3,6 +3,7 @@
 ## Qué funciona
 
 - **Elegir planta:** seis especies. Tres están disponibles desde el principio y cada planta completada desbloquea la siguiente. Las bloqueadas se ven como siluetas y dicen qué piden.
+- **Color (0.18.0):** cuatro por especie (`growth/domain/colors.ts`). Tiñe la yema, el tallo y las hojas desde el brote, y los pétalos al florecer.
 - **Crecer:** empieza como tierra vacía y pasa por brote, pequeña, en desarrollo, adulta y florecida. Al abrir Cultivo se ve crecer desde la última vez que se miró.
 - **Completar:** la planta espera en Cultivo hasta que se lleva al jardín. Entonces se puede plantar otra.
 - **Jardín:** colección con las plantas completadas. Al tocar una se ve en 3D. Colocarlas en una parcela llega en la fase 5.
@@ -13,7 +14,7 @@
 - Cada sesión suma `1 / objetivo` de su semana hasta cumplirlo. Entrenar más no la acelera y descansar no la hace retroceder.
 - Las semanas que pide cada especie están en `growth/domain/species.ts`. Se copian al plantar: cambiarlas no afecta a plantas empezadas.
 - El crecimiento se calcula desde las sesiones. Borrar una sesión lo reduce, salvo que la planta ya esté completada.
-- Cambiar de planta conserva las semanas acumuladas.
+- La especie y el color se confirman al plantar y no se cambian después. Una planta sin color guardado es la original.
 - Sin objetivo semanal no crece; la pantalla pide elegirlo.
 
 ## Código
@@ -21,7 +22,7 @@
 - `growth/domain`: reglas, sin interfaz. `growth/data.ts`: lectura y cambios (tabla `plants`, versión 6 de la base).
 - `growth/plant3d`: modelos hechos por código con Three.js. Solo depende de `three` y se carga con `import()`.
 - `growth/ui/PlantView.tsx`: une la escena con React. Suelta el lienzo al salir, porque Safari limita cuántos puede haber.
-- `growth/images`: los mismos modelos como imagen, para tarjetas y siluetas.
+- `growth/images`: los mismos modelos como imagen, para tarjetas y siluetas. Al cambiar un modelo o un color: `npm run images:plants`.
 
 ## Comprobaciones
 

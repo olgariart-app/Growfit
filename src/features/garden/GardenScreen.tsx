@@ -7,7 +7,7 @@ import { Screen, Sheet } from '@/design'
 import { useCultivation } from '@/features/growth/data'
 import { LAST_STAGE } from '@/features/growth/domain/growth'
 import { species } from '@/features/growth/domain/species'
-import { plantImages } from '@/features/growth/images'
+import { plantImage } from '@/features/growth/images'
 import { PlantView } from '@/features/growth/ui/PlantView'
 import { FeaturePreview, type PlannedFeature } from '@/features/shared/FeaturePreview'
 import css from './GardenScreen.module.css'
@@ -38,7 +38,7 @@ function PlantSheet({ plant, onClose }: { plant: Plant | null; onClose: () => vo
     <Sheet open={plant !== null} onClose={onClose} title={name ?? ''}>
       {last && (
         <>
-          <PlantView compact species={last.species} size={LAST_STAGE} label={`${name} florecida, en 3D`} />
+          <PlantView compact species={last.species} color={last.color} size={LAST_STAGE} label={`${name} florecida, en 3D`} />
           <p className={css.facts}>
             Plantada el {formatDayInText(fromDayKey(last.plantedOn))}
             {last.completedOn && ` y completada el ${formatDayInText(fromDayKey(last.completedOn))}`}. Gírala con el dedo.
@@ -78,7 +78,7 @@ export function GardenScreen() {
           {garden.map((plant) => (
             <li key={plant.id}>
               <button type="button" className={css.card} onClick={() => setOpen(plant)}>
-                <img src={plantImages[plant.species]} alt="" width={400} height={400} />
+                <img src={plantImage(plant.species, plant.color)} alt="" width={400} height={400} />
                 <strong>{species[plant.species].name}</strong>
                 {plant.completedOn && <span>{formatDay(fromDayKey(plant.completedOn))}</span>}
               </button>
@@ -92,7 +92,7 @@ export function GardenScreen() {
           <ul>
             {missing.map((id) => (
               <li key={id}>
-                <img src={plantImages[id]} alt="" width={400} height={400} />
+                <img src={plantImage(id)} alt="" width={400} height={400} />
                 <span>{species[id].name}</span>
               </li>
             ))}

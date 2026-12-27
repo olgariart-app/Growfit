@@ -1,16 +1,6 @@
 import { CatmullRomCurve3, Vector3, type BufferGeometry } from 'three'
+import type { SpeciesId } from '@/core/db/schema'
 import { blade, dome, tube, type BladeShape, type Tones } from './shapes'
-
-export type SpeciesId = 'gazania' | 'cosmos' | 'tulip' | 'lavender' | 'clusia' | 'echeveria'
-
-export const SPECIES: { id: SpeciesId; name: string }[] = [
-  { id: 'gazania', name: 'Gazania' },
-  { id: 'cosmos', name: 'Cosmos' },
-  { id: 'tulip', name: 'Tulipán' },
-  { id: 'lavender', name: 'Lavanda' },
-  { id: 'clusia', name: 'Clusia' },
-  { id: 'echeveria', name: 'Echeveria' },
-]
 
 export type Finish = 'leaf' | 'petal' | 'gloss'
 

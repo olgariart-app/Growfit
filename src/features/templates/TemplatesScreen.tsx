@@ -61,6 +61,11 @@ function RepsPicker({ value, onChange }: RepsPickerProps) {
     <div className={css.reps}>
       <span>Repeticiones por serie</span>
       <SegmentedControl<Reps> label="Repeticiones por serie" options={repsOptions} value={value} onChange={onChange} />
+      {value !== 'profile' && (
+        <small>
+          Te propondremos subir de peso al completar 12 en todas las series{value === '8' && ', o 10 dos sesiones seguidas'}.
+        </small>
+      )}
     </div>
   )
 }

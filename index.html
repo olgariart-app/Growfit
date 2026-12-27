@@ -8,7 +8,8 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
 
-    <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
+    <!-- iPhone. «default»: iOS pinta la barra de estado del color de la app y elige la hora en blanco o en negro.
+         «black-translucent» deja un velo borroso desde iOS 26.1 (WebKit 301994). -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Growfit" />
@@ -21,17 +22,12 @@
       try {
         const saved = localStorage.getItem('growfit-theme')
         const dark = saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        // Color de la barra de estado de cada paleta, en claro y en oscuro (--ground-top).
-        const tops = {
-          salvia: ['#ffffff', '#21331d'],
-          lavanda: ['#ffffff', '#322841'],
-          melocoton: ['#ffffff', '#402719'],
-        }
+        const palettes = ['salvia', 'lavanda', 'melocoton']
         const chosen = localStorage.getItem('growfit-palette')
-        const palette = chosen in tops ? chosen : 'salvia'
+        const palette = palettes.includes(chosen) ? chosen : 'salvia'
         document.documentElement.dataset.palette = palette
         if (dark) document.documentElement.dataset.theme = 'dark'
-        document.querySelector('meta[name="theme-color"]').content = tops[palette][dark ? 1 : 0]
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff'
       } catch {}
     </script>
 
@@ -41,13 +37,8 @@
         background: #ffffff;
       }
       html[data-theme='dark'] {
-        background: #10160e;
-      }
-      html[data-theme='dark'][data-palette='lavanda'] {
-        background: #14121b;
-      }
-      html[data-theme='dark'][data-palette='melocoton'] {
-        background: #1b110f;
+        color-scheme: dark;
+        background: #000000;
       }
       #splash {
         position: fixed;

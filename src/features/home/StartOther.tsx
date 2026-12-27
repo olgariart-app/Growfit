@@ -33,8 +33,13 @@ export function StartOther({ routines, today, exercises, now }: StartOtherProps)
   return (
     <>
       <button type="button" className={css.other} onClick={() => setOpen(true)}>
-        <Lightning size={20} weight="fill" aria-hidden="true" />
-        <span>{today ? 'Entrenar otra cosa' : 'Entrenar ahora'}</span>
+        <IconTile tone="second">
+          <Lightning size={22} weight="fill" />
+        </IconTile>
+        <span>
+          <strong>{today ? 'Entrenar otra cosa' : 'Entrenar ahora'}</strong>
+          <span>Otra rutina, un entreno libre o una actividad</span>
+        </span>
         <CaretRight size={18} weight="bold" aria-hidden="true" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="¿Qué entrenas hoy?">

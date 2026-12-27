@@ -233,6 +233,8 @@ export interface Routine extends Example {
 export interface DayPlan {
   day: string
   routineId: string | null
+  /** La actividad que tocaba, si se ha dicho que no se hizo. El día cuenta como descanso. */
+  skippedId?: string
 }
 
 /** Plan semanal: una rutina por día. 0 es domingo, como en Date.getDay(). */
@@ -286,6 +288,8 @@ export interface SessionExercise {
   comment?: string
   /** Cuántas repeticiones más habría podido hacer en la última serie. 4 significa «4 o más». */
   repsInReserve?: number
+  /** Qué se respondió a la recomendación de peso de ese día. */
+  advice?: 'accepted' | 'ignored'
 }
 
 export interface RestTimer {
@@ -321,6 +325,8 @@ export interface Plant extends Example {
   plantedOn: string
   /** Semanas de objetivo cumplido que pide. Se copia de la especie: cambiarla no altera plantas empezadas. */
   weeks: number
+  /** Variante de color, elegida al plantar. Sin ella, la original de la especie. */
+  color?: string
   /** Sesiones del mismo día que ya hicieron crecer a la planta anterior. */
   spent: string[]
   /** Hasta dónde se ha visto crecer, de 0 a 5. Al abrir Cultivo, la animación sigue desde aquí. */

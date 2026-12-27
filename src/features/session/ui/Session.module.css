@@ -110,9 +110,34 @@
   color: var(--ink-soft);
 }
 
-.advice-up {
-  color: var(--accent-ink);
+.advice > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.advice strong {
+  color: var(--ink);
   font-weight: 600;
+}
+
+/* Cuando pide una respuesta, es una tarjeta. */
+.adviceCard {
+  padding: 14px var(--s4);
+  border-radius: 24px;
+  background: var(--fill-tint);
+  color: var(--ink);
+}
+
+.adviceCard svg {
+  color: var(--accent-ink);
+}
+
+.adviceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
 }
 
 .comment {

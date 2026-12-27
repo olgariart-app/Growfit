@@ -1,11 +1,21 @@
 .screen {
   position: absolute;
+  --top-row: max(calc(var(--safe-top) + 6px), 14px);
+
   inset: 0;
   background: var(--ground-light);
 }
 
+:root[data-theme='dark'] .screen {
+  background: var(--top-fade), var(--ground-light);
+}
+
 .white {
   background: var(--white-ground);
+}
+
+:root[data-theme='dark'] .white {
+  background: var(--top-fade), var(--white-ground);
 }
 
 .scroller {
@@ -14,6 +24,16 @@
   overflow-x: hidden;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+.belowTop {
+  position: absolute;
+  inset: calc(var(--top-row) + 54px) 0 0;
+  height: auto;
+}
+
+.belowTop > .content {
+  padding-top: var(--s3);
 }
 
 .content {
@@ -29,7 +49,7 @@
 }
 
 .pushed {
-  padding-top: calc(var(--safe-top) + 70px);
+  padding-top: calc(var(--top-row) + 64px);
   padding-bottom: calc(var(--safe-bottom) + var(--s10));
 }
 
@@ -41,6 +61,7 @@
 
 .titles {
   flex: 1;
+  min-width: 0;
 }
 
 .header h1 {
@@ -64,14 +85,14 @@
 .back {
   position: absolute;
   z-index: 11;
-  top: calc(var(--safe-top) + 6px);
+  top: var(--top-row);
   left: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
 }
 
 .top {
   position: absolute;
   z-index: 11;
-  top: calc(var(--safe-top) + 6px);
+  top: var(--top-row);
   left: 0;
   right: 0;
   display: flex;
@@ -86,38 +107,6 @@
 
 .top > * {
   pointer-events: auto;
-}
-
-.bar {
-  position: absolute;
-  z-index: 10;
-  inset: 0 0 auto;
-  display: grid;
-  place-items: center;
-  height: calc(var(--safe-top) + 56px);
-  padding-top: var(--safe-top);
-  background: var(--bar);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 1px 0 var(--line);
-  font-size: var(--text-heading);
-  font-weight: 650;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--t-base) var(--ease-out);
-}
-
-.bar span {
-  transform: translateY(6px);
-  transition: transform var(--t-base) var(--ease-out);
-}
-
-.barVisible {
-  opacity: 1;
-}
-
-.barVisible span {
-  transform: none;
 }
 
 .withFooter {

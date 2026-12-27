@@ -85,8 +85,8 @@ describe('semillas', () => {
   it('la sesión que completa una planta no hace crecer a la siguiente', () => {
     const now = new Date(2026, 0, 23, 12)
     const done = plant({ completedOn: '2026-01-23' })
-    expect(newPlant('n', 'cosmos', 4, now, [done], [session('2026-01-23')]).spent).toEqual(['2026-01-23'])
-    expect(newPlant('n', 'cosmos', 4, now, [], [session('2026-01-23')]).spent).toEqual([])
+    expect(newPlant('n', 'cosmos', 'coral', 4, now, [done], [session('2026-01-23')]).spent).toEqual(['2026-01-23'])
+    expect(newPlant('n', 'cosmos', 'coral', 4, now, [], [session('2026-01-23')]).spent).toEqual([])
   })
 
   it('cada planta completada desbloquea una especie', () => {

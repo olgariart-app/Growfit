@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { SpeciesId } from '@/core/db/schema'
 import { cx } from '@/design'
 import { LAST_STAGE } from '../domain/growth'
-import { plantImages, groundImage } from '../images'
+import { plantImage, groundImage } from '../images'
 import type { GrowthScene } from '../plant3d'
 import css from './PlantView.module.css'
 
 interface PlantViewProps {
   species: SpeciesId
+  color?: string
   /** De 0 (semilla) a 5 (florecida), con decimales. */
   size: number
   /** Desde dónde empieza a crecer al aparecer. */
@@ -21,16 +22,16 @@ interface PlantViewProps {
 const isDark = () => document.documentElement.dataset.theme === 'dark'
 
 /** La planta en 3D. Three.js se descarga aquí, la primera vez que hace falta. */
-export function PlantView({ species, size, from = size, label, compact, onGrown }: PlantViewProps) {
+export function PlantView({ species, color, size, from = size, label, compact, onGrown }: PlantViewProps) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<GrowthScene | null>(null)
   const still = useReducedMotion() ?? false
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   // iOS puede retirar los gráficos a una app en segundo plano: al volver, se monta otra vez.
   const [attempt, setAttempt] = useState(0)
-  const latest = useRef({ species, size, from, onGrown })
+  const latest = useRef({ species, color, size, from, onGrown })
   useEffect(() => {
-    latest.current = { species, size, from, onGrown }
+    latest.current = { species, color, size, from, onGrown }
   })
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export function PlantView({ species, size, from = size, label, compact, onGrown 
       .then(({ createGrowthScene }) => {
         if (closed) return
         const { from: start, ...now } = latest.current
-        scene.current = createGrowthScene(canvas, { species: now.species, stage: start, dark: isDark(), still })
+        scene.current = createGrowthScene(canvas, { species: now.species, color: now.color, stage: start, dark: isDark(), still })
         resizer.observe(canvas)
         theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
         setState('ready')
@@ -74,23 +75,23 @@ export function PlantView({ species, size, from = size, label, compact, onGrown 
     }
   }, [still, attempt])
 
-  const shown = useRef({ species, size })
+  const shown = useRef({ species, color, size })
   useEffect(() => {
     const before = shown.current
-    shown.current = { species, size }
-    if (before.species !== species) scene.current?.setSpecies(species, size)
+    shown.current = { species, color, size }
+    if (before.species !== species || before.color !== color) scene.current?.setSpecies(species, color, size)
     else if (before.size !== size) {
       scene.current?.growTo(size)
       if (scene.current) latest.current.onGrown?.()
     }
-  }, [species, size])
+  }, [species, color, size])
 
   return (
     <div className={cx(css.view, compact && css.compact)} role="img" aria-label={label}>
       <div ref={host} className={cx(css.host, state === 'ready' && css.ready)} />
       {state === 'failed' && (
         <div className={css.fallback}>
-          <img src={size >= LAST_STAGE ? plantImages[species] : groundImage} alt="" width={400} height={400} />
+          <img src={size >= LAST_STAGE ? plantImage(species, color) : groundImage} alt="" width={400} height={400} />
           <p>Este dispositivo no ha podido mostrar la planta en 3D.</p>
         </div>
       )}

@@ -3,7 +3,7 @@ import { SPECIES_IDS, type SpeciesId } from '@/core/db/schema'
 import { plural } from '@/core/lib/labels'
 import { cx } from '@/design'
 import { plantsToUnlock, species, unlockedSpecies } from '../domain/species'
-import { plantImages } from '../images'
+import { plantImage } from '../images'
 import css from './SpeciesPicker.module.css'
 
 interface SpeciesPickerProps {
@@ -20,7 +20,7 @@ export function SpeciesPicker({ value, completed, onChange }: SpeciesPickerProps
     <ul className={css.grid} aria-label="Plantas">
       {SPECIES_IDS.map((id) => {
         const { name, weeks } = species[id]
-        const image = <img src={plantImages[id]} alt="" width={400} height={400} />
+        const image = <img src={plantImage(id)} alt="" width={400} height={400} />
         if (!unlocked.includes(id)) {
           return (
             <li key={id} className={cx(css.card, css.locked)}>

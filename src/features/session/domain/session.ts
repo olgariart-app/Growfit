@@ -5,38 +5,36 @@ import type {
   Session,
   SessionExercise,
   SetRecord,
-  TrainingProfile,
   WeightUnit,
 } from '@/core/db/schema'
 import { toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
 import { roundWeight } from '@/core/lib/units'
 import { effectiveSets, exerciseHistory, type PastExercise } from './history'
-import { suggestWeight } from './suggest'
 
 const WARMUP_SHARES = [[], [0.5], [0.4, 0.7], [0.4, 0.6, 0.8]]
 
 interface Context {
   history: PastExercise[]
-  profile: TrainingProfile
   unit: WeightUnit
 }
 
-/** Prepara las series de hoy con lo último que se hizo, para que baste con confirmarlas. */
+/**
+ * Prepara las series de hoy con lo último que se hizo, para que baste con confirmarlas. El peso nunca cambia solo:
+ * lo que convenga cambiar se recomienda aparte (`suggestWeight`).
+ */
 export function planExercise(exercise: Exercise, item: RoutineExercise, context: Context): SessionExercise {
-  const { history, profile, unit } = context
+  const { history, unit } = context
   const last = history[0] ? effectiveSets(history[0].exercise) : []
-  const suggestion = profile.suggestWeights ? suggestWeight(history, item, exercise.equipment, unit) : null
   const weighted = exercise.measure === 'load' || exercise.measure === 'assisted'
 
   const sets = Array.from({ length: item.sets }, (_, index): SetRecord => {
     const before = last[index] ?? last.at(-1)
-    const weightKg = !weighted ? 0 : (suggestion?.weightKg ?? before?.weightKg ?? item.weightKg)
-    const sameWeight = before && (!weighted || before.weightKg === weightKg)
+    const weightKg = !weighted ? 0 : (before?.weightKg ?? item.weightKg)
     return {
       kind: 'normal',
       weightKg,
-      reps: item.seconds > 0 ? 0 : sameWeight ? before.reps : item.repsMin,
+      reps: item.seconds > 0 ? 0 : (before?.reps ?? item.repsMin),
       ...(item.seconds > 0 && { seconds: before?.seconds ?? item.seconds }),
       ...(exercise.measure === 'cardio' && { meters: before?.meters ?? 0 }),
       done: false,
@@ -80,7 +78,6 @@ export function buildSession(
   routine: Routine | null,
   exercises: Map<string, Exercise>,
   sessions: Session[],
-  profile: TrainingProfile,
   unit: WeightUnit,
   now: Date,
 ): Session {
@@ -96,7 +93,7 @@ export function buildSession(
       const exercise = exercises.get(item.exerciseId)
       if (!exercise) return []
       const history = exerciseHistory(sessions, exercise.id, { id, startedAt })
-      return [planExercise(exercise, item, { history, profile, unit })]
+      return [planExercise(exercise, item, { history, unit })]
     }),
   }
 }
@@ -125,13 +122,11 @@ export function buildPastSession(
   minutes: number,
   exercises: Map<string, Exercise>,
   sessions: Session[],
-  profile: TrainingProfile,
   unit: WeightUnit,
   now: Date,
 ): Session {
   const times = timesOn(day, minutes, now)
-  // Sin sugerencias: se apunta lo que se hizo, no lo que convendría hacer.
-  const session = buildSession(routine, exercises, sessions, { ...profile, suggestWeights: false }, unit, new Date(times.startedAt))
+  const session = buildSession(routine, exercises, sessions, unit, new Date(times.startedAt))
   return { ...session, ...times, day, title: routine?.name ?? 'Entrenamiento', exercises: session.exercises.map(allDone) }
 }
 

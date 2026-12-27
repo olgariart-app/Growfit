@@ -1,7 +1,7 @@
 import type { DayPlan, Routine, ScheduleDay, Session } from '@/core/db/schema'
 import { addDays, toDayKey } from '@/core/lib/dates'
 
-interface Plan {
+export interface Plan {
   schedule: ScheduleDay[]
   dayPlans: DayPlan[]
 }

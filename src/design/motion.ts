@@ -16,7 +16,7 @@ export const spring = {
 } satisfies Record<string, Transition>
 
 export const timing = {
-  tab: { duration: 0.26, ease: ease.out },
+  tab: { duration: 0.3, ease: ease.out },
   push: { duration: 0.42, ease: ease.out },
   close: { duration: 0.2, ease: ease.in },
   expand: { duration: 0.34, ease: ease.out },

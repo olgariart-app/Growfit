@@ -1,12 +1,10 @@
 /* Semana */
-.week,
-.calendar {
+.week {
   display: grid;
   gap: var(--s2);
 }
 
 .week > header,
-.calendar > header,
 .exercises > header {
   display: flex;
   align-items: center;
@@ -16,7 +14,6 @@
 }
 
 .week h2,
-.calendar h2,
 .exercises h2 {
   font-size: 1.125rem;
   font-weight: 700;
@@ -126,40 +123,88 @@
     0 18px 34px -12px rgb(var(--shade-rgb) / 0.32);
 }
 
-/* La tarjeta y el botón de debajo forman una sola pieza en dos partes. */
-.start {
-  display: grid;
-  gap: 4px;
-}
-
-.today:not(:last-child) {
-  border-radius: 28px 28px 10px 10px;
-}
-
 .other {
   display: flex;
   align-items: center;
   gap: var(--s3);
-  min-height: 60px;
-  padding: 0 var(--s5);
-  border-radius: 10px 10px 28px 28px;
-  background: var(--fill-accent);
-  color: var(--on-accent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 18px 34px -12px rgb(var(--shade-rgb) / 0.4);
-  font-size: var(--text-heading);
-  font-weight: 650;
+  min-height: 72px;
+  padding: 10px var(--s4) 10px 12px;
+  border-radius: 24px;
+  background: var(--fill-card);
+  box-shadow: var(--e2);
   text-align: left;
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-.other span {
+.other > span:nth-child(2) {
+  display: grid;
   flex: 1;
+  min-width: 0;
+}
+
+.other strong {
+  font-weight: 650;
+}
+
+.other strong + span {
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  line-height: 1.35;
 }
 
 .other:active {
   transform: scale(0.98);
+}
+
+/* Actividad planificada: primero se pregunta si se ha hecho. */
+.check {
+  display: grid;
+  gap: var(--s4);
+  padding: 16px 18px 18px;
+  border-radius: 28px;
+  background: var(--fill-card);
+  box-shadow: var(--e2);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.answers button {
+  padding: 0 var(--s2);
+}
+
+.checkInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.checkInfo > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 17px;
+  background: var(--routine);
+  color: var(--routine-ink);
+}
+
+.checkInfo > span:last-child {
+  display: grid;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.checkInfo h2 {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .mark {
@@ -265,28 +310,4 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.calendar {
-  gap: var(--s3);
-}
-
-.calendar > header span {
-  color: var(--ink-soft);
-}
-
-.month {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: -8px 0 var(--s2);
-}
-
-.month button {
-  background: none;
-  box-shadow: none;
-}
-
-.month h3 {
-  font-size: 1.1875rem;
 }

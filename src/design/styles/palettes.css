@@ -5,7 +5,7 @@
  * Los rellenos son pastel y llevan texto oscuro: encima va --on-accent, nunca blanco.
  * --accent sirve para bordes, anillos y gráficas; para texto, --accent-ink (4,5:1 sobre --ground).
  * En claro, todos los fondos son blancos y el color queda para las piezas: --e1 y --e2 llevan un borde fino para que se distingan.
- * «-top» es el color de la barra de estado. --fill-hero es la pieza que lleva la acción principal.
+ * «-top» es el color de la barra de estado: en oscuro, siempre negro. --fill-hero es la pieza que lleva la acción principal.
  *
  * Para añadir o cambiar una paleta: este archivo, `PALETTES` en schema.ts, su nombre en labels.ts,
  * sus colores del PDF en report/colors.ts y el arranque en index.html.
@@ -24,7 +24,6 @@
   --line: rgb(66 103 58 / 0.14);
   --press: rgb(66 103 58 / 0.08);
   --scrim: rgb(23 35 21 / 0.42);
-  --bar: rgb(255 255 255 / 0.86);
   --menu: rgb(252 252 255 / 0.95);
   --accent: #68985d;
   --accent-ink: #355b2c;
@@ -78,7 +77,6 @@
   --line: rgb(255 255 255 / 0.1);
   --press: rgb(255 255 255 / 0.07);
   --scrim: rgb(0 0 0 / 0.6);
-  --bar: rgb(17 27 15 / 0.84);
   --menu: rgb(41 55 38 / 0.96);
   --accent: #9fcc95;
   --accent-ink: #bbe1b2;
@@ -93,9 +91,9 @@
   --fill-white-card: linear-gradient(#293626, #1f2b1d);
   --fill-tint: linear-gradient(160deg, #364831, #39402c);
   --fill-dark: linear-gradient(160deg, #3c5536, #253621);
-  --ground-top: #21331d;
+  --ground-top: #000000;
   --ground-light: radial-gradient(420px 320px at 100% 0%, #324a2d, transparent 70%), radial-gradient(420px 380px at 0% 45%, #2e361f, transparent 70%), radial-gradient(380px 320px at 90% 95%, #243620, transparent 70%), #10160e;
-  --white-top: #121b10;
+  --white-top: #000000;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #273624, transparent), #111a10;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
@@ -119,7 +117,6 @@
   --line: rgb(101 80 130 / 0.14);
   --press: rgb(101 80 130 / 0.08);
   --scrim: rgb(31 29 45 / 0.42);
-  --bar: rgb(255 255 255 / 0.86);
   --menu: rgb(252 252 255 / 0.95);
   --accent: #947abc;
   --accent-ink: #594476;
@@ -173,7 +170,6 @@
   --line: rgb(255 255 255 / 0.1);
   --press: rgb(255 255 255 / 0.07);
   --scrim: rgb(0 0 0 / 0.6);
-  --bar: rgb(23 22 35 / 0.84);
   --menu: rgb(50 48 67 / 0.96);
   --accent: #c8b0ef;
   --accent-ink: #ddc9fe;
@@ -188,9 +184,9 @@
   --fill-white-card: linear-gradient(#312f41, #272535);
   --fill-tint: linear-gradient(160deg, #473d57, #2c404e);
   --fill-dark: linear-gradient(160deg, #4c476a, #302d46);
-  --ground-top: #322841;
+  --ground-top: #000000;
   --ground-light: radial-gradient(420px 320px at 100% 0%, #483b5b, transparent 70%), radial-gradient(420px 380px at 0% 45%, #1f3645, transparent 70%), radial-gradient(380px 320px at 90% 95%, #342b43, transparent 70%), #14121b;
-  --white-top: #181622;
+  --white-top: #000000;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #312e43, transparent), #171521;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
@@ -214,7 +210,6 @@
   --line: rgb(129 77 49 / 0.14);
   --press: rgb(129 77 49 / 0.08);
   --scrim: rgb(44 26 23 / 0.42);
-  --bar: rgb(255 255 255 / 0.86);
   --menu: rgb(252 252 255 / 0.95);
   --accent: #ba7652;
   --accent-ink: #754023;
@@ -268,7 +263,6 @@
   --line: rgb(255 255 255 / 0.1);
   --press: rgb(255 255 255 / 0.07);
   --scrim: rgb(0 0 0 / 0.6);
-  --bar: rgb(34 19 17 / 0.84);
   --menu: rgb(66 44 40 / 0.96);
   --accent: #eeac8b;
   --accent-ink: #fec6aa;
@@ -283,9 +277,9 @@
   --fill-white-card: linear-gradient(#412b28, #34211e);
   --fill-tint: linear-gradient(160deg, #563b2d, #4d363b);
   --fill-dark: linear-gradient(160deg, #69403a, #442823);
-  --ground-top: #402719;
+  --ground-top: #000000;
   --ground-light: radial-gradient(420px 320px at 100% 0%, #5a3928, transparent 70%), radial-gradient(420px 380px at 0% 45%, #442a30, transparent 70%), radial-gradient(380px 320px at 90% 95%, #43291c, transparent 70%), #1b110f;
-  --white-top: #221412;
+  --white-top: #000000;
   --white-ground: radial-gradient(360px 300px at 50% 300px, #422a26, transparent), #201311;
   --rim-top: rgb(255 255 255 / 0.1);
   --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);

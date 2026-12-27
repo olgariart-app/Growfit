@@ -12,6 +12,7 @@ import { LibraryScreen } from '@/features/exercises/LibraryScreen'
 import { GardenScreen } from '@/features/garden/GardenScreen'
 import { GrowthScreen } from '@/features/growth/GrowthScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
+import { BodyDataScreen } from '@/features/weight/BodyDataScreen'
 import { BodyWeightScreen } from '@/features/weight/BodyWeightScreen'
 import { ExerciseProgressScreen } from '@/features/progress/ExerciseProgressScreen'
 import { ProgressScreen } from '@/features/progress/ProgressScreen'
@@ -56,6 +57,7 @@ function Screens() {
         <Route path="/cultivo" element={<GrowthScreen />} />
         <Route path="/perfil" element={<ProfileScreen />} />
         <Route path="/perfil/apariencia" element={<AppearanceScreen />} />
+        <Route path="/perfil/cuerpo" element={<BodyDataScreen />} />
         <Route path="/perfil/datos" element={<DataScreen />} />
         <Route path="/perfil/entrenamiento" element={<TrainingProfileScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -68,6 +70,7 @@ function Shell() {
   return (
     <ErrorBoundary>
       <div className={css.app}>
+        <div className={css.status} aria-hidden="true" />
         <Screens />
         <TabBar />
         <UpdateBanner />

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { GrowfitDatabase } from '@/core/db/database'
-import { changeSpecies, moveToGarden, plantSeed, readCultivation, settlePlant } from './data'
+import { moveToGarden, plantSeed, readCultivation, settlePlant } from './data'
 
 let database: GrowfitDatabase
 beforeEach(() => {
@@ -13,8 +13,8 @@ const train = (day: string) =>
 
 it('de la semilla al jardín, y sigue completa aunque se borren sesiones', async () => {
   await database.goals.add({ effectiveFrom: '2026-01-05', sessionsPerWeek: 1 })
-  await plantSeed('gazania', new Date(2026, 0, 5), database)
-  await plantSeed('tulip', new Date(2026, 0, 5), database)
+  await plantSeed('gazania', 'orange', new Date(2026, 0, 5), database)
+  await plantSeed('tulip', 'mixed', new Date(2026, 0, 5), database)
   expect(await database.plants.count()).toBe(1)
 
   await train('2026-01-05')
@@ -35,13 +35,10 @@ it('de la semilla al jardín, y sigue completa aunque se borren sesiones', async
   expect(after.garden).toHaveLength(1)
 })
 
-it('cambiar de semilla conserva lo entrenado', async () => {
-  await database.goals.add({ effectiveFrom: '2026-01-05', sessionsPerWeek: 2 })
-  await plantSeed('gazania', new Date(2026, 0, 5), database)
-  await train('2026-01-06')
-  const plant = (await readCultivation(undefined, database)).current!.plant
-  await changeSpecies(plant.id, 'cosmos', database)
+it('guarda la variante elegida y la conserva hasta el jardín', async () => {
+  await plantSeed('tulip', 'yellow', new Date(2026, 0, 5), database)
   const { current } = await readCultivation(undefined, database)
-  expect(current!.plant).toMatchObject({ species: 'cosmos', weeks: 4 })
-  expect(current!.growth.weeks).toBeCloseTo(0.5)
+  expect(current!.plant).toMatchObject({ species: 'tulip', color: 'yellow' })
+  await moveToGarden(current!.plant.id, new Date(2026, 0, 6), database)
+  expect((await readCultivation(undefined, database)).garden[0]).toMatchObject({ species: 'tulip', color: 'yellow' })
 })

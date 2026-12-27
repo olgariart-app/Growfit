@@ -1,8 +1,9 @@
 import { db, type GrowfitDatabase } from '@/core/db/database'
-import type { ActivityKind, Session } from '@/core/db/schema'
+import type { ActivityKind, Routine, Session } from '@/core/db/schema'
 import { newId } from '@/core/lib/id'
 import { timesOn } from '@/features/session/domain/session'
 import { activityLog, type ActivityEntry } from './domain/activities'
+import { isLogged } from './domain/pending'
 
 interface LoggedActivity {
   kind: ActivityKind
@@ -28,6 +29,17 @@ export async function logActivity(
   }
   await database.sessions.add(session)
   return session.id
+}
+
+/** Con lo habitual, que después se puede corregir desde la sesión. Responder dos veces no la apunta dos veces. */
+export async function confirmActivity(routine: Routine, day: string, now = new Date(), database: GrowfitDatabase = db) {
+  const { activity } = routine
+  if (!activity) return
+  await database.transaction('rw', database.sessions, async () => {
+    if (isLogged(await database.sessions.where('day').equals(day).toArray(), day, routine)) return
+    const { kind, minutes, meters = 0 } = activity
+    await logActivity({ kind, title: routine.name, routineId: routine.id }, { day, minutes, meters, ascent: 0, note: '' }, now, database)
+  })
 }
 
 export async function updateActivity(id: string, entry: ActivityEntry, now = new Date(), database: GrowfitDatabase = db) {

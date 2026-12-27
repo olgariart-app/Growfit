@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TRAINING, type Routine, type Session, type SessionExercise } from '@/core/db/schema'
+import type { Routine, Session, SessionExercise } from '@/core/db/schema'
 import { CATALOG } from '@/features/exercises/domain/library'
 import { newRoutineExercise } from '@/features/routines/domain/routine'
 import { exerciseHistory, type PastExercise } from './history'
 import { buildPastSession, buildSession, finishTime, previousOfRoutine, sessionMinutes, sessionRecords, sessionVolume } from './session'
-import { suggestWeight } from './suggest'
+import { applySuggestion, suggestWeight, targetReps } from './suggest'
 
 const exercises = new Map(CATALOG.map((exercise) => [exercise.id, exercise]))
 const range = { sets: 3, repsMin: 8, repsMax: 10 }
@@ -24,31 +24,48 @@ const suggest = (...entries: SessionExercise[]) => suggestWeight(past(...entries
 
 describe('sugerencia de peso', () => {
   it('sin historial no sugiere nada', () => expect(suggest()).toBeNull())
-  it('sube cuando todas las series llegan al máximo', () =>
-    expect(suggest(entry(40, [10, 10, 10]))).toMatchObject({ change: 'up', weightKg: 42.5 }))
-  it('no sube si faltó una serie o una repetición', () => {
-    expect(suggest(entry(40, [10, 10]))?.change).toBe('same')
-    expect(suggest(entry(40, [10, 10, 9]))).toMatchObject({ change: 'same', weightKg: 40 })
+  it('sigue el ejemplo: 40 kg a 8, 9, 10 y 12, y después 45 kg a 8', () => {
+    const table = [8, 9, 10, 12].map((reps) => entry(40, [reps, reps, reps]))
+    const after = (count: number) => suggestWeight(past(...table.slice(0, count).reverse()), range, 'machine', 'kg')
+    expect([1, 2, 3].map((count) => after(count)?.change)).toEqual(['same', 'same', 'same'])
+    expect(after(4)).toMatchObject({ change: 'up', weightKg: 45, reason: 'Objetivo conseguido: puedes probar con 45 kg.' })
+    expect(suggestWeight(past(entry(45, [8, 8, 8]), ...table.reverse()), range, 'machine', 'kg')).toMatchObject({ change: 'same', weightKg: 45 })
+  })
+  it('con 10 en todas las series, sube si se repite dos sesiones con el mismo peso', () => {
+    expect(suggest(entry(40, [10, 10, 10]))?.change).toBe('same')
+    expect(suggest(entry(40, [10, 10, 11]), entry(40, [11, 10, 10]))).toMatchObject({ change: 'up', weightKg: 42.5 })
+    expect(suggest(entry(40, [10, 10, 10]), entry(37.5, [10, 10, 10]))?.change).toBe('same')
+  })
+  it('no se fía de una serie suelta ni de una sesión a medias', () => {
+    expect(suggest(entry(40, [12, 9, 8]))?.change).toBe('same')
+    expect(suggest(entry(40, [12, 12]))?.change).toBe('same')
   })
   it('no sube si la última serie fue al límite', () =>
-    expect(suggest(entry(40, [10, 10, 10], { repsInReserve: 0 }))).toMatchObject({ change: 'same', weightKg: 40 }))
+    expect(suggest(entry(40, [12, 12, 12], { repsInReserve: 0 }))).toMatchObject({ change: 'same', weightKg: 40 }))
   it('baja solo tras dos sesiones seguidas por debajo del rango', () => {
     expect(suggest(entry(40, [6, 6, 5]), entry(40, [9, 9, 9]))?.change).toBe('same')
     expect(suggest(entry(40, [6, 6, 5]), entry(40, [7, 6, 6]))).toMatchObject({ change: 'down', weightKg: 37.5 })
   })
   it('ignora el calentamiento y las series sin marcar', () => {
-    const mixed = entry(40, [10, 10, 10])
+    const mixed = entry(40, [12, 12, 12])
     mixed.sets.unshift({ kind: 'warmup', weightKg: 60, reps: 3, done: true })
     mixed.sets.push({ kind: 'normal', weightKg: 80, reps: 1, done: false })
     expect(suggest(mixed)?.weightKg).toBe(42.5)
   })
   it('en la máquina asistida progresar es quitar ayuda', () => {
-    const history = past(entry(30, [10, 10, 10], { measure: 'assisted' }))
+    const history = past(entry(30, [12, 12, 12], { measure: 'assisted' }))
     expect(suggestWeight(history, range, 'machine', 'kg')?.weightKg).toBe(25)
   })
   it('en libras salta de 5 en 5', () => {
-    const next = suggestWeight(past(entry(100 / 2.20462262, [10, 10, 10])), range, 'barbell', 'lb')
+    const next = suggestWeight(past(entry(100 / 2.20462262, [12, 12, 12])), range, 'barbell', 'lb')
     expect((next?.weightKg ?? 0) * 2.20462262).toBeCloseTo(105)
+  })
+  it('respeta la fuerza, la resistencia y las rutinas a 12', () => {
+    const at = (repsMin: number, repsMax: number, reps: number, times = 1) =>
+      suggestWeight(past(...Array.from({ length: times }, () => entry(40, [reps, reps, reps]))), { sets: 3, repsMin, repsMax }, 'barbell', 'kg')?.change
+    expect([at(4, 6, 5), at(4, 6, 6), at(15, 20, 12, 2), at(15, 20, 20)]).toEqual(['same', 'up', 'down', 'up'])
+    expect([at(12, 12, 10, 2), at(12, 12, 12)]).toEqual(['same', 'up'])
+    expect([targetReps({ repsMin: 8, repsMax: 8 }, true), targetReps({ repsMin: 12, repsMax: 12 }, true), targetReps({ repsMin: 10, repsMax: 15 }, false)]).toEqual(['8–10', '8–12', '10–15'])
   })
 })
 
@@ -72,20 +89,19 @@ const finished = (day: string, exercise: SessionExercise): Session => ({
 const now = new Date('2026-12-14T18:00:00.000Z')
 
 describe('sesión', () => {
-  it('prepara calentamiento y series con el peso sugerido', () => {
-    const session = buildSession(routine, exercises, [finished('2026-12-07', entry(40, [10, 10, 10]))], DEFAULT_TRAINING, 'kg', now)
-    const sets = session.exercises[0]?.sets
-    expect(sets?.map(({ kind, weightKg, reps }) => [kind, weightKg, reps])).toEqual([
-      ['warmup', 22.5, 8],
-      ['normal', 42.5, 8],
-      ['normal', 42.5, 8],
-      ['normal', 42.5, 8],
-    ])
-  })
-  it('sin sugerencias repite lo último serie a serie', () => {
-    const profile = { ...DEFAULT_TRAINING, suggestWeights: false }
-    const session = buildSession(routine, exercises, [finished('2026-12-07', entry(40, [10, 9, 8]))], profile, 'kg', now)
-    expect(session.exercises[0]?.sets.slice(1).map(({ weightKg, reps }) => [weightKg, reps])).toEqual([[40, 10], [40, 9], [40, 8]])
+  const before = finished('2026-12-07', entry(40, [12, 12, 12]))
+  const today = buildSession(routine, exercises, [before], 'kg', now).exercises[0]!
+  const values = ({ sets }: Pick<SessionExercise, 'sets'>) => sets.map(({ kind, weightKg, reps }) => [kind, weightKg, reps])
+
+  it('prepara lo mismo que la última vez aunque toque subir: el peso no cambia solo', () =>
+    expect(values(today)).toEqual([['warmup', 20, 8], ...Array.from({ length: 3 }, () => ['normal', 40, 12])]))
+  it('al aceptar cambian el peso y las repeticiones de lo que falta, y no lo ya hecho', () => {
+    const suggestion = suggestWeight(exerciseHistory([before], 'bench-press'), today.plan!, 'barbell', 'kg')!
+    const started = { ...today, sets: today.sets.map((set, index) => (index < 2 ? { ...set, done: true } : set)) }
+    const accepted = applySuggestion(started, suggestion, 'barbell', 'kg')
+    expect(accepted.advice).toBe('accepted')
+    expect(values(accepted)).toEqual([['warmup', 20, 8], ['normal', 40, 12], ['normal', 42.5, 8], ['normal', 42.5, 8]])
+    expect(before.exercises[0]?.sets[0]?.weightKg).toBe(40)
   })
   it('si se olvidó terminarla, acaba en la última serie', () => {
     const session = finished('2026-12-14', entry(40, [10]))
@@ -108,7 +124,7 @@ describe('sesión', () => {
 describe('entreno apuntado después', () => {
   const before = finished('2026-12-01', entry(40, [10, 9, 8]))
   const after = finished('2026-12-12', entry(50, [8, 8, 8]))
-  const draft = buildPastSession(routine, '2026-12-08', 45, exercises, [before, after], DEFAULT_TRAINING, 'kg', now)
+  const draft = buildPastSession(routine, '2026-12-08', 45, exercises, [before, after], 'kg', now)
 
   it('lleva la fecha en que se hizo y parte de lo último anterior a ese día', () => {
     expect(draft).toMatchObject({ day: '2026-12-08', title: 'Empuje', routineId: 'r' })

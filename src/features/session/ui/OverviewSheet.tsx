@@ -4,15 +4,13 @@ import { formatClock } from '@/core/lib/dates'
 import { Button, Sheet } from '@/design'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { isDone, sessionSets } from '../domain/session'
+import { isWeighted, targetReps } from '../domain/suggest'
 import css from './Session.module.css'
 
-const planText = ({ plan }: SessionExercise) => {
+const planText = (entry: SessionExercise) => {
+  const { plan } = entry
   if (!plan) return ''
-  const target = plan.seconds
-    ? formatClock(plan.seconds)
-    : plan.repsMin === plan.repsMax
-      ? plan.repsMin
-      : `${plan.repsMin}–${plan.repsMax}`
+  const target = plan.seconds ? formatClock(plan.seconds) : targetReps(plan, isWeighted(entry))
   return `${plan.sets} × ${target}`
 }
 

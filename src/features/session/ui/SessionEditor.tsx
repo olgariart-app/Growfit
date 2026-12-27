@@ -44,7 +44,6 @@ export function SessionEditor({ session, unit, onChange }: SessionEditorProps) {
     }
     const entry = planExercise(exercise, newRoutineExercise(exercise, profile.objective, profile.level), {
       history: exerciseHistory(sessions, exercise.id, session),
-      profile: { ...profile, suggestWeights: false },
       unit,
     })
     onChange(({ exercises }) => ({ exercises: [...exercises, allDone(entry)] }))

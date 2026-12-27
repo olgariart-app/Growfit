@@ -11,7 +11,7 @@
 html {
   height: 100%;
   color-scheme: light;
-  background: var(--ground);
+  background: var(--ground-top);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -20,7 +20,7 @@ body {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--ground-top);
   color: var(--ink);
   font: 400 var(--text-body) / 1.45 var(--font);
   font-optical-sizing: auto;

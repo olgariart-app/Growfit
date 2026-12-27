@@ -1,8 +1,8 @@
-import { PencilSimple, Trash, Trophy } from '@phosphor-icons/react'
+import { PencilSimple, Trash, TrendUp, Trophy } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useLocation, useParams, useNavigate } from 'react-router'
 import type { Session, WeightUnit } from '@/core/db/schema'
-import { usePreferences } from '@/core/db/settings'
+import { usePreferences, useTraining } from '@/core/db/settings'
 import { formatDayInText, fromDayKey, startOfWeek } from '@/core/lib/dates'
 import { decimal, formatVolume, plural, splitDuration, whole } from '@/core/lib/labels'
 import { formatSets } from '@/core/lib/sets'
@@ -17,8 +17,9 @@ import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress } from '@/features/goals/domain/goals'
 import { GrowthNote } from '@/features/growth/ui/GrowthNote'
 import { deleteSession, updateSession, useSession, useSessions } from './data'
-import { effectiveSets } from './domain/history'
+import { effectiveSets, exerciseHistory } from './domain/history'
 import { previousOfRoutine, sessionMinutes, sessionRecords, sessionSets, sessionVolume } from './domain/session'
+import { suggestWeight } from './domain/suggest'
 import { SessionEditor } from './ui/SessionEditor'
 import { recordText } from './ui/recordText'
 import css from './ui/Session.module.css'
@@ -95,6 +96,36 @@ function WeekNote({ session }: { session: Session }) {
       : `${week.done} de ${week.goal} sesiones ${when}.`
     : `${plural(week.done, 'sesión', 'sesiones')} ${when}.`
   return <p>{`Sesión de ${session.title} guardada. ${text}`}</p>
+}
+
+/** Lo que ya se domina, para saberlo antes de la próxima sesión. Allí se puede aceptar o dejar pasar. */
+function NextTime({ session, sessions, exercises, unit }: { session: Session; sessions: Session[]; exercises: ExerciseMap; unit: WeightUnit }) {
+  const training = useTraining()
+  if (!training?.suggestWeights) return null
+  const ready = session.exercises.flatMap((entry) => {
+    const exercise = exercises.get(entry.exerciseId)
+    const history = exerciseHistory(sessions, entry.exerciseId)
+    if (!exercise || !entry.plan || history[0]?.exercise.id !== entry.id) return []
+    const suggestion = suggestWeight(history, entry.plan, exercise.equipment, unit)
+    return suggestion?.change === 'up' ? [{ entry, suggestion }] : []
+  })
+  if (ready.length === 0) return null
+  return (
+    <section className={css.section}>
+      <h2>Para la próxima sesión</h2>
+      <ul className={css.records}>
+        {ready.map(({ entry, suggestion }) => (
+          <li key={entry.id}>
+            <TrendUp size={26} weight="bold" aria-hidden="true" />
+            <span>
+              <strong>{entry.name}</strong>
+              <small>{suggestion.reason}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 function ReadOnly({ session, exercises, unit }: { session: Session; exercises: ExerciseMap; unit: WeightUnit }) {
@@ -218,6 +249,7 @@ export function SessionScreen() {
               </ul>
             </section>
           )}
+          <NextTime session={session} sessions={sessions} exercises={exercises.map} unit={unit} />
           {previous && <Comparison session={session} previous={previous} unit={unit} />}
           <ReadOnly session={session} exercises={exercises.map} unit={unit} />
         </>

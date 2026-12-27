@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GrowfitDatabase } from '@/core/db/database'
 import type { Exercise, Routine, RoutineExercise, Session, SessionExercise } from '@/core/db/schema'
-import { readPreferences, readTraining } from '@/core/db/settings'
+import { readPreferences } from '@/core/db/settings'
 import { readExercises } from '@/features/exercises/data'
 import { exerciseHistory } from './domain/history'
 import { buildSession, finishTime, planExercise } from './domain/session'
@@ -16,16 +16,15 @@ export const useSession = (id: string) => useLiveQuery(async () => (await db.ses
 
 /** Solo puede haber una sesión en curso: si ya existe, se devuelve esa. */
 export async function startSession(routine: Routine | null, now = new Date(), database: GrowfitDatabase = db) {
-  const [exercises, profile, preferences] = await Promise.all([
+  const [exercises, preferences] = await Promise.all([
     readExercises(database),
-    readTraining(database),
     readPreferences(database),
   ])
   return database.transaction('rw', database.sessions, async () => {
     const active = await readActive(database)
     if (active) return active
     const sessions = await database.sessions.toArray()
-    const session = buildSession(routine, exercises, sessions, profile, preferences.weightUnit, now)
+    const session = buildSession(routine, exercises, sessions, preferences.weightUnit, now)
     await database.sessions.add(session)
     return session
   })
@@ -65,15 +64,13 @@ export async function putExercise(
   replaceId?: string,
   database: GrowfitDatabase = db,
 ): Promise<string> {
-  const [profile, preferences, sessions] = await Promise.all([
-    readTraining(database),
+  const [preferences, sessions] = await Promise.all([
     readPreferences(database),
     database.sessions.toArray(),
   ])
   const current = sessions.find(({ id }) => id === sessionId)
   const entry = planExercise(exercise, item, {
     history: exerciseHistory(sessions, exercise.id, current),
-    profile,
     unit: preferences.weightUnit,
   })
   await updateSession(

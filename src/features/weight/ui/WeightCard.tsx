@@ -1,14 +1,12 @@
-import { CaretRight, Plus } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { CaretRight } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import type { BodyWeight, WeightUnit } from '@/core/db/schema'
 import { formatDay, fromDayKey } from '@/core/lib/dates'
 import { formatWeight } from '@/core/lib/units'
-import { Button, Surface } from '@/design'
+import { Surface } from '@/design'
 import type { Period } from '@/features/progress/domain/period'
 import { weightTrend } from '../domain/weight'
 import { WeightChart } from './WeightChart'
-import { WeightSheet } from './WeightSheet'
 import css from './Weight.module.css'
 
 interface WeightCardProps {
@@ -25,17 +23,11 @@ function changeText(changeKg: number, from: BodyWeight, unit: WeightUnit) {
 }
 
 export function WeightCard({ entries, period, unit }: WeightCardProps) {
-  const [adding, setAdding] = useState(false)
   const trend = weightTrend(entries, period)
   const first = trend?.points[0]
   return (
     <Surface className={css.card}>
-      <header>
-        <h2>Peso corporal</h2>
-        <Button size="compact" variant="soft" icon={<Plus size={18} weight="bold" />} onClick={() => setAdding(true)}>
-          Apuntar
-        </Button>
-      </header>
+      <h2>Peso corporal</h2>
       <p className={css.note}>
         {trend && first && trend.changeKg !== null
           ? changeText(trend.changeKg, first, unit)
@@ -43,14 +35,13 @@ export function WeightCard({ entries, period, unit }: WeightCardProps) {
             ? 'Con otro registro verás la evolución.'
             : entries.length > 0
               ? 'No hay registros en este periodo.'
-              : 'Un registro por semana, a la misma hora, basta para ver la tendencia.'}
+              : 'Apúntalo en Perfil, en «Datos corporales». Uno por semana basta para ver la tendencia.'}
       </p>
       {trend && <WeightChart points={trend.points} unit={unit} />}
       <Link to="/progreso/peso" className={css.link}>
-        Registros, altura e índices
+        Historial, grasa corporal e índices
         <CaretRight size={14} weight="bold" aria-hidden="true" />
       </Link>
-      <WeightSheet open={adding} entries={entries} unit={unit} onClose={() => setAdding(false)} />
     </Surface>
   )
 }

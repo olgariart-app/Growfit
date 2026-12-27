@@ -4,6 +4,20 @@
   overflow: hidden;
 }
 
+/*
+ * Fondo de la barra de estado. Desde iOS 26, una app instalada la pinta del color de la pieza fija que toca el borde
+ * de arriba, si ocupa todo el ancho y mide más de 10 px. Tiene el color del fondo: no se ve como una barra.
+ */
+.status {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(var(--safe-top), 12px);
+  background: var(--status, var(--ground-top));
+}
+
 .layer {
   position: absolute;
   inset: 0;

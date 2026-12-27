@@ -1,19 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type GrowfitDatabase } from '@/core/db/database'
-import type { ActivityPlan, DayPlan, Routine, RoutineExercise, ScheduleDay } from '@/core/db/schema'
+import type { ActivityPlan, Routine, RoutineExercise } from '@/core/db/schema'
 import { fromDayKey, toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
+import type { Plan } from './domain/calendar'
 
 const byCreation = (a: Routine, b: Routine) => a.createdAt.localeCompare(b.createdAt)
 
 export const useRoutines = () => useLiveQuery(async () => (await db.routines.toArray()).sort(byCreation), [])
 /** `null` si no existe y `undefined` mientras se lee. */
 export const useRoutine = (id: string) => useLiveQuery(async () => (await db.routines.get(id)) ?? null, [id])
-
-export interface Plan {
-  schedule: ScheduleDay[]
-  dayPlans: DayPlan[]
-}
 
 export const usePlan = () =>
   useLiveQuery(async (): Promise<Plan> => {
@@ -84,7 +80,7 @@ export async function duplicateRoutine(routine: Routine, database: GrowfitDataba
 export async function deleteRoutine(id: string, database: GrowfitDatabase = db) {
   await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {
     await database.routines.delete(id)
-    await database.dayPlans.filter(({ routineId }) => routineId === id).delete()
+    await database.dayPlans.filter(({ routineId, skippedId }) => routineId === id || skippedId === id).delete()
     await database.schedule.filter(({ routineId }) => routineId === id).delete()
   })
 }
@@ -105,6 +101,10 @@ export async function assignRoutine(
 
 export const planDay = (day: string, routineId: string | null, database: GrowfitDatabase = db) =>
   database.dayPlans.put({ day, routineId })
+
+/** Una actividad que no se hizo: sale de pendientes ese día y no deja ninguna sesión. El plan de las demás semanas no cambia. */
+export const skipActivity = (day: string, routineId: string, database: GrowfitDatabase = db) =>
+  database.dayPlans.put({ day, routineId: null, skippedId: routineId })
 
 export const resetDay = (day: string, database: GrowfitDatabase = db) => database.dayPlans.delete(day)
 
