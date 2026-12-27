@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react'
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { createHashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
 import { usePreferences } from '@/core/db/settings'
 import { UpdatesProvider } from '@/core/pwa/updates'
 import { ToastHost } from '@/design'
@@ -63,6 +64,23 @@ function Screens() {
   )
 }
 
+function Shell() {
+  return (
+    <ErrorBoundary>
+      <div className={css.app}>
+        <Screens />
+        <TabBar />
+        <UpdateBanner />
+        <ToastHost />
+      </div>
+    </ErrorBoundary>
+  )
+}
+
+// Una sola ruta: las pantallas las reparte `Screens`. Hace falta este tipo de enrutador para poder
+// avisar antes de salir con cambios sin guardar, también con el gesto de volver.
+const router = createHashRouter([{ path: '*', element: <Shell /> }])
+
 export function App() {
   const preferences = usePreferences()
   useTheme(preferences?.theme, preferences?.palette)
@@ -71,14 +89,7 @@ export function App() {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <UpdatesProvider>
-          <HashRouter>
-            <div className={css.app}>
-              <Screens />
-              <TabBar />
-              <UpdateBanner />
-              <ToastHost />
-            </div>
-          </HashRouter>
+          <RouterProvider router={router} />
         </UpdatesProvider>
       </MotionConfig>
     </ErrorBoundary>

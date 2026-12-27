@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { IconButton } from './Button'
 import { paintStatusBar } from '../statusBar'
+import { useTint } from '../Tinted'
 import { cx } from './cx'
 import css from './Screen.module.css'
 
@@ -31,6 +32,8 @@ export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, t
   const { pathname, key } = useLocation()
   const navigate = useNavigate()
   const returning = useNavigationType() === 'POP'
+  const tint = useTint()
+  const root = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(false)
 
@@ -52,7 +55,7 @@ export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, t
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar en la pantalla
   }, [pathname, back])
 
-  useEffect(() => paintStatusBar(tone ? '--white-top' : '--ground-top'), [tone])
+  useEffect(() => paintStatusBar(tone ? '--white-top' : '--ground-top', root.current), [tone, tint.style?.['--hue' as never]])
 
   useEffect(() => {
     document.title = `${title} · Growfit`
@@ -74,7 +77,7 @@ export function Screen({ title, subtitle, action, back, footer, tone, eyebrow, t
   const goBack = () => (key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
 
   return (
-    <div className={cx(css.screen, tone && css[tone])}>
+    <div ref={root} className={cx(css.screen, tone && css[tone], tint.className)} style={tint.style}>
       <div className={cx(css.bar, collapsed && css.barVisible)}>{!top && <span aria-hidden="true">{title}</span>}</div>
       {back && (
         <div className={css.back}>

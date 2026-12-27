@@ -55,6 +55,8 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 
 ## Navegación
 
+La ventana de una rutina trabaja sobre un borrador (`routines/useRoutineEditor.ts`): nada se guarda hasta «Guardar cambios», y al salir con cambios pendientes se pregunta.
+
 Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Entrenar, Cultivo, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (rutina, ejercicio, sesión, Jardín…; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
 
 ## Sistema de diseño
@@ -68,6 +70,7 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - Los gráficos usan un solo tono (violeta) y siempre muestran su valor en texto. La franja azul es la zona orientativa.
 - El color de una rutina es el elegido (`tint`) o, sin elegir, el de la zona que más trabaja (`routines/domain/zones.ts`). Los tonos están en `tokens.css` y `ui/routineColor.ts` hace de cada uno un pastel con su tinta oscura. En automático, dos rutinas del mismo color cambian de tono. Siempre hay un nombre cerca.
 - Hay tres paletas (`salvia`, `lavanda` y `melocoton`), cada una en claro y en oscuro. La elegida va en `<html>` como `data-palette`, junto a `data-theme`. La cabecera de `palettes.css` dice qué archivos tocar para cambiar una.
+- `<Tinted tint>` pone una pantalla y sus paneles en el color de una rutina (`design/Tinted.module.css`). Un color nuevo de la paleta que se vea en la ventana de una rutina debe redefinirse también ahí.
 - Los rellenos de la paleta son pastel y llevan texto oscuro (`--on-accent`), nunca blanco.
 - `index.html` aplica tema y paleta antes de pintar leyendo `growfit-theme` y `growfit-palette` de localStorage; la preferencia real está en la base de datos.
 - En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.

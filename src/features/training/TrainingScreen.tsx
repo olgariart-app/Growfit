@@ -1,7 +1,6 @@
 import {
   Books,
   ClipboardText,
-  Palette,
   PencilSimple,
   PersonSimpleSwim,
   Plus,
@@ -13,7 +12,7 @@ import { useNavigate, Link } from 'react-router'
 import { MUSCLE_GROUPS, type Exercise, type Routine } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
-import { Button, IconButton, Screen, Sheet, toast } from '@/design'
+import { Button, Screen, toast } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
 import { ActivityIcon } from '@/features/activities/ui/ActivityIcon'
 import { useExercises } from '@/features/exercises/data'
@@ -24,7 +23,6 @@ import { routineMinutes } from '@/features/routines/domain/routine'
 import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
 import { routineColors, routineZone, zoneNames, type RoutineColor } from '@/features/routines/domain/zones'
 import { PlanCalendar } from '@/features/routines/ui/PlanCalendar'
-import { RoutineColorPicker } from '@/features/routines/ui/RoutineColorField'
 import { routineStyle } from '@/features/routines/ui/routineColor'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
@@ -75,7 +73,6 @@ export function TrainingScreen() {
   const routines = useRoutines()
   const exercises = useExercises()
   const [deleting, setDeleting] = useState<Routine | null>(null)
-  const [coloring, setColoring] = useState(false)
   const addSection = useRef<HTMLElement>(null)
 
   const create = async () => {
@@ -103,25 +100,18 @@ export function TrainingScreen() {
       <section className={css.block}>
         <header className={css.blockHeader}>
           <h2>Mis rutinas</h2>
-          <div className={css.headerActions}>
-            {routines.length > 0 && (
-              <IconButton label="Colores de las rutinas" onClick={() => setColoring(true)}>
-                <Palette size={22} weight="bold" />
-              </IconButton>
-            )}
-            <Button
-              size="compact"
-              icon={<Plus size={18} weight="bold" />}
-              onClick={() => addSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            >
-              Añadir
-            </Button>
-          </div>
+          <Button
+            size="compact"
+            icon={<Plus size={18} weight="bold" />}
+            onClick={() => addSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            Añadir
+          </Button>
         </header>
         <p className={css.small}>
           {routines.length === 0
             ? 'Aún no tienes ninguna. Más abajo puedes añadir la primera.'
-            : 'Toca una para editarla. Con la paleta cambias sus colores en el calendario.'}
+            : 'Toca una para editarla. Su color y sus días están dentro, en los tres puntos.'}
         </p>
         {routines.length > 0 && (
           <ul className={css.squares}>
@@ -186,14 +176,6 @@ export function TrainingScreen() {
         </div>
       </section>
 
-      <Sheet open={coloring} onClose={() => setColoring(false)} title="Colores">
-        {routines.map((routine) => (
-          <section key={routine.id} className={css.colorRow}>
-            <h3>{routine.name}</h3>
-            <RoutineColorPicker routine={routine} />
-          </section>
-        ))}
-      </Sheet>
       <DeleteRoutineDialog routine={deleting} onDeleted={() => setDeleting(null)} onCancel={() => setDeleting(null)} />
     </Screen>
   )

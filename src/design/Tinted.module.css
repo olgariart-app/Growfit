@@ -1,0 +1,61 @@
+/*
+ * Una pantalla entera en el color de una rutina. Redefine los colores de la paleta a partir de un tono (`--hue`).
+ * La claridad es la misma para todos, así que el contraste del texto no depende del color elegido.
+ */
+.tinted {
+  --ground: oklch(0.94 0.04 var(--hue));
+  --ground-deep: oklch(0.87 0.05 var(--hue));
+  --surface: oklch(0.98 0.012 var(--hue));
+  --ink: oklch(0.24 0.04 var(--hue));
+  --ink-soft: oklch(0.41 0.05 var(--hue));
+  --ink-faint: oklch(0.6 0.05 var(--hue));
+  --line: oklch(0.4 0.09 var(--hue) / 0.16);
+  --press: oklch(0.4 0.09 var(--hue) / 0.08);
+  --bar: oklch(0.91 0.06 var(--hue) / 0.86);
+  --accent: oklch(0.62 0.13 var(--hue));
+  --accent-ink: oklch(0.42 0.1 var(--hue));
+  --glow: oklch(0.9 0.07 var(--hue));
+  --fill-raised: linear-gradient(160deg, #ffffff, oklch(0.97 0.018 var(--hue)));
+  --fill-accent: linear-gradient(oklch(0.88 0.085 var(--hue)), oklch(0.81 0.11 var(--hue)));
+  --fill-soft: oklch(0.9 0.065 var(--hue));
+  --soft-ink: oklch(0.33 0.08 var(--hue));
+  --fill-step: linear-gradient(#ffffff, oklch(0.92 0.05 var(--hue)));
+  --fill-thumb: linear-gradient(#ffffff, oklch(0.97 0.018 var(--hue)));
+  --fill-tint: linear-gradient(160deg, oklch(0.94 0.045 var(--hue)), oklch(0.93 0.05 var(--hue)));
+  --ground-top: oklch(0.87 0.085 var(--hue));
+  --ground-light:
+    radial-gradient(460px 360px at 100% 0%, oklch(0.84 0.105 var(--hue)), transparent 75%),
+    radial-gradient(420px 380px at 0% 45%, oklch(0.9 0.07 var(--hue)), transparent 70%),
+    radial-gradient(380px 320px at 90% 95%, oklch(0.88 0.08 var(--hue)), transparent 70%), oklch(0.91 0.06 var(--hue));
+  --on-accent: oklch(0.28 0.07 var(--hue));
+  --e1: var(--rim), 0 1px 2px oklch(0.4 0.09 var(--hue) / 0.08), 0 4px 10px -4px oklch(0.4 0.09 var(--hue) / 0.14);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 1px 0 #ffffff, 0 14px 30px -12px oklch(0.4 0.1 var(--hue) / 0.34);
+  color: var(--ink);
+}
+
+:root[data-theme='dark'] .tinted {
+  --ground: oklch(0.23 0.04 var(--hue));
+  --ground-deep: oklch(0.34 0.05 var(--hue));
+  --surface: oklch(0.27 0.045 var(--hue));
+  --ink: oklch(0.96 0.012 var(--hue));
+  --ink-soft: oklch(0.84 0.035 var(--hue));
+  --ink-faint: oklch(0.63 0.05 var(--hue));
+  --line: rgb(255 255 255 / 0.12);
+  --press: rgb(255 255 255 / 0.07);
+  --bar: oklch(0.29 0.055 var(--hue) / 0.86);
+  --accent: oklch(0.79 0.11 var(--hue));
+  --accent-ink: oklch(0.87 0.085 var(--hue));
+  --fill-raised: linear-gradient(160deg, oklch(0.42 0.065 var(--hue)), oklch(0.35 0.055 var(--hue)));
+  --fill-soft: oklch(0.39 0.06 var(--hue));
+  --soft-ink: oklch(0.93 0.035 var(--hue));
+  --fill-step: linear-gradient(oklch(0.47 0.065 var(--hue)), oklch(0.39 0.06 var(--hue)));
+  --fill-thumb: linear-gradient(oklch(0.47 0.065 var(--hue)), oklch(0.4 0.06 var(--hue)));
+  --fill-tint: linear-gradient(160deg, oklch(0.39 0.06 var(--hue)), oklch(0.35 0.05 var(--hue)));
+  --ground-top: oklch(0.36 0.075 var(--hue));
+  --ground-light:
+    radial-gradient(460px 360px at 100% 0%, oklch(0.42 0.095 var(--hue)), transparent 75%),
+    radial-gradient(420px 380px at 0% 45%, oklch(0.32 0.065 var(--hue)), transparent 70%),
+    radial-gradient(380px 320px at 90% 95%, oklch(0.34 0.07 var(--hue)), transparent 70%), oklch(0.25 0.045 var(--hue));
+  --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 30px -12px rgb(0 0 0 / 0.6);
+}

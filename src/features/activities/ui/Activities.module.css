@@ -122,3 +122,7 @@
   background: var(--routine);
   color: var(--routine-ink);
 }
+
+.days {
+  color: var(--ink-soft);
+}

@@ -3,12 +3,15 @@ import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { spring, timing } from '@/design/motion'
+import { useTint } from '../Tinted'
 import { Button, IconButton } from './Button'
+import { cx } from './cx'
 import css from './Modal.module.css'
 
 /** <dialog> nativo: atrapa el foco, bloquea lo que hay detrás y responde a Escape sin código propio. */
 function Overlay({ labelledBy, onClose, children }: { labelledBy: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const tint = useTint()
 
   useLayoutEffect(() => {
     const dialog = ref.current
@@ -19,7 +22,8 @@ function Overlay({ labelledBy, onClose, children }: { labelledBy: string; onClos
   return (
     <dialog
       ref={ref}
-      className={css.dialog}
+      className={cx(css.dialog, tint.className)}
+      style={tint.style}
       aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault()
@@ -98,10 +102,13 @@ interface ConfirmProps {
   confirmLabel: string
   danger?: boolean
   onConfirm: () => void
+  /** Cerrar sin elegir: tocar fuera o Escape. */
   onCancel: () => void
+  /** Segunda opción en lugar de «Cancelar». */
+  other?: { label: string; onClick: () => void }
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel, danger, onConfirm, onCancel }: ConfirmProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, danger, onConfirm, onCancel, other }: ConfirmProps) {
   const id = useId()
   return createPortal(
     <AnimatePresence>
@@ -119,8 +126,8 @@ export function ConfirmDialog({ open, title, message, confirmLabel, danger, onCo
               </h2>
               <div className={css.message}>{message}</div>
               <div className={css.actions}>
-                <Button variant="secondary" onClick={onCancel}>
-                  Cancelar
+                <Button variant="secondary" onClick={other?.onClick ?? onCancel}>
+                  {other?.label ?? 'Cancelar'}
                 </Button>
                 <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
                   {confirmLabel}

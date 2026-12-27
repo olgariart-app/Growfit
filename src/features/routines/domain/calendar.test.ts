@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GrowfitDatabase } from '@/core/db/database'
 import type { Session } from '@/core/db/schema'
-import { assignRoutine, createRoutine, deleteRoutine, planDay } from '../data'
+import { assignRoutine, createRoutine, deleteRoutine, planDay, saveRoutine } from '../data'
 import { initials, nextWorkout, routineOn } from './calendar'
 
 const monday = new Date(2026, 11, 28, 12)
@@ -58,5 +58,20 @@ describe('calendario', () => {
 
   it('abrevia los nombres', () => {
     expect(['Pierna y glúteo', 'Espalda', 'Cuerpo completo A', 'Tren inferior B', ''].map(initials)).toEqual(['PG', 'ESP', 'CCA', 'TIB', '?'])
+  })
+
+  it('guardar la ventana de una rutina cambia solo los días tocados', async () => {
+    const database = new GrowfitDatabase('test-calendar')
+    const legs = await createRoutine('Pierna', [], database)
+    const back = await createRoutine('Espalda', [], database)
+    await assignRoutine(1, legs, monday, database)
+    await assignRoutine(2, legs, monday, database)
+    await assignRoutine(3, back, monday, database)
+    await saveRoutine(legs, { name: 'Piernas', exercises: [], tint: 'pink', weekdays: [1, 3] }, monday, database)
+    expect(await database.routines.get(legs)).toMatchObject({ name: 'Piernas', tint: 'pink' })
+    expect(await database.schedule.toArray()).toEqual([
+      { weekday: 1, routineId: legs },
+      { weekday: 3, routineId: legs },
+    ])
   })
 })

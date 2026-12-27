@@ -1,26 +1,25 @@
-import { DotsThree, Plus, Trash } from '@phosphor-icons/react'
+import { DotsThree, Plus } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import type { Exercise, Routine, RoutineExercise } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { joinMuscles, plural } from '@/core/lib/labels'
-import { Button, IconButton, Screen, toast } from '@/design'
+import { Button, IconButton, Screen, Tinted } from '@/design'
 import { ActivityScreen } from '@/features/activities/ActivityScreen'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
-import { updateRoutine, useRoutine } from './data'
+import { useRoutine } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
-import { DeleteRoutineDialog } from './ui/DeleteRoutineDialog'
-import { RoutineColorField } from './ui/RoutineColorField'
+import { automaticTint } from './domain/zones'
+import { LeaveDialog, SaveButton } from './ui/EditorActions'
 import { RoutineItems } from './ui/RoutineItems'
 import { RoutineItemSheet } from './ui/RoutineItemSheet'
 import { RoutineOptions } from './ui/RoutineOptions'
-import { WeekdayPicker } from './ui/WeekdayPicker'
+import { weekdaysText } from './ui/WeekdayPicker'
 import css from './ui/Routines.module.css'
+import { useRoutineEditor } from './useRoutineEditor'
 
-const failed = () => toast.error('No se ha podido guardar el cambio.')
-
-function Summary({ routine, exercises }: { routine: Routine; exercises: ExerciseMap }) {
+function Summary({ routine, weekdays, exercises }: { routine: Routine; weekdays: number[]; exercises: ExerciseMap }) {
   const { primary, secondary } = routineMuscles(routine.exercises, exercises)
   return (
     <div className={css.block}>
@@ -39,19 +38,18 @@ function Summary({ routine, exercises }: { routine: Routine; exercises: Exercise
         {joinMuscles(primary)}
         {secondary.length > 0 && <span className={css.soft}>. También {joinMuscles(secondary).toLowerCase()}</span>}
       </p>
+      <p className={css.soft}>{weekdaysText(weekdays)}</p>
     </div>
   )
 }
 
-export function RoutineScreen() {
-  const { id = '' } = useParams()
-  const routine = useRoutine(id)
+function RoutineEditor({ routine: saved }: { routine: Routine }) {
+  const editor = useRoutineEditor(saved)
+  const { routine, weekdays, change } = editor
   const exercises = useExercises()
   const training = useTraining()
   const unit = usePreferences()?.weightUnit
-  const navigate = useNavigate()
   const [options, setOptions] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const [picking, setPicking] = useState<'add' | 'swap' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   // El panel ya se ha cerrado cuando se elige el sustituto: hay que recordar a quién sustituye.
@@ -60,18 +58,10 @@ export function RoutineScreen() {
   /** Si se desmarca por error y se vuelve a marcar, recupera sus series y su peso. */
   const removed = useRef(new Map<string, RoutineExercise>())
 
-  if (routine === null) {
-    return (
-      <Screen title="Rutina" back="/entrenamientos">
-        <p className={css.soft}>Esta rutina ya no existe.</p>
-      </Screen>
-    )
-  }
-  if (routine?.activity) return <ActivityScreen routine={routine} plan={routine.activity} />
-  if (!routine || !exercises || !training || !unit) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
+  if (!exercises || !training || !unit) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
 
-  const update = (change: (current: Routine) => Routine['exercises']) =>
-    void updateRoutine(id, (current) => ({ exercises: change(current) })).catch(failed)
+  const update = (next: (current: Pick<Routine, 'exercises'>) => Routine['exercises']) =>
+    change((current) => ({ exercises: next(current) }))
 
   const index = routine.exercises.findIndex((item) => item.id === openId)
   const open = routine.exercises[index]
@@ -107,76 +97,87 @@ export function RoutineScreen() {
     })
 
   return (
-    <Screen
-      title={routine.name}
-      back="/entrenamientos"
-      action={
-        <IconButton label="Opciones de la rutina" onClick={() => setOptions(true)}>
-          <DotsThree size={26} weight="bold" />
-        </IconButton>
-      }
-    >
-      {routine.exercises.length > 0 ? (
-        <Summary routine={routine} exercises={exercises.map} />
-      ) : (
-        <p className={css.soft}>Añade los ejercicios en el orden en que quieras hacerlos.</p>
-      )}
-
-      <div className={css.stack}>
-        <RoutineItems
-          items={routine.exercises}
-          exercises={exercises.map}
-          onOpen={setOpenId}
-          onReorder={(ids) =>
-            update(({ exercises: items }) => [...items].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))
-          }
-        />
-        <Button variant="secondary" block icon={<Plus size={20} weight="bold" />} onClick={() => setPicking('add')}>
-          Añadir ejercicios
-        </Button>
-      </div>
-
-      <WeekdayPicker routine={routine} />
-      <RoutineColorField routine={routine} />
-
-      <Button variant="secondary" block icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
-        Eliminar rutina
-      </Button>
-      <DeleteRoutineDialog
-        routine={deleting ? routine : null}
-        onDeleted={() => navigate('/entrenamientos', { replace: true })}
-        onCancel={() => setDeleting(false)}
-      />
-
-      <RoutineItemSheet
-        item={open}
-        exercise={exercises.map.get(open?.exerciseId ?? '')}
-        unit={unit}
-        position={{ first: index === 0, last: index === routine.exercises.length - 1 }}
-        onChange={(changes) =>
-          update((current) => current.exercises.map((item) => (item.id === openId ? { ...item, ...changes } : item)))
+    <Tinted tint={routine.tint ?? automaticTint(routine, exercises.map)}>
+      <Screen
+        title={routine.name}
+        back="/entrenamientos"
+        action={
+          <IconButton label="Opciones de la rutina" onClick={() => setOptions(true)}>
+            <DotsThree size={26} weight="bold" />
+          </IconButton>
         }
-        onMove={move}
-        onSwap={() => {
-          setSwapId(openId)
-          setOpenId(null)
-          setPicking('swap')
-        }}
-        onRemove={() => {
-          update((current) => current.exercises.filter((item) => item.id !== openId))
-          setOpenId(null)
-        }}
-        onClose={() => setOpenId(null)}
-      />
-      <ExercisePicker
-        open={picking !== null}
-        title={picking === 'swap' ? 'Cambiar por' : 'Añadir ejercicios'}
-        selected={picking === 'add' ? routine.exercises.map(({ exerciseId }) => exerciseId) : undefined}
-        muscle={picking === 'swap' ? swapping?.primaryMuscle : undefined}
-        onClose={() => setPicking(null)}
-        onPick={pick}
-      />
-      <RoutineOptions routine={routine} open={options} onClose={() => setOptions(false)} />
-    </Screen>
+        footer={<SaveButton editor={editor} />}
+      >
+        {routine.exercises.length > 0 ? (
+          <Summary routine={routine} weekdays={weekdays} exercises={exercises.map} />
+        ) : (
+          <p className={css.soft}>Añade los ejercicios en el orden en que quieras hacerlos.</p>
+        )}
+
+        <div className={css.stack}>
+          <RoutineItems
+            items={routine.exercises}
+            exercises={exercises.map}
+            onOpen={setOpenId}
+            onReorder={(ids) =>
+              update(({ exercises: items }) => [...items].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))
+            }
+          />
+          <Button variant="secondary" block icon={<Plus size={20} weight="bold" />} onClick={() => setPicking('add')}>
+            Añadir ejercicios
+          </Button>
+        </div>
+
+        <RoutineItemSheet
+          item={open}
+          exercise={exercises.map.get(open?.exerciseId ?? '')}
+          unit={unit}
+          position={{ first: index === 0, last: index === routine.exercises.length - 1 }}
+          onChange={(changes) =>
+            update((current) => current.exercises.map((item) => (item.id === openId ? { ...item, ...changes } : item)))
+          }
+          onMove={move}
+          onSwap={() => {
+            setSwapId(openId)
+            setOpenId(null)
+            setPicking('swap')
+          }}
+          onRemove={() => {
+            update((current) => current.exercises.filter((item) => item.id !== openId))
+            setOpenId(null)
+          }}
+          onClose={() => setOpenId(null)}
+        />
+        <ExercisePicker
+          open={picking !== null}
+          title={picking === 'swap' ? 'Cambiar por' : 'Añadir ejercicios'}
+          selected={picking === 'add' ? routine.exercises.map(({ exerciseId }) => exerciseId) : undefined}
+          muscle={picking === 'swap' ? swapping?.primaryMuscle : undefined}
+          onClose={() => setPicking(null)}
+          onPick={pick}
+        />
+        <RoutineOptions editor={editor} open={options} onClose={() => setOptions(false)} />
+        <LeaveDialog editor={editor} />
+      </Screen>
+    </Tinted>
+  )
+}
+
+export function RoutineScreen() {
+  const { id = '' } = useParams()
+  const routine = useRoutine(id)
+  if (routine === undefined) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
+  if (routine === null) {
+    return (
+      <Screen title="Rutina" back="/entrenamientos">
+        <p className={css.soft}>Esta rutina ya no existe.</p>
+      </Screen>
+    )
+  }
+  // Con otra rutina se empieza de nuevo: el borrador es solo de esta.
+  return routine.activity ? (
+    <ActivityScreen key={id} routine={routine} plan={routine.activity} />
+  ) : (
+    <RoutineEditor key={id} routine={routine} />
   )
 }

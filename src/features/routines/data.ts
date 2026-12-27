@@ -49,9 +49,25 @@ export async function updateRoutine(
   })
 }
 
-export async function duplicateRoutine(id: string, database: GrowfitDatabase = db): Promise<string | null> {
-  const routine = await database.routines.get(id)
-  if (!routine) return null
+/** Lo que se puede cambiar en la ventana de una rutina antes de guardar. */
+export type RoutineDraft = Pick<Routine, 'name' | 'exercises' | 'tint' | 'activity'> & { weekdays: number[] }
+
+/** Guarda la rutina y sus días a la vez. Los días que no han cambiado conservan sus cambios sueltos del calendario. */
+export async function saveRoutine(
+  id: string,
+  { weekdays, ...changes }: RoutineDraft,
+  now = new Date(),
+  database: GrowfitDatabase = db,
+) {
+  await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {
+    await updateRoutine(id, () => changes, database)
+    const before = (await database.schedule.filter(({ routineId }) => routineId === id).toArray()).map(({ weekday }) => weekday)
+    for (const weekday of weekdays) if (!before.includes(weekday)) await assignRoutine(weekday, id, now, database)
+    for (const weekday of before) if (!weekdays.includes(weekday)) await assignRoutine(weekday, null, now, database)
+  })
+}
+
+export async function duplicateRoutine(routine: Routine, database: GrowfitDatabase = db): Promise<string> {
   const copy: Routine = {
     ...routine,
     id: newId(),

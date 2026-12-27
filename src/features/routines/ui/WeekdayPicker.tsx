@@ -1,27 +1,39 @@
-import type { Routine } from '@/core/db/schema'
 import { usePreferences } from '@/core/db/settings'
 import { weekDays } from '@/core/lib/dates'
-import { weekdayNames } from '@/core/lib/labels'
-import { toast } from '@/design'
-import { assignRoutine, usePlan, useRoutines } from '../data'
+import { joinNames, weekdayNames } from '@/core/lib/labels'
+import { usePlan, useRoutines } from '../data'
 import css from './Routines.module.css'
 
-export function WeekdayPicker({ routine }: { routine: Routine }) {
+const lower = (weekday: number) => (weekdayNames[weekday] ?? '').toLowerCase()
+
+/** «Los martes y jueves». El domingo va al final. */
+export const weekdaysText = (weekdays: number[]) => {
+  if (weekdays.length === 0) return 'Sin días fijos en el calendario'
+  if (weekdays.length === 7) return 'Todos los días'
+  const names = [...weekdays].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((weekday) => {
+    const name = lower(weekday)
+    return name.endsWith('s') ? name : `${name}s`
+  })
+  return `Los ${joinNames.format(names)}`
+}
+
+interface WeekdayPickerProps {
+  routineId: string
+  value: number[]
+  onToggle: (weekday: number) => void
+}
+
+export function WeekdayPicker({ routineId, value, onToggle }: WeekdayPickerProps) {
   const weekStart = usePreferences()?.weekStart
   const schedule = usePlan()?.schedule
   const routines = useRoutines()
-  if (!weekStart || !schedule) return null
+  if (!weekStart || !schedule || !routines) return null
 
-  const toggle = async (weekday: number) => {
-    const current = schedule.find((day) => day.weekday === weekday)
-    const replaced = routines?.find(({ id }) => id === current?.routineId && id !== routine.id)
-    try {
-      await assignRoutine(weekday, current?.routineId === routine.id ? null : routine.id)
-      if (replaced) toast.success(`El ${weekdayNames[weekday]?.toLowerCase()} ya no toca ${replaced.name}`)
-    } catch {
-      toast.error('No se ha podido guardar el cambio.')
-    }
-  }
+  const replaced = value.flatMap((weekday) => {
+    const other = schedule.find((day) => day.weekday === weekday && day.routineId !== routineId)
+    const name = routines.find(({ id }) => id === other?.routineId)?.name
+    return name ? [`El ${lower(weekday)} ocupará el sitio de ${name}.`] : []
+  })
 
   return (
     <section className={css.block}>
@@ -39,14 +51,15 @@ export function WeekdayPicker({ routine }: { routine: Routine }) {
               type="button"
               className={css.dayButton}
               aria-label={name}
-              aria-pressed={schedule.some((day) => day.weekday === weekday && day.routineId === routine.id)}
-              onClick={() => void toggle(weekday)}
+              aria-pressed={value.includes(weekday)}
+              onClick={() => onToggle(weekday)}
             >
               {name.startsWith('Mié') ? 'X' : name.charAt(0)}
             </button>
           )
         })}
       </div>
+      {replaced.length > 0 && <p className={css.small}>{replaced.join(' ')}</p>}
     </section>
   )
 }

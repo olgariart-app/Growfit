@@ -1,14 +1,13 @@
-import { DotsThree, Trash } from '@phosphor-icons/react'
+import { DotsThree } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ActivityPlan, Routine } from '@/core/db/schema'
 import { toDayKey } from '@/core/lib/dates'
-import { Button, IconButton, ListGroup, ListRow, Screen, Sheet, toast } from '@/design'
-import { updateRoutine } from '@/features/routines/data'
-import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
-import { RoutineColorField } from '@/features/routines/ui/RoutineColorField'
+import { Button, IconButton, ListGroup, ListRow, Screen, Sheet, Tinted, toast } from '@/design'
+import { LeaveDialog, SaveButton } from '@/features/routines/ui/EditorActions'
 import { RoutineOptions } from '@/features/routines/ui/RoutineOptions'
-import { WeekdayPicker } from '@/features/routines/ui/WeekdayPicker'
+import { weekdaysText } from '@/features/routines/ui/WeekdayPicker'
+import { useRoutineEditor } from '@/features/routines/useRoutineEditor'
 import { logActivity } from './data'
 import { activities, formatMeters, type ActivityEntry } from './domain/activities'
 import { DistanceField, distanceMeters, distanceText, DurationField } from './ui/ActivityFields'
@@ -37,12 +36,14 @@ function UsualForm({ plan, onSave }: { plan: ActivityPlan; onSave: (plan: Activi
 }
 
 /** Una actividad guardada en Mis rutinas. Con `?apuntar` se abre ya el registro; puede llevar el día. */
-export function ActivityScreen({ routine, plan }: { routine: Routine; plan: ActivityPlan }) {
+export function ActivityScreen({ routine: saved, plan: savedPlan }: { routine: Routine; plan: ActivityPlan }) {
+  const editor = useRoutineEditor(saved)
+  const { routine, weekdays, change } = editor
+  const plan = routine.activity ?? savedPlan
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [options, setOptions] = useState(false)
   const [usual, setUsual] = useState(false)
-  const [deleting, setDeleting] = useState(false)
   const logging = params.has('apuntar')
   const closeLog = () => setParams({}, { replace: true })
 
@@ -56,58 +57,51 @@ export function ActivityScreen({ routine, plan }: { routine: Routine; plan: Acti
   }
 
   return (
-    <Screen
-      title={routine.name}
-      subtitle="Cuando la termines, apúntala desde Inicio. Contará como una sesión."
-      back="/entrenamientos"
-      action={
-        <IconButton label="Opciones de la actividad" onClick={() => setOptions(true)}>
-          <DotsThree size={26} weight="bold" />
-        </IconButton>
-      }
-    >
-      <ListGroup title="Lo habitual" note="Es lo que saldrá escrito al apuntarla. Siempre podrás cambiarlo.">
-        <ListRow label="Duración" detail={`${plan.minutes} min`} onClick={() => setUsual(true)} />
-        {activities[plan.kind].distance && (
-          <ListRow
-            label="Distancia"
-            detail={plan.meters ? formatMeters(plan.meters, plan.kind) : 'Sin indicar'}
-            onClick={() => setUsual(true)}
-          />
-        )}
-      </ListGroup>
-      <WeekdayPicker routine={routine} />
-      <RoutineColorField routine={routine} />
-      <Button variant="secondary" block icon={<Trash size={20} />} onClick={() => setDeleting(true)}>
-        Eliminar actividad
-      </Button>
+    <Tinted tint={routine.tint ?? activities[plan.kind].tint}>
+      <Screen
+        title={routine.name}
+        subtitle="Cuando la termines, apúntala desde Inicio. Contará como una sesión."
+        back="/entrenamientos"
+        action={
+          <IconButton label="Opciones de la actividad" onClick={() => setOptions(true)}>
+            <DotsThree size={26} weight="bold" />
+          </IconButton>
+        }
+        footer={<SaveButton editor={editor} />}
+      >
+        <ListGroup title="Lo habitual" note="Es lo que saldrá escrito al apuntarla. Siempre podrás cambiarlo.">
+          <ListRow label="Duración" detail={`${plan.minutes} min`} onClick={() => setUsual(true)} />
+          {activities[plan.kind].distance && (
+            <ListRow
+              label="Distancia"
+              detail={plan.meters ? formatMeters(plan.meters, plan.kind) : 'Sin indicar'}
+              onClick={() => setUsual(true)}
+            />
+          )}
+        </ListGroup>
+        <p className={css.days}>{weekdaysText(weekdays)}</p>
 
-      <Sheet open={usual} onClose={() => setUsual(false)} title="Lo habitual">
-        <UsualForm
-          plan={plan}
-          onSave={(activity) =>
-            void updateRoutine(routine.id, () => ({ activity })).then(
-              () => setUsual(false),
-              () => toast.error('No se ha podido guardar el cambio.'),
-            )
-          }
+        <Sheet open={usual} onClose={() => setUsual(false)} title="Lo habitual">
+          <UsualForm
+            plan={plan}
+            onSave={(activity) => {
+              change(() => ({ activity }))
+              setUsual(false)
+            }}
+          />
+        </Sheet>
+        <ActivityLogSheet
+          open={logging}
+          title={`Apuntar ${routine.name}`}
+          kind={plan.kind}
+          initial={{ day: params.get('apuntar') || toDayKey(new Date()), minutes: plan.minutes, meters: plan.meters ?? 0, ascent: 0, note: '' }}
+          submitLabel="Guardar sesión"
+          onSave={(entry) => void log(entry)}
+          onClose={closeLog}
         />
-      </Sheet>
-      <ActivityLogSheet
-        open={logging}
-        title={`Apuntar ${routine.name}`}
-        kind={plan.kind}
-        initial={{ day: params.get('apuntar') || toDayKey(new Date()), minutes: plan.minutes, meters: plan.meters ?? 0, ascent: 0, note: '' }}
-        submitLabel="Guardar sesión"
-        onSave={(entry) => void log(entry)}
-        onClose={closeLog}
-      />
-      <DeleteRoutineDialog
-        routine={deleting ? routine : null}
-        onDeleted={() => navigate('/entrenamientos', { replace: true })}
-        onCancel={() => setDeleting(false)}
-      />
-      <RoutineOptions routine={routine} open={options} onClose={() => setOptions(false)} />
-    </Screen>
+        <RoutineOptions editor={editor} open={options} onClose={() => setOptions(false)} />
+        <LeaveDialog editor={editor} />
+      </Screen>
+    </Tinted>
   )
 }

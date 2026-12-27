@@ -43,8 +43,8 @@ it('al quitarlos respeta lo que se apuntó mientras estaban', async () => {
   const replaced = (await database.bodyWeights.toCollection().first())!.day
   await database.bodyWeights.put({ day: replaced, weightKg: 61 })
   await saveProfile({ name: 'Olga', username: 'olga' }, database)
-  const copy = await duplicateRoutine('ejemplo-rutina-1', database)
-  await database.schedule.put({ weekday: 1, routineId: copy! })
+  const copy = await duplicateRoutine((await database.routines.get('ejemplo-rutina-1'))!, database)
+  await database.schedule.put({ weekday: 1, routineId: copy })
   await database.dayPlans.put({ day: '2026-12-30', routineId: 'ejemplo-rutina-1' })
 
   await removeExamples(database)

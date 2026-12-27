@@ -1,39 +1,51 @@
-import { Copy, PencilSimple } from '@phosphor-icons/react'
+import { Copy, PencilSimple, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { Routine } from '@/core/db/schema'
 import { Button, ListGroup, ListRow, Sheet, TextField, toast } from '@/design'
-import { duplicateRoutine, updateRoutine } from '../data'
+import { useExercises } from '@/features/exercises/data'
+import { duplicateRoutine } from '../data'
+import { automaticTint } from '../domain/zones'
+import type { RoutineEditor } from '../useRoutineEditor'
+import { ColorPicker } from './ColorPicker'
+import { DeleteRoutineDialog } from './DeleteRoutineDialog'
+import { WeekdayPicker } from './WeekdayPicker'
 import css from './Routines.module.css'
 
-function RenameForm({ routine, onDone }: { routine: Routine; onDone: () => void }) {
-  const [name, setName] = useState(routine.name)
+function RenameForm({ initial, onDone }: { initial: string; onDone: (name: string) => void }) {
+  const [name, setName] = useState(initial)
   return (
     <form
       className={css.stack}
       onSubmit={(event) => {
         event.preventDefault()
-        updateRoutine(routine.id, () => ({ name: name.trim() })).then(onDone, () => toast.error('No se ha podido guardar el cambio.'))
+        onDone(name.trim())
       }}
     >
       <TextField label="Nombre" value={name} maxLength={50} required onChange={(event) => setName(event.target.value)} />
       <Button type="submit" block disabled={!name.trim()}>
-        Guardar
+        Aceptar
       </Button>
     </form>
   )
 }
 
-export function RoutineOptions({ routine, open, onClose }: { routine: Routine; open: boolean; onClose: () => void }) {
+/** Los tres puntos: color, días, nombre, duplicar y eliminar. */
+export function RoutineOptions({ editor, open, onClose }: { editor: RoutineEditor; open: boolean; onClose: () => void }) {
   const navigate = useNavigate()
-  const [renaming, setRenaming] = useState(false)
+  const exercises = useExercises()
+  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null)
+  const { routine, weekdays, change, toggleDay } = editor
+  const show = (next: typeof dialog) => {
+    onClose()
+    setDialog(next)
+  }
 
   const duplicate = async () => {
     try {
-      const id = await duplicateRoutine(routine.id)
+      const id = await duplicateRoutine(routine)
       onClose()
-      if (id) navigate(`/entrenamientos/rutina/${id}`, { replace: true })
       toast.success(routine.activity ? 'Actividad duplicada' : 'Rutina duplicada')
+      void navigate(`/entrenamientos/rutina/${id}`, { replace: true })
     } catch {
       toast.error('No se ha podido duplicar.')
     }
@@ -41,22 +53,40 @@ export function RoutineOptions({ routine, open, onClose }: { routine: Routine; o
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title={routine.name}>
-        <ListGroup title="Opciones">
-          <ListRow
-            icon={<PencilSimple size={22} />}
-            label="Cambiar el nombre"
-            onClick={() => {
-              onClose()
-              setRenaming(true)
-            }}
-          />
+      <Sheet open={open} onClose={onClose} title="Opciones">
+        <section className={css.block}>
+          <div>
+            <h2>Color</h2>
+            <p className={css.small}>
+              {routine.activity ? 'En automático, según la actividad.' : 'En automático, según el músculo que más trabaja.'}
+            </p>
+          </div>
+          {exercises && (
+            <ColorPicker
+              label="Color"
+              value={routine.tint}
+              automatic={{ tint: automaticTint(routine, exercises.map), shade: 0 }}
+              onChange={(tint) => change(() => ({ tint }))}
+            />
+          )}
+        </section>
+        <WeekdayPicker routineId={routine.id} value={weekdays} onToggle={toggleDay} />
+        <ListGroup title={routine.activity ? 'Actividad' : 'Rutina'}>
+          <ListRow icon={<PencilSimple size={22} />} label="Cambiar el nombre" detail={routine.name} onClick={() => show('rename')} />
           <ListRow icon={<Copy size={22} />} label="Duplicar" onClick={() => void duplicate()} />
+          <ListRow icon={<Trash size={22} />} label="Eliminar" onClick={() => show('delete')} />
         </ListGroup>
       </Sheet>
-      <Sheet open={renaming} onClose={() => setRenaming(false)} title="Cambiar el nombre">
-        <RenameForm routine={routine} onDone={() => setRenaming(false)} />
+      <Sheet open={dialog === 'rename'} onClose={() => setDialog(null)} title="Cambiar el nombre">
+        <RenameForm
+          initial={routine.name}
+          onDone={(name) => {
+            change(() => ({ name }))
+            setDialog(null)
+          }}
+        />
       </Sheet>
+      <DeleteRoutineDialog routine={dialog === 'delete' ? routine : null} onDeleted={editor.leave} onCancel={() => setDialog(null)} />
     </>
   )
 }
