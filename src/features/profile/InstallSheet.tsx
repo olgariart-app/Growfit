@@ -16,7 +16,7 @@ export function InstallSheet({ open, onClose }: { open: boolean; onClose: () => 
       <ol className={css.steps}>
         {steps.map(({ icon: StepIcon, title, detail }) => (
           <li key={title}>
-            <IconTile tone="violet">
+            <IconTile tone="main">
               <StepIcon size={22} weight="duotone" />
             </IconTile>
             <div>

@@ -55,7 +55,7 @@ Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos nivel
 
 ## Sistema de diseño
 
-Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantallas no definen colores, sombras ni curvas propias.
+Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design/styles/palettes.css` (colores) y `design/motion.ts`; las pantallas no definen colores, sombras ni curvas propias.
 
 - Una sola luz cenital: canto superior claro, base más oscura, sombra hacia abajo.
 - «Raised» sobresale, «inset» está excavado, «glass» flota.
@@ -63,9 +63,11 @@ Los valores viven en `design/styles/tokens.css` y `design/motion.ts`; las pantal
 - Cultivo y Jardín usan `tone="white"` en `Screen`: fondo casi blanco para que mande la planta, siempre centrada y sin maceta.
 - Los gráficos usan un solo tono (violeta) y siempre muestran su valor en texto. La franja azul es la zona orientativa.
 - El color de una rutina es el elegido (`tint`) o, sin elegir, el de la zona que más trabaja (`routines/domain/zones.ts`). Los tonos están en `tokens.css` y `ui/routineColor.ts` hace de cada uno un pastel con su tinta oscura. En automático, dos rutinas del mismo color cambian de tono. Siempre hay un nombre cerca.
-- El modo oscuro redefine los mismos tokens en `:root[data-theme='dark']`. `index.html` aplica el tema antes de pintar leyendo `growfit-theme` de localStorage; la preferencia real está en la base de datos.
+- Hay tres paletas (`salvia`, `lavanda` y `melocoton`), cada una en claro y en oscuro. La elegida va en `<html>` como `data-palette`, junto a `data-theme`. La cabecera de `palettes.css` dice qué archivos tocar para cambiar una.
+- Los rellenos de la paleta son pastel y llevan texto oscuro (`--on-accent`), nunca blanco.
+- `index.html` aplica tema y paleta antes de pintar leyendo `growfit-theme` y `growfit-palette` de localStorage; la preferencia real está en la base de datos.
 - En CSS, `-webkit-backdrop-filter` va **antes** de `backdrop-filter`; al revés, el minificador elimina la versión estándar.
-- Con movimiento reducido (sistema o Perfil) no hay desplazamientos.
+- Con movimiento reducido en el iPhone no hay desplazamientos.
 
 ## Informe en PDF
 

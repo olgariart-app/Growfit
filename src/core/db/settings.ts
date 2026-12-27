@@ -3,6 +3,7 @@ import { db, type GrowfitDatabase } from './database'
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_TRAINING,
+  PALETTES,
   type AppStateRow,
   type Preferences,
   type Profile,
@@ -15,7 +16,9 @@ export async function readPreferences(database: GrowfitDatabase = db): Promise<P
   const row = await database.settings.get('preferences')
   if (row?.id !== 'preferences') return DEFAULT_PREFERENCES
   const { id: _id, ...saved } = row
-  return { ...DEFAULT_PREFERENCES, ...saved }
+  const preferences = { ...DEFAULT_PREFERENCES, ...saved }
+  // Una copia puede traer una paleta que ya no existe.
+  return PALETTES.includes(preferences.palette) ? preferences : { ...preferences, palette: DEFAULT_PREFERENCES.palette }
 }
 
 export async function savePreferences(changes: Partial<Preferences>, database: GrowfitDatabase = db) {

@@ -68,8 +68,8 @@
 
 /* Entreno libre o de una rutina borrada: el color de la app. */
 .free {
-  background: var(--accent);
-  color: #fff;
+  background: var(--fill-accent);
+  color: var(--on-accent);
 }
 
 .day svg {

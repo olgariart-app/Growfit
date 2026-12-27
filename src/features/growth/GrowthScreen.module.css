@@ -17,9 +17,9 @@
   border-radius: 50%;
   background: var(--stand);
   box-shadow:
-    0 28px 34px -12px rgb(50 48 110 / 0.34),
+    0 28px 34px -12px rgb(var(--shade-rgb) / 0.34),
     0 11px 0 -1px var(--stand-edge),
-    inset 0 -3px 5px rgb(80 78 150 / 0.14);
+    inset 0 -3px 5px rgb(var(--shade-rgb) / 0.14);
 }
 
 .stand::after {

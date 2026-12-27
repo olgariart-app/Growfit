@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { GrowfitDatabase } from './database'
-import { DEFAULT_PREFERENCES } from './schema'
+import { DEFAULT_PREFERENCES, type Palette } from './schema'
 import { readPreferences, readProfile, savePreferences, saveProfile } from './settings'
 
 let database: GrowfitDatabase
@@ -34,4 +34,13 @@ it('guarda el perfil sin espacios sobrantes y con un usuario válido', async () 
   expect(await readProfile(database)).toEqual({ name: '', username: '' })
   await saveProfile({ name: '  Olga ', username: '@Ólga Gym_1' }, database)
   expect(await readProfile(database)).toEqual({ name: 'Olga', username: 'olgagym_1' })
+})
+
+it('si la paleta guardada ya no existe, vuelve a la de partida', async () => {
+  const database = new GrowfitDatabase('test-palette')
+  await savePreferences({ palette: 'lavanda' }, database)
+  expect((await readPreferences(database)).palette).toBe('lavanda')
+  await savePreferences({ palette: 'retirada' as Palette }, database)
+  expect(await readPreferences(database)).toMatchObject({ palette: 'salvia', weightUnit: 'kg' })
+  await database.delete()
 })

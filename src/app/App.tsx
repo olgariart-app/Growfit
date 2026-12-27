@@ -59,7 +59,7 @@ function Screens() {
 
 export function App() {
   const preferences = usePreferences()
-  useTheme(preferences?.theme)
+  useTheme(preferences?.theme, preferences?.palette)
 
   return (
     <ErrorBoundary>

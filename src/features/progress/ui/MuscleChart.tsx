@@ -30,7 +30,7 @@ export function MuscleChart({ shares, last, now, figure, showReference }: Muscle
       <h2 className={css.cardTitle}>Series por músculo</h2>
       <p className={css.hint}>
         Media por semana. Los músculos secundarios suman media serie.
-        {showReference && ' La franja azul es la zona orientativa.'}
+        {showReference && ' La franja de detrás es la zona orientativa.'}
       </p>
       <div className={css.bodies}>
         <BodyShape figure={figure} side="front" intensity={intensity} color="var(--accent)" />

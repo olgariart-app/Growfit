@@ -9,7 +9,7 @@ import css from './GrowthScreen.module.css'
 const features: PlannedFeature[] = [
   {
     icon: CalendarCheck,
-    tone: 'violet',
+    tone: 'main',
     title: 'Crece con tu objetivo',
     summary: 'Cuenta cumplir tu plan, no entrenar más días',
     details: [
@@ -19,14 +19,14 @@ const features: PlannedFeature[] = [
   },
   {
     icon: Plant,
-    tone: 'blue',
+    tone: 'second',
     title: 'Seis fases de crecimiento',
     summary: 'De la semilla a la floración, en 3D',
     details: ['Semilla, brote, planta pequeña, en desarrollo, adulta y florecida'],
   },
   {
     icon: Sparkle,
-    tone: 'orange',
+    tone: 'warm',
     title: 'Tú eliges la especie',
     summary: 'Y cuándo empezar la siguiente',
     details: ['Al completarla, decides cuándo llevarla al jardín', 'Puedes descansar entre un cultivo y otro'],

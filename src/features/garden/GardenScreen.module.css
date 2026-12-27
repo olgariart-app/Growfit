@@ -3,5 +3,5 @@
   width: min(100%, 420px);
   height: auto;
   margin: var(--s4) 0;
-  filter: drop-shadow(0 26px 20px rgb(50 48 110 / 0.26));
+  filter: drop-shadow(0 26px 20px rgb(var(--shade-rgb) / 0.26));
 }

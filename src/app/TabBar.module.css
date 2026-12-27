@@ -48,13 +48,13 @@
   color: var(--accent-ink);
 }
 
-/* La burbuja que se desliza hasta la pestaña elegida, con la luz violeta debajo. */
+/* La burbuja que se desliza hasta la pestaña elegida, con luz debajo. */
 .bubble {
   position: absolute;
   inset: 0;
   border-radius: 24px;
   background:
-    radial-gradient(64% 40% at 50% 100%, rgb(122 107 255 / 0.5), transparent),
+    radial-gradient(64% 40% at 50% 100%, var(--dock-light), transparent),
     var(--fill-raised);
   box-shadow: var(--e1);
 }

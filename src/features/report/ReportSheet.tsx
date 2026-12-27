@@ -36,6 +36,7 @@ function ReportForm({ onClose }: { onClose: () => void }) {
           profile,
           unit: preferences.weightUnit,
           weekStart: preferences.weekStart,
+          palette: preferences.palette,
         }),
       )
     } catch {

@@ -34,8 +34,8 @@
   background: var(--fill-accent);
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.4),
-    0 14px 24px -10px rgb(74 53 224 / 0.6);
-  color: #fff;
+    0 14px 24px -10px rgb(var(--shade-rgb) / 0.32);
+  color: var(--on-accent);
   font-size: 2.375rem;
   font-weight: 700;
 }
@@ -120,29 +120,42 @@
   font-size: var(--text-small);
 }
 
-/* Miniaturas de la app en claro, en oscuro y mitad y mitad */
-.themes {
+.subtitle {
+  margin-top: var(--s4);
+  font-size: var(--text-body);
+}
+
+/* Miniaturas de la app: una por paleta y una por modo. */
+.looks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: var(--s3);
 }
 
-.themes label {
-  min-width: 0;
+.looks label {
   position: relative;
   display: grid;
+  align-content: start;
   justify-items: center;
-  gap: var(--s2);
-  font-size: 0.9375rem;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
   cursor: pointer;
 }
 
-.themes label:has(:checked) {
-  font-weight: 700;
+/* Cambia el color y no el grosor: así el nombre no salta de línea al elegir. */
+.looks label:has(:checked) {
+  color: var(--ink);
 }
 
 .look {
+  position: relative;
   width: 100%;
   height: 74px;
   padding: 3px;
@@ -150,47 +163,43 @@
   border-radius: 22px;
 }
 
-.themes :checked + .look {
+.looks :checked + .look {
   border-color: var(--accent);
 }
 
-.themes :focus-visible + .look {
+.looks :focus-visible + .look {
   outline: 2.5px solid var(--ink);
   outline-offset: 1px;
 }
 
-.look > span {
-  --page: #e2e1fa;
-  --piece: #ffffff;
+.miniature {
   display: grid;
   align-content: center;
   gap: 5px;
   height: 100%;
   padding: 0 9px;
   border-radius: 15px;
-  background: var(--page);
-  box-shadow: inset 0 0 0 1px rgb(76 70 190 / 0.2);
+  background: var(--ground-light);
+  box-shadow: inset 0 0 0 1px rgb(var(--shade-rgb) / 0.24);
 }
 
-.look i {
+.miniature i {
   height: 18px;
   border-radius: 7px;
-  background: linear-gradient(135deg, #6a58f0, #3c5fe6);
+  background: var(--fill-hero);
 }
 
-.look i + i {
+.miniature i + i {
   height: 15px;
-  background: var(--piece);
+  background: var(--surface-high);
 }
 
-[data-look='dark'] .look > span {
-  --page: #14152c;
-  --piece: #34365f;
-}
-
-[data-look='system'] .look > span {
-  --page: linear-gradient(100deg, #e2e1fa 50%, #14152c 50%);
-  --piece: linear-gradient(100deg, #ffffff 50%, #34365f 50%);
+/* Automático: la mitad oscura va encima, recortada en diagonal. */
+.half {
+  position: absolute;
+  inset: 3px;
+  height: auto;
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
 }
 
 .form {

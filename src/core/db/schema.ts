@@ -2,10 +2,14 @@ export type WeightUnit = 'kg' | 'lb'
 export type WeekStart = 'monday' | 'sunday'
 export type ThemePreference = 'light' | 'dark' | 'system'
 
+export const PALETTES = ['salvia', 'lavanda', 'melocoton'] as const
+export type Palette = (typeof PALETTES)[number]
+
 export interface Preferences {
   weightUnit: WeightUnit
   weekStart: WeekStart
   theme: ThemePreference
+  palette: Palette
 }
 
 export interface PreferencesRow extends Preferences {
@@ -35,6 +39,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   weightUnit: 'kg',
   weekStart: 'monday',
   theme: 'light',
+  palette: 'salvia',
 }
 
 export const MUSCLE_GROUPS = [

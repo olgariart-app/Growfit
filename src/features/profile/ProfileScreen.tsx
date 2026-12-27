@@ -17,10 +17,10 @@ import {
 } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { countRecords } from '@/core/backup/backup'
-import type { Preferences, ThemePreference, WeekStart, WeightUnit } from '@/core/db/schema'
+import { PALETTES, type Palette, type Preferences, type ThemePreference, type WeekStart, type WeightUnit } from '@/core/db/schema'
 import { savePreferences, useAppState, usePreferences, useProfile, useTraining } from '@/core/db/settings'
 import { formatDateTime, formatDay, fromDayKey, startOfWeek } from '@/core/lib/dates'
-import { levelNames, objectiveNames } from '@/core/lib/labels'
+import { levelNames, objectiveNames, paletteNames } from '@/core/lib/labels'
 import { formatWeight } from '@/core/lib/units'
 import { useNow } from '@/core/lib/useNow'
 import { isStandalone, useStorageStatus } from '@/core/pwa/platform'
@@ -33,6 +33,7 @@ import {
   Screen,
   SegmentedControl,
   Surface,
+  cx,
   toast,
   type Option,
 } from '@/design'
@@ -130,12 +131,40 @@ function PersonalCard({ preferences: { weekStart, weightUnit } }: { preferences:
   )
 }
 
-function CustomCard({ preferences: { theme, weightUnit, weekStart } }: { preferences: Preferences }) {
+/** La app en pequeño, con los colores reales de esa paleta. */
+function Miniature({ palette, theme = 'light', half }: { palette: Palette; theme?: 'light' | 'dark'; half?: boolean }) {
   return (
-    <Card title="Personalización" about="Cómo se ve Growfit y en qué unidades mide.">
-      <div className={css.themes} role="radiogroup" aria-label="Aspecto">
+    <span className={cx(css.miniature, half && css.half)} data-palette={palette} data-theme={theme}>
+      <i />
+      <i />
+    </span>
+  )
+}
+
+function CustomCard({ preferences: { theme, palette, weightUnit, weekStart } }: { preferences: Preferences }) {
+  return (
+    <Card title="Personalización" about="Los colores de Growfit y sus unidades.">
+      <h3 className={css.subtitle}>Apariencia</h3>
+      <div className={css.looks} role="radiogroup" aria-label="Colores">
+        {PALETTES.map((value) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="palette"
+              className="sr-only"
+              checked={value === palette}
+              onChange={() => save({ palette: value })}
+            />
+            <span className={css.look} aria-hidden="true">
+              <Miniature palette={value} />
+            </span>
+            {paletteNames[value]}
+          </label>
+        ))}
+      </div>
+      <div className={css.looks} role="radiogroup" aria-label="Claro u oscuro">
         {themes.map(({ value, label }) => (
-          <label key={value} data-look={value}>
+          <label key={value}>
             <input
               type="radio"
               name="theme"
@@ -144,10 +173,8 @@ function CustomCard({ preferences: { theme, weightUnit, weekStart } }: { prefere
               onChange={() => save({ theme: value })}
             />
             <span className={css.look} aria-hidden="true">
-              <span>
-                <i />
-                <i />
-              </span>
+              <Miniature palette={palette} theme={value === 'dark' ? 'dark' : 'light'} />
+              {value === 'system' && <Miniature palette={palette} theme="dark" half />}
             </span>
             {label}
           </label>

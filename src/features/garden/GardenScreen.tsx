@@ -7,21 +7,21 @@ import css from './GardenScreen.module.css'
 const features: PlannedFeature[] = [
   {
     icon: HandGrabbing,
-    tone: 'violet',
+    tone: 'main',
     title: 'Tu composición',
     summary: 'Coloca, mueve y gira cada elemento',
     details: ['Plantas, árboles, rocas, caminos y macetas', 'Guardar elementos sin perderlos', 'Nuevas parcelas al avanzar'],
   },
   {
     icon: Books,
-    tone: 'blue',
+    tone: 'second',
     title: 'Colección',
     summary: 'Lo que has conseguido y lo que te espera',
     details: ['Las plantas pendientes se ven como siluetas', 'Nada desaparece si dejas de entrenar'],
   },
   {
     icon: Trophy,
-    tone: 'orange',
+    tone: 'warm',
     title: 'Retos y logros',
     summary: 'Desbloquean decoración y especies nuevas',
     details: ['Por constancia, por marcas y por sesiones', 'Sin penalizaciones por descansar'],

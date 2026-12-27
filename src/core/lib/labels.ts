@@ -5,6 +5,7 @@ import type {
   Level,
   MuscleGroup,
   Objective,
+  Palette,
   PauseReason,
   Tint,
   WeightUnit,
@@ -58,6 +59,12 @@ export const roleNames: Record<ExerciseRole, string> = {
   isolation: 'Aislamiento',
   accessory: 'Complementario',
   cardio: 'Cardio',
+}
+
+export const paletteNames: Record<Palette, string> = {
+  salvia: 'Salvia',
+  lavanda: 'Lavanda y cielo',
+  melocoton: 'Melocotón y rosa',
 }
 
 export const tintNames: Record<Tint, string> = {

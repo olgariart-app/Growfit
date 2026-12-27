@@ -100,7 +100,7 @@ export function TrainingScreen() {
         <ListGroup title="Sesión en curso">
           <ListRow
             icon={
-              <IconTile tone="violet">
+              <IconTile tone="main">
                 <Play size={22} weight="fill" />
               </IconTile>
             }
@@ -203,7 +203,7 @@ export function TrainingScreen() {
         </div>
         <div className={css.tiles}>
           <Link to="/entrenamientos/mapa" className={css.mapTile}>
-            <BodyShape figure={training.bodyFigure} side="front" intensity={everyMuscle} color="#cfc8ff" />
+            <BodyShape figure={training.bodyFigure} side="front" intensity={everyMuscle} color="var(--map-figure)" />
             <strong>Mapa muscular</strong>
           </Link>
           <Link to="/entrenamientos/ejercicios">

@@ -1,0 +1,308 @@
+/*
+ * Paletas de Growfit. La elegida va en <html> como `data-palette`, junto a `data-theme`.
+ * El selector no exige :root para que Perfil pueda enseñar cada paleta con sus colores reales.
+ *
+ * Los rellenos son pastel y llevan texto oscuro: encima va --on-accent, nunca blanco.
+ * --accent sirve para bordes, anillos y gráficas; para texto, --accent-ink (4,5:1 sobre --ground).
+ * «-top» es el color de la barra de estado. --fill-hero es la pieza que lleva la acción principal.
+ *
+ * Para añadir o cambiar una paleta: este archivo, `PALETTES` en schema.ts, su nombre en labels.ts,
+ * sus colores del PDF en report/colors.ts y el arranque en index.html.
+ */
+
+/* Salvia */
+[data-palette='salvia'] {
+  --ground: #f2f1ea;
+  --ground-deep: #e3e1d5;
+  --surface: #fafaf6;
+  --surface-high: #ffffff;
+  --glass: rgb(255 255 255 / 0.72);
+  --ink: #172315;
+  --ink-soft: #485546;
+  --ink-faint: #8c948a;
+  --line: rgb(66 103 58 / 0.14);
+  --press: rgb(66 103 58 / 0.08);
+  --scrim: rgb(23 35 21 / 0.42);
+  --bar: rgb(237 235 225 / 0.84);
+  --menu: rgb(252 252 255 / 0.95);
+  --accent: #68985d;
+  --accent-ink: #355b2c;
+  --glow: #d0efc9;
+  --blue: #9fb575;
+  --orange: #f59a5e;
+  --orange-ink: #b93c08;
+  --danger: #d02a1e;
+  --fill-raised: linear-gradient(160deg, #ffffff, #f2f1e8);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.56));
+  --fill-accent: linear-gradient(#bfe6b7,#a2d297);
+  --fill-soft: #dcf1d7;
+  --soft-ink: #26461f;
+  --fill-step: linear-gradient(#ffffff, #d7eed2);
+  --fill-thumb: linear-gradient(#ffffff, #f3f1e8);
+  --fill-white-card: linear-gradient(#ffffff, #f7f7f3);
+  --fill-tint: linear-gradient(160deg, #dff1db, #e6f0d6);
+  --fill-dark: linear-gradient(160deg, #2f472a, #172315);
+  --ground-top: #d7eed2;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #cbeac4, transparent 70%), radial-gradient(420px 380px at 0% 45%, #e4efd2, transparent 70%), radial-gradient(380px 320px at 90% 95%, #d5edd0, transparent 70%), #f2f1ea;
+  --fill-hero: radial-gradient(240px 160px at 100% 0%, #e1eeca, transparent), linear-gradient(135deg, #b1dca7, #c7d9a7);
+  --white-top: #f9f9f6;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f8f8f5;
+  --stand: linear-gradient(#ffffff, #e8e8e1);
+  --stand-edge: #d7d6cc;
+  --rim-top: rgb(255 255 255 / 0.95);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(66 103 58 / 0.05);
+  --e1: var(--rim), 0 1px 2px rgb(66 103 58 / 0.07), 0 4px 10px -4px rgb(66 103 58 / 0.1);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 1px 0 #ffffff, 0 14px 30px -12px rgb(66 103 58 / 0.3);
+  --e3: var(--rim), 0 4px 10px rgb(66 103 58 / 0.08), 0 28px 56px -16px rgb(66 103 58 / 0.32);
+  --e-glass: inset 0 1px 0 var(--rim-top), inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 1px 2px rgb(66 103 58 / 0.1), 0 18px 36px -12px rgb(66 103 58 / 0.36);
+  --groove: inset 0 1px 3px rgb(66 103 58 / 0.16), inset 0 0 0 1px rgb(66 103 58 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
+  --on-accent: #1d3119;
+  --shade-rgb: 66 103 58;
+  --dock-light: rgb(81 126 71 / 0.5);
+  --fill-tile-main: linear-gradient(#bfe6b7, #a2d297);
+  --fill-tile-second: linear-gradient(#cfdfb4, #b6ca91);
+  --fill-tile-warm: linear-gradient(#ffd2ae, #fbb283);
+  --fill-light: linear-gradient(#ffffff, #e6f3e3);
+  --light-ink: #26461f;
+  --map-figure: #638e59;
+}
+
+[data-palette='salvia'][data-theme='dark'] {
+  --ground: #10160e;
+  --ground-deep: #253023;
+  --surface: #182116;
+  --surface-high: #202c1d;
+  --glass: rgb(32 44 29 / 0.78);
+  --ink: #f4f3eb;
+  --ink-soft: #c4cdc2;
+  --ink-faint: #798776;
+  --line: rgb(255 255 255 / 0.1);
+  --press: rgb(255 255 255 / 0.07);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar: rgb(17 27 15 / 0.84);
+  --menu: rgb(41 55 38 / 0.96);
+  --accent: #9fcc95;
+  --accent-ink: #bbe1b2;
+  --blue: #b4c694;
+  --orange-ink: #ff9b64;
+  --fill-raised: linear-gradient(160deg, #344630, #263423);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  --fill-soft: #374833;
+  --soft-ink: #daefd6;
+  --fill-step: linear-gradient(#495f44, #33462f);
+  --fill-thumb: linear-gradient(#495f44, #364831);
+  --fill-white-card: linear-gradient(#293626, #1f2b1d);
+  --fill-tint: linear-gradient(160deg, #364831, #39402c);
+  --fill-dark: linear-gradient(160deg, #3c5536, #253621);
+  --ground-top: #21331d;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #324a2d, transparent 70%), radial-gradient(420px 380px at 0% 45%, #2e361f, transparent 70%), radial-gradient(380px 320px at 90% 95%, #243620, transparent 70%), #10160e;
+  --white-top: #121b10;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #273624, transparent), #111a10;
+  --stand: linear-gradient(#475943, #303f2d);
+  --stand-edge: #212e1e;
+  --rim-top: rgb(255 255 255 / 0.1);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 30px -12px rgb(0 0 0 / 0.6);
+  --e3: var(--rim), 0 28px 56px -16px rgb(0 0 0 / 0.9);
+  --e-glass: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -12px rgb(0 0 0 / 0.8);
+  --groove: inset 0 1px 3px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Lavanda y cielo */
+[data-palette='lavanda'] {
+  --ground: #f2f0f7;
+  --ground-deep: #e2deea;
+  --surface: #faf9fc;
+  --surface-high: #ffffff;
+  --glass: rgb(255 255 255 / 0.72);
+  --ink: #1f1d2d;
+  --ink-soft: #504e5f;
+  --ink-faint: #91909c;
+  --line: rgb(101 80 130 / 0.14);
+  --press: rgb(101 80 130 / 0.08);
+  --scrim: rgb(31 29 45 / 0.42);
+  --bar: rgb(236 233 243 / 0.84);
+  --menu: rgb(252 252 255 / 0.95);
+  --accent: #947abc;
+  --accent-ink: #594476;
+  --glow: #eadeff;
+  --blue: #74b3de;
+  --orange: #f59a5e;
+  --orange-ink: #b93c08;
+  --danger: #d02a1e;
+  --fill-raised: linear-gradient(160deg, #ffffff, #f1eff7);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.56));
+  --fill-accent: linear-gradient(#e1cfff,#ceb4f6);
+  --fill-soft: #eee4fe;
+  --soft-ink: #45335e;
+  --fill-step: linear-gradient(#ffffff, #ebe0ff);
+  --fill-thumb: linear-gradient(#ffffff, #f2eff8);
+  --fill-white-card: linear-gradient(#ffffff, #f7f6fa);
+  --fill-tint: linear-gradient(160deg, #efe6fe, #d9effe);
+  --fill-dark: linear-gradient(160deg, #3f3b5c, #1f1d2d);
+  --ground-top: #ebe0ff;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #e6d8fe, transparent 70%), radial-gradient(420px 380px at 0% 45%, #d6edfe, transparent 70%), radial-gradient(380px 320px at 90% 95%, #eadefe, transparent 70%), #f2f0f7;
+  --fill-hero: radial-gradient(240px 160px at 100% 0%, #d3ecfe, transparent), linear-gradient(135deg, #d8c1fd, #a8d8fb);
+  --white-top: #f9f8fb;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f8f7fa;
+  --stand: linear-gradient(#ffffff, #e8e6ec);
+  --stand-edge: #d7d4de;
+  --rim-top: rgb(255 255 255 / 0.95);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(101 80 130 / 0.05);
+  --e1: var(--rim), 0 1px 2px rgb(101 80 130 / 0.07), 0 4px 10px -4px rgb(101 80 130 / 0.1);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 1px 0 #ffffff, 0 14px 30px -12px rgb(101 80 130 / 0.3);
+  --e3: var(--rim), 0 4px 10px rgb(101 80 130 / 0.08), 0 28px 56px -16px rgb(101 80 130 / 0.32);
+  --e-glass: inset 0 1px 0 var(--rim-top), inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 1px 2px rgb(101 80 130 / 0.1), 0 18px 36px -12px rgb(101 80 130 / 0.36);
+  --groove: inset 0 1px 3px rgb(101 80 130 / 0.16), inset 0 0 0 1px rgb(101 80 130 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
+  --on-accent: #302540;
+  --shade-rgb: 101 80 130;
+  --dock-light: rgb(123 98 159 / 0.5);
+  --fill-tile-main: linear-gradient(#e1cfff, #ceb4f6);
+  --fill-tile-second: linear-gradient(#b4defc, #91c8f0);
+  --fill-tile-warm: linear-gradient(#ffd2ae, #fbb283);
+  --fill-light: linear-gradient(#ffffff, #f1ebfd);
+  --light-ink: #45335e;
+  --map-figure: #8a73ad;
+}
+
+[data-palette='lavanda'][data-theme='dark'] {
+  --ground: #14121b;
+  --ground-deep: #2c2a39;
+  --surface: #1e1c2a;
+  --surface-high: #282637;
+  --glass: rgb(40 38 55 / 0.78);
+  --ink: #f3f1f9;
+  --ink-soft: #c9c8d5;
+  --ink-faint: #867e93;
+  --line: rgb(255 255 255 / 0.1);
+  --press: rgb(255 255 255 / 0.07);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar: rgb(23 22 35 / 0.84);
+  --menu: rgb(50 48 67 / 0.96);
+  --accent: #c8b0ef;
+  --accent-ink: #ddc9fe;
+  --blue: #95c4e7;
+  --orange-ink: #ff9b64;
+  --fill-raised: linear-gradient(160deg, #3f3c55, #2f2d40);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  --fill-soft: #463d54;
+  --soft-ink: #ece2ff;
+  --fill-step: linear-gradient(#5d5270, #443a54);
+  --fill-thumb: linear-gradient(#5d5270, #473d57);
+  --fill-white-card: linear-gradient(#312f41, #272535);
+  --fill-tint: linear-gradient(160deg, #473d57, #2c404e);
+  --fill-dark: linear-gradient(160deg, #4c476a, #302d46);
+  --ground-top: #322841;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #483b5b, transparent 70%), radial-gradient(420px 380px at 0% 45%, #1f3645, transparent 70%), radial-gradient(380px 320px at 90% 95%, #342b43, transparent 70%), #14121b;
+  --white-top: #181622;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #312e43, transparent), #171521;
+  --stand: linear-gradient(#524f69, #3a374c);
+  --stand-edge: #292739;
+  --rim-top: rgb(255 255 255 / 0.1);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 30px -12px rgb(0 0 0 / 0.6);
+  --e3: var(--rim), 0 28px 56px -16px rgb(0 0 0 / 0.9);
+  --e-glass: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -12px rgb(0 0 0 / 0.8);
+  --groove: inset 0 1px 3px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+/* Melocotón y rosa */
+[data-palette='melocoton'] {
+  --ground: #f6f0eb;
+  --ground-deep: #e9ded6;
+  --surface: #fcf9f6;
+  --surface-high: #ffffff;
+  --glass: rgb(255 255 255 / 0.72);
+  --ink: #2c1a17;
+  --ink-soft: #5f4b47;
+  --ink-faint: #9c8e8b;
+  --line: rgb(129 77 49 / 0.14);
+  --press: rgb(129 77 49 / 0.08);
+  --scrim: rgb(44 26 23 / 0.42);
+  --bar: rgb(242 233 226 / 0.84);
+  --menu: rgb(252 252 255 / 0.95);
+  --accent: #ba7652;
+  --accent-ink: #754023;
+  --glow: #feddcc;
+  --blue: #dc93a3;
+  --orange: #f59a5e;
+  --orange-ink: #b93c08;
+  --danger: #d02a1e;
+  --fill-raised: linear-gradient(160deg, #ffffff, #f7efe9);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.56));
+  --fill-accent: linear-gradient(#fecdb4,#f6b08d);
+  --fill-soft: #ffe3d5;
+  --soft-ink: #5c2f16;
+  --fill-step: linear-gradient(#ffffff, #fedfcf);
+  --fill-thumb: linear-gradient(#ffffff, #f7efe9);
+  --fill-white-card: linear-gradient(#ffffff, #f9f6f3);
+  --fill-tint: linear-gradient(160deg, #ffe5d9, #ffe3e8);
+  --fill-dark: linear-gradient(160deg, #5a342e, #2c1a17);
+  --ground-top: #fedfcf;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #ffd6c1, transparent 70%), radial-gradient(420px 380px at 0% 45%, #ffe1e6, transparent 70%), radial-gradient(380px 320px at 90% 95%, #ffdccb, transparent 70%), #f6f0eb;
+  --fill-hero: radial-gradient(240px 160px at 100% 0%, #fedee4, transparent), linear-gradient(135deg, #fdbe9e, #fabecb);
+  --white-top: #faf8f6;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #ffffff, transparent), #f9f7f5;
+  --stand: linear-gradient(#ffffff, #ece6e2);
+  --stand-edge: #ddd4cd;
+  --rim-top: rgb(255 255 255 / 0.95);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(129 77 49 / 0.05);
+  --e1: var(--rim), 0 1px 2px rgb(129 77 49 / 0.07), 0 4px 10px -4px rgb(129 77 49 / 0.1);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 1px 0 #ffffff, 0 14px 30px -12px rgb(129 77 49 / 0.3);
+  --e3: var(--rim), 0 4px 10px rgb(129 77 49 / 0.08), 0 28px 56px -16px rgb(129 77 49 / 0.32);
+  --e-glass: inset 0 1px 0 var(--rim-top), inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 1px 2px rgb(129 77 49 / 0.1), 0 18px 36px -12px rgb(129 77 49 / 0.36);
+  --groove: inset 0 1px 3px rgb(129 77 49 / 0.16), inset 0 0 0 1px rgb(129 77 49 / 0.03), 0 1px 0 rgb(255 255 255 / 0.85);
+  --on-accent: #3f2314;
+  --shade-rgb: 129 77 49;
+  --dock-light: rgb(157 94 60 / 0.5);
+  --fill-tile-main: linear-gradient(#fecdb4, #f6b08d);
+  --fill-tile-second: linear-gradient(#fbc8d2, #eeacba);
+  --fill-tile-warm: linear-gradient(#ffd2ae, #fbb283);
+  --fill-light: linear-gradient(#ffffff, #feeae0);
+  --light-ink: #5c2f16;
+  --map-figure: #ac6f4f;
+}
+
+[data-palette='melocoton'][data-theme='dark'] {
+  --ground: #1b110f;
+  --ground-deep: #392724;
+  --surface: #291a17;
+  --surface-high: #36221f;
+  --glass: rgb(54 34 31 / 0.78);
+  --ink: #f8f1ec;
+  --ink-soft: #d5c6c3;
+  --ink-faint: #937d73;
+  --line: rgb(255 255 255 / 0.1);
+  --press: rgb(255 255 255 / 0.07);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar: rgb(34 19 17 / 0.84);
+  --menu: rgb(66 44 40 / 0.96);
+  --accent: #eeac8b;
+  --accent-ink: #fec6aa;
+  --blue: #e6abb8;
+  --orange-ink: #ff9b64;
+  --fill-raised: linear-gradient(160deg, #543833, #402925);
+  --fill-card: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  --fill-soft: #543c30;
+  --soft-ink: #fee1d2;
+  --fill-step: linear-gradient(#705040, #54382b);
+  --fill-thumb: linear-gradient(#705040, #563b2d);
+  --fill-white-card: linear-gradient(#412b28, #34211e);
+  --fill-tint: linear-gradient(160deg, #563b2d, #4d363b);
+  --fill-dark: linear-gradient(160deg, #69403a, #442823);
+  --ground-top: #402719;
+  --ground-light: radial-gradient(420px 320px at 100% 0%, #5a3928, transparent 70%), radial-gradient(420px 380px at 0% 45%, #442a30, transparent 70%), radial-gradient(380px 320px at 90% 95%, #43291c, transparent 70%), #1b110f;
+  --white-top: #221412;
+  --white-ground: radial-gradient(360px 300px at 50% 300px, #422a26, transparent), #201311;
+  --stand: linear-gradient(#684b46, #4b332f);
+  --stand-edge: #392320;
+  --rim-top: rgb(255 255 255 / 0.1);
+  --rim: inset 0 1px 0 var(--rim-top), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  --e1: var(--rim), 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+  --e2: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.14), 0 14px 30px -12px rgb(0 0 0 / 0.6);
+  --e3: var(--rim), 0 28px 56px -16px rgb(0 0 0 / 0.9);
+  --e-glass: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 18px 36px -12px rgb(0 0 0 / 0.8);
+  --groove: inset 0 1px 3px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.05);
+}

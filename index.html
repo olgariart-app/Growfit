@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-palette="salvia">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Growfit</title>
     <meta name="description" content="Planifica tus rutinas, registra tus pesos y haz crecer un jardín con tu constancia." />
-    <meta name="theme-color" content="#dedcfe" />
+    <meta name="theme-color" content="#d7eed2" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- iPhone. «default» evita el error de iOS 26.1+ con la barra translúcida (WebKit 301994). -->
@@ -16,25 +16,44 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-v3.png" />
     <link rel="icon" type="image/png" href="/icons/favicon-v3.png" />
 
-    <!-- El tema se aplica antes de pintar para que el modo oscuro no arranque con un destello blanco. -->
+    <!-- El tema y la paleta se aplican antes de pintar para que no haya un destello de otro color. -->
     <script>
       try {
         const saved = localStorage.getItem('growfit-theme')
         const dark = saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        if (dark) {
-          document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').content = '#221f4e'
+        // Color de la barra de estado de cada paleta, en claro y en oscuro (--ground-top).
+        const tops = {
+          salvia: ['#d7eed2', '#21331d'],
+          lavanda: ['#ebe0ff', '#322841'],
+          melocoton: ['#fedfcf', '#402719'],
         }
+        const chosen = localStorage.getItem('growfit-palette')
+        const palette = chosen in tops ? chosen : 'salvia'
+        document.documentElement.dataset.palette = palette
+        if (dark) document.documentElement.dataset.theme = 'dark'
+        document.querySelector('meta[name="theme-color"]').content = tops[palette][dark ? 1 : 0]
       } catch {}
     </script>
 
     <!-- Pantalla de carga: va en el propio HTML para verse antes de que llegue nada más. -->
     <style>
       html {
-        background: #eef0fd;
+        background: #f2f1ea;
+      }
+      html[data-palette='lavanda'] {
+        background: #f2f0f7;
+      }
+      html[data-palette='melocoton'] {
+        background: #f6f0eb;
       }
       html[data-theme='dark'] {
-        background: #0f1024;
+        background: #10160e;
+      }
+      html[data-theme='dark'][data-palette='lavanda'] {
+        background: #14121b;
+      }
+      html[data-theme='dark'][data-palette='melocoton'] {
+        background: #1b110f;
       }
       #splash {
         position: fixed;
