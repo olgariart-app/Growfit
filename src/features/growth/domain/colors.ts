@@ -114,6 +114,18 @@ export const plantColors: Record<SpeciesId, [PlantColor, ...PlantColor[]]> = {
     { id: 'peach', name: 'Melocotón', swatch: '#ffbd8c', tones: { petal: ['#dc7f4c', '#ffbd8c', '#ffdcc0'], foliage: '#a88a5c' } },
     { id: 'orange', name: 'Naranja', swatch: '#ffa52e', tones: { petal: ['#cc5f0c', '#ffa52e', '#ffc873'], foliage: '#a88a3c' } },
   ],
+  calla: [
+    { id: 'white', name: 'Blanca', swatch: '#fbf6ea' },
+    { id: 'pink', name: 'Rosa', swatch: '#f283ac', tones: { petal: ['#b8447a', '#f283ac', '#ffc0d4'], foliage: '#b08a92' } },
+    { id: 'yellow', name: 'Amarilla', swatch: '#ffce3a', tones: { petal: ['#c79a1c', '#ffce3a', '#ffe98c'], foliage: '#b3b83c' } },
+    { id: 'plum', name: 'Ciruela', swatch: '#6d2f6b', tones: { petal: ['#35123a', '#6d2f6b', '#a35c9c'], foliage: '#5a4380' } },
+  ],
+  hibiscus: [
+    { id: 'pink', name: 'Rosa', swatch: '#f2557a' },
+    { id: 'yellow', name: 'Amarillo', swatch: '#ffce3a', tones: { petal: ['#c4422a', '#ffce3a', '#ffe98c'], foliage: '#b3b83c' } },
+    { id: 'white', name: 'Blanco', swatch: '#fbf5f2', tones: { petal: ['#d0486e', '#fbf5f2', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'coral', name: 'Coral', swatch: '#ff7a4a', tones: { petal: ['#a8261c', '#ff7a4a', '#ffab7e'], foliage: '#8a5230' } },
+  ],
 }
 
 export const plantColor = (species: SpeciesId, id?: string): PlantColor =>

@@ -172,6 +172,35 @@
   color: var(--ink-soft);
 }
 
+.create {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s2) var(--s4);
+  border-radius: 22px;
+  background: var(--fill-raised);
+  box-shadow: var(--e1);
+  text-align: left;
+}
+
+.create > span {
+  display: grid;
+  min-width: 0;
+}
+
+.create strong {
+  font-weight: 650;
+}
+
+.create > span > span {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+}
+
 .group {
   display: grid;
   gap: var(--s2);

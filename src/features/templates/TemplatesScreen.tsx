@@ -8,7 +8,7 @@ import { joinMuscles, plural, weekdayNames } from '@/core/lib/labels'
 import { Button, ConfirmDialog, ListGroup, ListRow, MultiChips, Screen, SegmentedControl, Sheet, SingleChips, Surface, toast } from '@/design'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
-import { createRoutine, saveProposal, usePlan } from '@/features/routines/data'
+import { newRoutine, saveProposal, usePlan } from '@/features/routines/data'
 import { routineMinutes, routineMuscles, setsText } from '@/features/routines/domain/routine'
 import {
   GROUPS,
@@ -100,17 +100,11 @@ function Items({ items, exercises }: { items: RoutineExercise[]; exercises: Exer
 const summary = (items: RoutineExercise[]) =>
   `${plural(items.length, 'ejercicio', 'ejercicios')}, ${routineMinutes(items)} min aprox.`
 
+/** Se abre para revisarla: no se guarda hasta aceptarla. */
 function useAddRoutine() {
   const navigate = useNavigate()
-  return async (name: string, items: RoutineExercise[]) => {
-    try {
-      const id = await createRoutine(name, items)
-      toast.success('Rutina añadida')
-      navigate(`/entrenamientos/rutina/${id}`)
-    } catch {
-      toast.error('No se ha podido añadir la rutina.')
-    }
-  }
+  return (name: string, items: RoutineExercise[]) =>
+    void navigate('/entrenamientos/rutina/nueva', { state: { routine: newRoutine(name, items) } })
 }
 
 function Ready({ exercises, profile, reps, picker }: ViewProps & { picker: ReactNode }) {
@@ -152,7 +146,7 @@ function Ready({ exercises, profile, reps, picker }: ViewProps & { picker: React
             </p>
             {picker}
             <Items items={items} exercises={exercises} />
-            <Button block icon={<Plus size={20} weight="bold" />} onClick={() => void add(preview.name, items)}>
+            <Button block icon={<Plus size={20} weight="bold" />} onClick={() => add(preview.name, items)}>
               Añadir a mis rutinas
             </Button>
           </>
@@ -200,7 +194,7 @@ function Combine({ exercises, profile, reps }: ViewProps) {
             block
             disabled={items.length === 0}
             icon={<Plus size={20} weight="bold" />}
-            onClick={() => void add(combinedName(groups), items)}
+            onClick={() => add(combinedName(groups), items)}
           >
             Añadir a mis rutinas
           </Button>

@@ -8,15 +8,15 @@ import {
   Trash,
 } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { useNavigate, Link } from 'react-router'
+import { Link } from 'react-router'
 import { MUSCLE_GROUPS, type Exercise, type Routine, type TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
-import { Button, Screen, toast } from '@/design'
+import { Button, Screen } from '@/design'
 import { planText } from '@/features/activities/domain/activities'
 import { useExercises } from '@/features/exercises/data'
 import { BodyShape } from '@/features/exercises/map/BodyShape'
-import { createRoutine, usePlan, useRoutines } from '@/features/routines/data'
+import { usePlan, useRoutines } from '@/features/routines/data'
 import { routineMinutes } from '@/features/routines/domain/routine'
 import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
 import { routineColors, routineZone, zoneNames, type RoutineColor } from '@/features/routines/domain/zones'
@@ -58,7 +58,6 @@ function RoutineCard({ routine, color, exercises, figure, onDelete }: RoutineCar
 }
 
 export function TrainingScreen() {
-  const navigate = useNavigate()
   const now = useNow()
   const weekStart = usePreferences()?.weekStart
   const plan = usePlan()
@@ -68,14 +67,6 @@ export function TrainingScreen() {
   const exercises = useExercises()
   const [deleting, setDeleting] = useState<Routine | null>(null)
   const addSection = useRef<HTMLElement>(null)
-
-  const create = async () => {
-    try {
-      navigate(`/entrenamientos/rutina/${await createRoutine('Rutina nueva')}`)
-    } catch {
-      toast.error('No se ha podido crear la rutina.')
-    }
-  }
 
   if (!weekStart || !plan || !training || !sessions || !routines || !exercises) return <Screen title="Entrenar">{null}</Screen>
   const colors = routineColors(routines, exercises.map)
@@ -139,11 +130,11 @@ export function TrainingScreen() {
             <strong>Diseñador</strong>
             <small>Respondes unas preguntas y te propone un plan</small>
           </Link>
-          <button type="button" onClick={() => void create()}>
+          <Link to="/entrenamientos/rutina/nueva">
             <PencilSimple size={26} weight="fill" aria-hidden="true" />
             <strong>Desde cero</strong>
             <small>Tú eliges los ejercicios, las series y el peso</small>
-          </button>
+          </Link>
           <Link to="/entrenamientos/actividades">
             <PersonSimpleSwim size={26} weight="bold" aria-hidden="true" />
             <strong>Otra actividad</strong>

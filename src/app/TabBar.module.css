@@ -17,7 +17,6 @@
   box-shadow: var(--e3);
 }
 
-/* La elegida va debajo: así la burbuja pasa por detrás de los demás iconos. */
 .tab {
   position: relative;
   z-index: 1;
@@ -44,14 +43,16 @@
 }
 
 .active {
-  z-index: 0;
   color: var(--accent-ink);
 }
 
 /* La burbuja que se desliza hasta la pestaña elegida, con luz debajo. */
 .bubble {
   position: absolute;
-  inset: 0;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
   border-radius: 24px;
   background:
     radial-gradient(64% 40% at 50% 100%, var(--dock-light), transparent),

@@ -2,6 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { SpeciesId } from '@/core/db/schema'
 import { cx } from '@/design'
+import { usePanel } from '@/design/panel'
 import { LAST_STAGE } from '../domain/growth'
 import { plantImage, groundImage } from '../images'
 import type { GrowthScene } from '../plant3d'
@@ -29,6 +30,12 @@ export function PlantView({ species, color, size, from = size, label, compact, o
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   // iOS puede retirar los gráficos a una app en segundo plano: al volver, se monta otra vez.
   const [attempt, setAttempt] = useState(0)
+  const panel = usePanel()
+  const prepare = panel?.near ?? true
+  const shown = panel?.active ?? true
+  /** Cuántas veces se ha montado la escena, y hasta dónde ha crecido en ella. */
+  const [built, setBuilt] = useState(0)
+  const grown = useRef(from)
   const latest = useRef({ species, color, size, from, onGrown })
   useEffect(() => {
     latest.current = { species, color, size, from, onGrown }
@@ -36,7 +43,7 @@ export function PlantView({ species, color, size, from = size, label, compact, o
 
   useEffect(() => {
     const box = host.current
-    if (!box) return
+    if (!box || !prepare) return
     const canvas = document.createElement('canvas')
     box.append(canvas)
     let closed = false
@@ -53,8 +60,8 @@ export function PlantView({ species, color, size, from = size, label, compact, o
         resizer.observe(canvas)
         theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
         setState('ready')
-        if (now.size !== start) scene.current.growTo(now.size)
-        now.onGrown?.()
+        grown.current = start
+        setBuilt((count) => count + 1)
       })
       .catch(() => {
         if (!closed) setState('failed')
@@ -73,18 +80,24 @@ export function PlantView({ species, color, size, from = size, label, compact, o
       }
       canvas.remove()
     }
-  }, [still, attempt])
+  }, [still, attempt, prepare])
 
-  const shown = useRef({ species, color, size })
+  const planted = useRef({ species, color })
   useEffect(() => {
-    const before = shown.current
-    shown.current = { species, color, size }
-    if (before.species !== species || before.color !== color) scene.current?.setSpecies(species, color, size)
-    else if (before.size !== size) {
-      scene.current?.growTo(size)
-      if (scene.current) latest.current.onGrown?.()
-    }
+    const before = planted.current
+    planted.current = { species, color }
+    if (!scene.current || (before.species === species && before.color === color)) return
+    scene.current.setSpecies(species, color, size)
+    grown.current = size
   }, [species, color, size])
+
+  // Crece cuando se está mirando, no mientras se prepara al lado de otra pestaña.
+  useEffect(() => {
+    if (!scene.current || built === 0 || !shown) return
+    if (grown.current !== size) scene.current.growTo(size)
+    grown.current = size
+    latest.current.onGrown?.()
+  }, [built, shown, size])
 
   return (
     <div className={cx(css.view, compact && css.compact)} role="img" aria-label={label}>

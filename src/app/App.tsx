@@ -1,4 +1,5 @@
 import { MotionConfig } from 'motion/react'
+import type { ReactNode } from 'react'
 import { createHashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { usePreferences } from '@/core/db/settings'
@@ -23,26 +24,42 @@ import { AppearanceScreen } from '@/features/profile/AppearanceScreen'
 import { DataScreen } from '@/features/profile/DataScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
 import { TrainingProfileScreen } from '@/features/profile/TrainingProfileScreen'
-import { RoutineScreen } from '@/features/routines/RoutineScreen'
+import { NewRoutineScreen, RoutineScreen } from '@/features/routines/RoutineScreen'
 import { ActiveSessionScreen } from '@/features/session/ActiveSessionScreen'
 import { PastSessionScreen } from '@/features/session/PastSessionScreen'
 import { SessionScreen } from '@/features/session/SessionScreen'
 import { TemplatesScreen } from '@/features/templates/TemplatesScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
 import { ErrorBoundary } from './ErrorBoundary'
+import { isTab, type TabPath } from './navigation'
 import { ScreenTransition } from './ScreenTransition'
 import { TabBar } from './TabBar'
+import { TabPager } from './TabPager'
 import { UpdateBanner } from './UpdateBanner'
 import { useTheme } from './useTheme'
 import css from './App.module.css'
 
+const tabScreens: Record<TabPath, ReactNode> = {
+  '/': <HomeScreen />,
+  '/entrenamientos': <TrainingScreen />,
+  '/cultivo': <GrowthScreen />,
+  '/progreso': <ProgressScreen />,
+  '/perfil': <ProfileScreen />,
+}
+
 function Screens() {
   const location = useLocation()
+  if (isTab(location.pathname)) {
+    return (
+      <ScreenTransition>
+        <TabPager path={location.pathname} screens={tabScreens} />
+      </ScreenTransition>
+    )
+  }
   return (
     <ScreenTransition>
       <Routes location={location}>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/entrenamientos" element={<TrainingScreen />} />
+        <Route path="/entrenamientos/rutina/nueva" element={<NewRoutineScreen />} />
         <Route path="/entrenamientos/rutina/:id" element={<RoutineScreen />} />
         <Route path="/entrenamientos/ejercicios" element={<LibraryScreen />} />
         <Route path="/entrenamientos/ejercicios/:id" element={<ExerciseScreen />} />
@@ -53,15 +70,12 @@ function Screens() {
         <Route path="/entrenamientos/sesion" element={<ActiveSessionScreen />} />
         <Route path="/entrenamientos/apuntar/:day" element={<PastSessionScreen />} />
         <Route path="/entrenamientos/sesiones/:id" element={<SessionScreen />} />
-        <Route path="/progreso" element={<ProgressScreen />} />
         <Route path="/progreso/peso" element={<BodyWeightScreen />} />
         <Route path="/progreso/:id" element={<ExerciseProgressScreen />} />
         <Route path="/jardin" element={<GardenScreen />} />
         <Route path="/jardin/decorar" element={<DecorateScreen />} />
         <Route path="/jardin/coleccion" element={<CollectionScreen />} />
         <Route path="/jardin/retos" element={<ChallengesScreen />} />
-        <Route path="/cultivo" element={<GrowthScreen />} />
-        <Route path="/perfil" element={<ProfileScreen />} />
         <Route path="/perfil/apariencia" element={<AppearanceScreen />} />
         <Route path="/perfil/cuerpo" element={<BodyDataScreen />} />
         <Route path="/perfil/datos" element={<DataScreen />} />

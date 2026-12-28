@@ -4,7 +4,7 @@
 
 - **Jardín:** un terreno en 3D. Un dedo lo gira, dos lo acercan y lo desplazan, y al tocar una planta se abre su ficha.
 - **Decorar:** añadir, mover, girar y guardar plantas y elementos. Todo se guarda al momento. Lo guardado sigue en la colección.
-- **Retos:** 24, con progreso, recompensa y fecha. Avanzan solos con lo que ya se registra.
+- **Retos:** 26, con progreso, recompensa y fecha. Avanzan solos con lo que ya se registra.
 - **Colección:** plantas y elementos conseguidos, y los pendientes como silueta con lo que piden.
 - **Al terminar de entrenar:** el resumen avisa de los retos recién conseguidos.
 
@@ -12,7 +12,7 @@
 
 - Una planta en crecimiento nunca aparece en el jardín. Al llevarla desde Cultivo se coloca sola en un hueco libre.
 - Cada planta completada se puede poner una vez. Cada elemento, tantas como se quiera, hasta 40 piezas por parcela.
-- Se empieza con una parcela, margaritas, roca y camino de grava. Los retos añaden hasta tres parcelas y 17 elementos. Siete retos dan cada uno una especie de Cultivo.
+- Se empieza con una parcela, margaritas, roca y camino de grava. Los retos añaden hasta tres parcelas y 17 elementos. Nueve retos dan cada uno una especie de Cultivo.
 - Un reto conseguido se guarda con su fecha y no se pierde, aunque después se borren sesiones. Los datos de ejemplo no dan retos propios: los suyos se van con ellos.
 - Dos piezas no pueden pisarse, salvo los caminos, que van a ras de suelo. Si al soltar no cabe, vuelve a su sitio.
 

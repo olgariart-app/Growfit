@@ -26,7 +26,10 @@ const measures: { value: Measure; label: string }[] = [
   { value: 'cardio', label: 'Tiempo y distancia' },
 ]
 
-const blank = (): Exercise => ({
+/** Lo que ya se sabe al crearlo desde un buscador. */
+export type OwnExerciseStart = Partial<Pick<Exercise, 'name' | 'primaryMuscle'>>
+
+const blank = (start?: OwnExerciseStart): Exercise => ({
   id: newId(),
   name: '',
   primaryMuscle: 'glutes',
@@ -41,6 +44,7 @@ const blank = (): Exercise => ({
   mistakes: [],
   frames: 0,
   custom: true,
+  ...start,
 })
 
 const lines = (text: string) =>
@@ -49,8 +53,14 @@ const lines = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-function OwnExerciseForm({ initial, onSaved }: { initial?: Exercise; onSaved: (exercise: Exercise) => void }) {
-  const [exercise, setExercise] = useState<Exercise>(() => initial ?? blank())
+interface OwnExerciseFormProps {
+  initial?: Exercise
+  start?: OwnExerciseStart
+  onSaved: (exercise: Exercise) => void
+}
+
+function OwnExerciseForm({ initial, start, onSaved }: OwnExerciseFormProps) {
+  const [exercise, setExercise] = useState<Exercise>(() => initial ?? blank(start))
   const [steps, setSteps] = useState(exercise.steps.join('\n'))
   const [mistakes, setMistakes] = useState(exercise.mistakes.join('\n'))
   const set = (changes: Partial<Exercise>) => setExercise((current) => ({ ...current, ...changes }))
@@ -167,15 +177,17 @@ function OwnExerciseForm({ initial, onSaved }: { initial?: Exercise; onSaved: (e
 interface OwnExerciseSheetProps {
   open: boolean
   initial?: Exercise
+  start?: OwnExerciseStart
   onClose: () => void
   onSaved: (exercise: Exercise) => void
 }
 
-export function OwnExerciseSheet({ open, initial, onClose, onSaved }: OwnExerciseSheetProps) {
+export function OwnExerciseSheet({ open, initial, start, onClose, onSaved }: OwnExerciseSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title={initial ? 'Editar ejercicio' : 'Ejercicio propio'}>
       <OwnExerciseForm
         initial={initial}
+        start={start}
         onSaved={(exercise) => {
           onClose()
           onSaved(exercise)

@@ -21,6 +21,8 @@ export const species: Record<SpeciesId, Species> = {
   orchid: { name: 'Orquídea', about: 'Una vara arqueada llena de flores', weeks: 6 },
   strelitzia: { name: 'Ave del paraíso', about: 'Un abanico de colores vivos', weeks: 5 },
   protea: { name: 'Protea', about: 'Una corona de puntas suaves', weeks: 5 },
+  calla: { name: 'Cala', about: 'Un solo pétalo en forma de embudo', weeks: 4 },
+  hibiscus: { name: 'Hibisco', about: 'Flor grande y tropical', weeks: 4 },
   daffodil: { name: 'Narciso', about: 'Una trompeta entre seis pétalos', weeks: 3 },
 }
 

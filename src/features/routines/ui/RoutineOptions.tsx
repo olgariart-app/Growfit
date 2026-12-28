@@ -74,8 +74,8 @@ export function RoutineOptions({ editor, open, onClose }: { editor: RoutineEdito
         <WeekdayPicker routineId={routine.id} value={weekdays} onToggle={toggleDay} />
         <ListGroup title={routine.activity ? 'Actividad' : 'Rutina'}>
           <ListRow icon={<PencilSimple size={22} />} label="Cambiar el nombre" detail={routine.name} onClick={() => show('rename')} />
-          <ListRow icon={<Copy size={22} />} label="Duplicar" onClick={() => void duplicate()} />
-          <ListRow icon={<Trash size={22} />} label="Eliminar" onClick={() => show('delete')} />
+          {!editor.isNew && <ListRow icon={<Copy size={22} />} label="Duplicar" onClick={() => void duplicate()} />}
+          {!editor.isNew && <ListRow icon={<Trash size={22} />} label="Eliminar" onClick={() => show('delete')} />}
         </ListGroup>
       </Sheet>
       <Sheet open={dialog === 'rename'} onClose={() => setDialog(null)} title="Cambiar el nombre">

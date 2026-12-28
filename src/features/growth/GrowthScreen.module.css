@@ -1,5 +1,7 @@
+/* El lienzo 3D deja aire bajo la planta: el texto sube para quedar junto a ella. */
 .caption {
   display: grid;
+  margin-top: calc(-1 * var(--s4));
   gap: var(--s1);
   text-align: center;
 }
@@ -11,24 +13,9 @@
 
 .caption p,
 .actions p,
-.progress p,
-.color p {
+.progress p {
   color: var(--ink-soft);
   font-size: var(--text-small);
-}
-
-.color {
-  display: grid;
-  gap: var(--s1);
-}
-
-.color h2 {
-  font-size: var(--text-heading);
-  font-weight: 650;
-}
-
-.color ul {
-  margin-top: var(--s3);
 }
 
 .actions {

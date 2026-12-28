@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GrowfitDatabase } from '@/core/db/database'
 import type { Session } from '@/core/db/schema'
-import { assignRoutine, createRoutine, deleteRoutine, planDay, saveRoutine } from '../data'
+import { addRoutine, assignRoutine, createRoutine, deleteRoutine, newRoutine, planDay, saveRoutine } from '../data'
 import { initials, nextWorkout, routineOn } from './calendar'
 
 const monday = new Date(2026, 11, 28, 12)
@@ -73,5 +73,13 @@ describe('calendario', () => {
       { weekday: 1, routineId: legs },
       { weekday: 3, routineId: legs },
     ])
+  })
+  it('una rutina nueva entra con sus días al guardarla, y no antes', async () => {
+    const database = new GrowfitDatabase('test-new-routine')
+    const fresh = newRoutine('Rutina nueva')
+    expect(await database.routines.count()).toBe(0)
+    await addRoutine(fresh, { name: 'Torso', exercises: [], weekdays: [2] }, monday, database)
+    expect(await database.routines.toArray()).toMatchObject([{ id: fresh.id, name: 'Torso' }])
+    expect(await database.schedule.toArray()).toEqual([{ weekday: 2, routineId: fresh.id }])
   })
 })

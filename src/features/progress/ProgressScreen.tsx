@@ -1,6 +1,5 @@
 import { motion } from 'motion/react'
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router'
+import { useMemo, useState } from 'react'
 import type { BodyWeight, Goal, Pause, Preferences, Session, TrainingProfile } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { fromDayKey, toDayKey } from '@/core/lib/dates'
@@ -84,6 +83,9 @@ function Statistics({ period, now, sessions, goals, pauses, weights, preferences
   )
 }
 
+/** El mes o el año elegido se conserva al abrir un ejercicio y volver. */
+let lastPeriod: string | null = null
+
 export function ProgressScreen() {
   const now = useNow()
   const preferences = usePreferences()
@@ -92,10 +94,13 @@ export function ProgressScreen() {
   const goals = useGoals()
   const pauses = usePauses()
   const weights = useBodyWeights()
-  const [params, setParams] = useSearchParams()
-  const key = params.get('ver') ?? periodKey(periodOf('month', now))
+  const [chosen, setChosen] = useState(lastPeriod)
+  const key = chosen ?? periodKey(periodOf('month', now))
   const period = useMemo(() => periodFromKey(key) ?? periodOf('month', new Date()), [key])
-  const setPeriod = (next: Period) => setParams({ ver: periodKey(next) }, { replace: true })
+  const setPeriod = (next: Period) => {
+    lastPeriod = periodKey(next)
+    setChosen(lastPeriod)
+  }
 
   const today = toDayKey(now)
   // Recorre todo el historial: basta con una vez al día o cuando cambian los datos.

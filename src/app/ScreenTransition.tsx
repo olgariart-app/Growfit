@@ -2,12 +2,11 @@ import { AnimatePresence, motion, useIsPresent, type Variants } from 'motion/rea
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { timing } from '@/design/motion'
-import { isSystemTransition, transitionBetween, type TransitionKind } from './navigation'
-import { useTabSwipe } from './useTabSwipe'
+import { isSystemTransition, isTab, transitionBetween, type TransitionKind } from './navigation'
 import css from './App.module.css'
 
-/** Entre pestañas, las dos pantallas se desplazan un tercio del ancho mientras se cruzan. */
-const TAB_SHIFT = 34
+/** Entre dos pantallas del mismo nivel, las dos se desplazan un tercio del ancho mientras se cruzan. */
+const SHIFT = 34
 const towards = (kind: TransitionKind) => (kind === 'tab-forward' ? 1 : -1)
 
 const variants: Variants = {
@@ -15,7 +14,7 @@ const variants: Variants = {
     if (kind === 'push') return { x: '100%' }
     if (kind === 'pop') return { x: '-26%', filter: 'brightness(0.94)' }
     if (kind === 'none') return {}
-    return { opacity: 0, x: `${towards(kind) * TAB_SHIFT}%` }
+    return { opacity: 0, x: `${towards(kind) * SHIFT}%` }
   },
   center: (kind: TransitionKind) => ({
     x: 0,
@@ -27,19 +26,19 @@ const variants: Variants = {
     if (kind === 'push') return { x: '-26%', filter: 'brightness(0.94)', transition: timing.push }
     if (kind === 'pop') return { x: '100%', transition: timing.push }
     if (kind === 'none') return { opacity: 0, transition: { duration: 0 } }
-    return { opacity: 0, x: `${-towards(kind) * TAB_SHIFT}%`, transition: { ...timing.tab, opacity: { duration: 0.16 } } }
+    return { opacity: 0, x: `${-towards(kind) * SHIFT}%`, transition: { ...timing.tab, opacity: { duration: 0.16 } } }
   },
 }
 
-function Layer({ path, kind, children }: { path: string; kind: TransitionKind; children: ReactNode }) {
+function Layer({ kind, children }: { kind: TransitionKind; children: ReactNode }) {
   const present = useIsPresent()
   const ref = useRef<HTMLDivElement>(null)
-  const dragged = useTabSwipe(ref, path)
 
   // Al llegar a una pantalla, el lector de pantalla empieza por su título.
   useEffect(() => {
     if (kind === 'none') return
-    ref.current?.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true })
+    const screen = ref.current?.querySelector('[data-active]') ?? ref.current
+    screen?.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true })
   }, [kind])
 
   return (
@@ -55,12 +54,13 @@ function Layer({ path, kind, children }: { path: string; kind: TransitionKind; c
       animate="center"
       exit="exit"
     >
-      <motion.div className={css.layer} style={{ x: dragged }}>
-        {children}
-      </motion.div>
+      {children}
     </motion.div>
   )
 }
+
+/** Las pestañas son una sola pantalla: moverse entre ellas es cosa de `TabPager`. */
+const screenOf = (path: string) => (isTab(path) ? 'tabs' : path)
 
 export function ScreenTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
@@ -68,13 +68,14 @@ export function ScreenTransition({ children }: { children: ReactNode }) {
 
   let current = route
   if (route.path !== pathname) {
-    current = { path: pathname, kind: isSystemTransition() ? 'none' : transitionBetween(route.path, pathname) }
+    const same = screenOf(route.path) === screenOf(pathname)
+    current = { path: pathname, kind: same || isSystemTransition() ? 'none' : transitionBetween(route.path, pathname) }
     setRoute(current)
   }
 
   return (
     <AnimatePresence initial={false} custom={current.kind}>
-      <Layer key={pathname} path={pathname} kind={current.kind}>
+      <Layer key={screenOf(pathname)} kind={current.kind}>
         {children}
       </Layer>
     </AnimatePresence>

@@ -71,13 +71,8 @@ function Choosing({ cultivation: { garden, unlocks, available, goal, weekStart }
         <p>
           {about}. Florece con {plural(weeks, 'semana', 'semanas')} de objetivo cumplido, seguidas o no.
         </p>
-      </div>
-      <SpeciesPicker value={chosen} unlocks={unlocks} available={available} onChange={choose} />
-      <section className={css.color}>
-        <h2>Color</h2>
-        <p>Se nota desde el brote, y del todo al florecer.</p>
         <ColorPicker species={chosen} value={color.id} onChange={setColor} />
-      </section>
+      </div>
       {goal === null ? (
         <GoalPrompt weekStart={weekStart} text="Tu planta crece al cumplir tu objetivo. Dime primero cuántos días quieres entrenar." />
       ) : (
@@ -85,6 +80,7 @@ function Choosing({ cultivation: { garden, unlocks, available, goal, weekStart }
           Plantar {name.toLowerCase()}
         </Button>
       )}
+      <SpeciesPicker value={chosen} unlocks={unlocks} available={available} onChange={choose} />
       <GardenLink garden={garden} />
       <ConfirmDialog
         open={confirming}

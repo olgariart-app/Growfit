@@ -1,4 +1,4 @@
-import { MagnifyingGlass, SlidersHorizontal } from '@phosphor-icons/react'
+import { MagnifyingGlass, Plus, SlidersHorizontal } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import {
   MUSCLE_GROUPS,
@@ -36,13 +36,15 @@ interface ExerciseFinderProps {
   action?: 'open' | 'add'
   /** Ids ya añadidos, para marcarlos. */
   selected?: string[]
+  /** Si se indica, ofrece crear uno propio con lo que se estaba buscando. */
+  onCreate?: (name: string, muscle: MuscleGroup | null) => void
 }
 
 /** La biblioteca conserva la búsqueda al volver de una ficha. Los selectores empiezan siempre limpios. */
 let libraryFilters = NO_FILTERS
 
 /** Buscador con filtros. Lo comparten la biblioteca y todos los selectores de ejercicio. */
-export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'open', selected }: ExerciseFinderProps) {
+export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'open', selected, onCreate }: ExerciseFinderProps) {
   const [filters, setFilters] = useState<Filters>(() =>
     action === 'open' ? libraryFilters : { ...NO_FILTERS, muscle: initialMuscle ?? null },
   )
@@ -135,6 +137,15 @@ export function ExerciseFinder({ exercises, onSelect, initialMuscle, action = 'o
       )}
 
       {found.length === 0 && <p className={css.empty}>No hay ejercicios con esos filtros.</p>}
+      {onCreate && (
+        <button type="button" className={css.create} onClick={() => onCreate(filters.text.trim(), filters.muscle)}>
+          <Plus size={20} weight="bold" aria-hidden="true" />
+          <span>
+            <strong>Crear ejercicio propio</strong>
+            <span>{found.length === 0 && filters.text.trim() ? `Con el nombre «${filters.text.trim()}»` : 'Si el tuyo no está en la lista'}</span>
+          </span>
+        </button>
+      )}
       {byRole(found).map(({ role, exercises: group }) => (
         <section key={role} className={css.group}>
           <h3>{groupTitles[role]}</h3>

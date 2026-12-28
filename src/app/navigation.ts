@@ -6,6 +6,8 @@ export const tabs = [
   { path: '/perfil', label: 'Perfil' },
 ] as const
 
+export type TabPath = (typeof tabs)[number]['path']
+
 export const isTab = (path: string) => tabs.some((tab) => tab.path === path)
 
 const depth = (path: string) => (isTab(path) ? 0 : path.split('/').length - 1)

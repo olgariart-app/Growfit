@@ -17,14 +17,21 @@ export const usePlan = () =>
     return { schedule, dayPlans }
   }, [])
 
+export const newRoutine = (name: string, exercises: RoutineExercise[] = []): Routine => ({
+  id: newId(),
+  name,
+  exercises,
+  createdAt: new Date().toISOString(),
+})
+
 export async function createRoutine(
   name: string,
   exercises: RoutineExercise[] = [],
   database: GrowfitDatabase = db,
 ): Promise<string> {
-  const id = newId()
-  await database.routines.add({ id, name, exercises, createdAt: new Date().toISOString() })
-  return id
+  const routine = newRoutine(name, exercises)
+  await database.routines.add(routine)
+  return routine.id
 }
 
 export async function createActivity(name: string, activity: ActivityPlan, database: GrowfitDatabase = db): Promise<string> {
@@ -47,6 +54,14 @@ export async function updateRoutine(
 
 /** Lo que se puede cambiar en la ventana de una rutina antes de guardar. */
 export type RoutineDraft = Pick<Routine, 'name' | 'exercises' | 'tint' | 'activity'> & { weekdays: number[] }
+
+/** Una rutina nueva no existe hasta que se guarda: entonces entra con sus días. */
+export async function addRoutine(routine: Routine, draft: RoutineDraft, now = new Date(), database: GrowfitDatabase = db) {
+  await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {
+    await database.routines.add(routine)
+    await saveRoutine(routine.id, draft, now, database)
+  })
+}
 
 /** Guarda la rutina y sus días a la vez. Los días que no han cambiado conservan sus cambios sueltos del calendario. */
 export async function saveRoutine(

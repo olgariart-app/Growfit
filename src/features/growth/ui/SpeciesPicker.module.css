@@ -1,3 +1,24 @@
+.plants {
+  display: grid;
+  gap: var(--s3);
+}
+
+.plants > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.plants h2 {
+  font-size: var(--text-heading);
+}
+
+.plants > header span {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

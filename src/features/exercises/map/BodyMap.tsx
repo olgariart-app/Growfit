@@ -16,7 +16,7 @@ export function BodyMap({ figure, side, selected, onSelect }: BodyMapProps) {
   const { viewBox, paths } = BODY[figure][side]
   const { rest, ...muscles } = paths
   return (
-    <svg data-no-swipe className={css.body} viewBox={viewBox} role="group" aria-label={side === 'front' ? 'Cuerpo por delante' : 'Cuerpo por detrás'}>
+    <svg className={css.body} viewBox={viewBox} role="group" aria-label={side === 'front' ? 'Cuerpo por delante' : 'Cuerpo por detrás'}>
       <path d={rest} className={css.rest} />
       {(Object.entries(muscles) as [MuscleGroup, string][]).map(([muscle, d]) => (
         <path

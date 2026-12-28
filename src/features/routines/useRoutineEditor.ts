@@ -2,14 +2,14 @@ import { useRef, useState } from 'react'
 import { useBlocker, useLocation, useNavigate } from 'react-router'
 import type { Routine } from '@/core/db/schema'
 import { toast } from '@/design'
-import { saveRoutine, updateRoutine, usePlan, type RoutineDraft } from './data'
+import { addRoutine, saveRoutine, updateRoutine, usePlan, type RoutineDraft } from './data'
 
 export type RoutineEditor = ReturnType<typeof useRoutineEditor>
 
 const sorted = (weekdays: number[]) => [...weekdays].sort((a, b) => a - b)
 
-/** La ventana trabaja sobre un borrador: nada se guarda hasta aceptarlo. */
-export function useRoutineEditor(saved: Routine) {
+/** La ventana trabaja sobre un borrador: nada se guarda hasta aceptarlo. Una rutina nueva (`isNew`) ni siquiera existe todavía. */
+export function useRoutineEditor(saved: Routine, isNew = false) {
   const navigate = useNavigate()
   const first = useLocation().key === 'default'
   const schedule = usePlan()?.schedule
@@ -27,22 +27,24 @@ export function useRoutineEditor(saved: Routine) {
   const draft = { ...current, ...edits }
   const dirty = JSON.stringify(draft) !== JSON.stringify(current)
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation }) => (isNew || dirty) && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
   )
 
   const save = async () => {
     try {
-      if (dirty) await saveRoutine(saved.id, draft)
+      if (isNew) await addRoutine(saved, draft)
+      else if (dirty) await saveRoutine(saved.id, draft)
       leaving.current = true
       return true
     } catch {
-      toast.error('No se han podido guardar los cambios.')
+      toast.error(isNew ? 'No se ha podido guardar la rutina.' : 'No se han podido guardar los cambios.')
       return false
     }
   }
 
   const { weekdays, ...changes } = draft
   return {
+    isNew,
     /** La rutina tal como quedará. */
     routine: { ...saved, ...changes },
     weekdays,
@@ -52,7 +54,7 @@ export function useRoutineEditor(saved: Routine) {
     rename: {
       change: (name: string) => setEdits((before) => ({ ...before, name })),
       accept: (name: string) => {
-        if (name === saved.name) return
+        if (isNew || name === saved.name) return
         void updateRoutine(saved.id, () => ({ name })).then(
           () => toast.success('Nombre guardado'),
           () => toast.error('No se ha podido guardar el nombre.'),
@@ -72,7 +74,8 @@ export function useRoutineEditor(saved: Routine) {
     },
     accept: async () => {
       if (!(await save())) return
-      if (dirty) toast.success('Cambios guardados')
+      if (isNew) toast.success('Rutina guardada')
+      else if (dirty) toast.success('Cambios guardados')
       void (first ? navigate('/entrenamientos', { replace: true }) : navigate(-1))
     },
     /** Alguien intenta salir con cambios sin guardar. */

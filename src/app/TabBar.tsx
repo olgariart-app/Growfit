@@ -1,9 +1,10 @@
 import { Barbell, ChartBar, House, Plant, UserCircle, type Icon } from '@phosphor-icons/react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useTransform } from 'motion/react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/design'
-import { spring, timing } from '@/design/motion'
+import { timing } from '@/design/motion'
 import { isTab, tabs } from './navigation'
+import { tabProgress } from './tabProgress'
 import css from './TabBar.module.css'
 
 const icons: Record<(typeof tabs)[number]['path'], Icon> = {
@@ -16,6 +17,8 @@ const icons: Record<(typeof tabs)[number]['path'], Icon> = {
 
 export function TabBar() {
   const { pathname } = useLocation()
+  // La burbuja va pegada al dedo, igual que la página.
+  const x = useTransform(tabProgress, (position) => `${position * 100}%`)
 
   return (
     <AnimatePresence initial={false}>
@@ -27,6 +30,7 @@ export function TabBar() {
           animate={{ y: 0, transition: timing.push }}
           exit={{ y: 120, transition: timing.expand }}
         >
+          <motion.span className={css.bubble} style={{ x }} aria-hidden="true" />
           {tabs.map((tab) => {
             const active = tab.path === pathname
             const TabIcon = icons[tab.path]
@@ -38,7 +42,6 @@ export function TabBar() {
                 aria-current={active ? 'page' : undefined}
                 className={cx(css.tab, active && css.active)}
               >
-                {active && <motion.span layoutId="tab" className={css.bubble} transition={spring.indicator} />}
                 <TabIcon size={24} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
                 <span>{tab.label}</span>
               </Link>

@@ -527,7 +527,70 @@ function daffodil(): Species {
   }
 }
 
+/** Embudo blanco de una sola pieza, con la punta vuelta hacia fuera. */
+function calla(): Species {
+  const flute: [number, number][] = [[0, 0], [0.05, 0.02], [0.085, 0.12], [0.12, 0.26], [0.18, 0.42], [0.27, 0.55], [0.37, 0.63], [0.42, 0.655], [0.425, 0.68], [0.36, 0.675], [0.24, 0.58], [0.14, 0.42], [0.085, 0.27], [0.04, 0.16], [0, 0.14]]
+  const smoothFlute = new CatmullRomCurve3(flute.map(([radius, up]) => new Vector3(radius, up, 0)), false, 'centripetal').getPoints(34).map(({ x, y }, i): [number, number] => [i === 0 || i === 34 ? 0 : Math.max(0.004, x), y])
+  const spathe = sculpt(turned(smoothFlute, { base: '#a9bf78', main: '#fbf6ea', tip: '#ffffff' }, 44), '#d9cfae', (point) => {
+    const radius = Math.hypot(point.x, point.z)
+    // La espalda sube y termina en punta; el frente baja y deja ver el centro.
+    const back = radius > 0 ? -point.z / radius : 0
+    const open = Math.min(1, radius / 0.42) ** 2
+    const tip = Math.max(0, back) ** 6 * open
+    point.y += open * (back * 0.16 + tip * 0.1)
+    point.z -= tip * 0.22
+    return (1 - open) * 0.25
+  })
+  const spadix = blade({ base: '#e0920f', main: '#ffc02a', tip: '#ffd65a', length: 0.52, width: 0.12, thickness: 0.12, widest: 0.5, point: 0.4, detail: 0.6 })
+  const arrow = { ...DEEP, thickness: 0.18, widest: 0.3, point: 0.85, crease: 0.7, stalk: 0.26, stalkRadius: 0.05, bend: -0.5 }
+  const make = (x: number, z: number, lean: number, tall: number, late: number, size: number, yaw: number): Stalk => {
+    const curve = path([0, 0, 0], [lean * 0.15, tall * 0.35, 0], [lean * 0.55, tall * 0.72, 0], [lean, tall, 0.05])
+    return {
+      geometry: stem(curve, 0.062, { base: '#2f7433', main: '#4b9640', tip: '#8dba62' }), curve, root: new Vector3(x, 0, z), from: 0.3 + late, to: 4.1,
+      pieces: [
+        { geometry: leaf({ ...arrow, length: 1.25 * size, width: 0.66 * size }), finish: 'leaf', at: 0.03, yaw: x < 0 ? -1.4 : 1.4, pitch: 1.02, roll: x < 0 ? -0.75 : 0.75, closed: 1.5, from: 0.5 + late, to: 2.8 + late },
+        { geometry: leaf({ ...arrow, length: 0.95 * size, width: 0.5 * size }), finish: 'leaf', at: 0.03, yaw: x < 0 ? 2.5 : -2.4, pitch: 1.05, closed: 1.5, from: 1.3 + late, to: 3.4 + late },
+      ],
+      head: {
+        tilt: 0.5, yaw,
+        pieces: [
+          { geometry: spathe, finish: 'petal', at: 0, yaw: 0, pitch: 0, size, from: 2.9 + late * 0.4, to: 4.9 },
+          { geometry: spadix, finish: 'gloss', at: 0, yaw: 0, pitch: Math.PI / 2, size, from: 3.9, to: 4.9 },
+        ],
+      },
+    }
+  }
+  return {
+    id: 'calla', name: 'Cala', height: 2.75, accent: ['#fff6df', '#ffc02a'],
+    stalks: [make(0.1, 0, 0.08, 1.5, 0, 1.12, 0.1), make(-0.24, 0.12, -0.34, 1.08, 0.3, 0.95, -0.45), make(0.34, 0.2, 0.3, 0.78, 0.6, 0.82, 0.5)],
+  }
+}
+
+/** Cinco pétalos anchos y una columna larga con el polen en la punta. */
+function hibiscus(): Species {
+  const petal = blade({ base: '#8c0f3c', main: '#f2557a', tip: '#ff8fa0', length: 0.8, width: 0.76, thickness: 0.2, widest: 0.68, point: 0.4, crease: 0.3, bend: 0.12, cup: 0.08, edge: 0.7 })
+  const column = blade({ base: '#ffd9a0', main: '#ffe9c0', tip: '#ffc13a', length: 0.72, width: 0.1, thickness: 0.1, widest: 0.6, point: 0.4, detail: 0.6 })
+  const grain = dome(0.045, 1, { base: '#eba11c', main: '#ffc83a', tip: '#ffe07a' }, 0.35)
+  const flower = (size: number): Piece[] => [
+    ...crown(5, petal, { pitch: 0.2, alternate: 0.08, out: 0.06, size }),
+    { geometry: column, finish: 'gloss', at: 0, yaw: 0, pitch: 1.02, closed: 1.5, size, from: 3.7, to: 4.9 },
+    ...Array.from({ length: 11 }, (_, k): Piece => ({ geometry: grain.clone().translate(Math.sin(k * 2.4) * 0.085, Math.cos(k * 2.4) * 0.085, 0.44 + k * 0.026), finish: 'gloss', at: 0, yaw: 0, pitch: 1.02, closed: 1.5, size, from: 3.9, to: 5 })),
+  ]
+  const oval = { ...GREEN, width: 0.6, widest: 0.42, point: 0.85, crease: 0.7, stalk: 0.18 }
+  const main = path([0, 0, 0], [0.06, 0.5, 0], [0.02, 1, 0], [0.08, 1.45, 0.06])
+  const side = path([0, 0, 0], [-0.08, 0.35, 0], [-0.26, 0.68, 0], [-0.44, 0.92, 0.08])
+  const foliage = (count: number, side0: number, late: number): Piece[] =>
+    Array.from({ length: count }, (_, k): Piece => ({ geometry: leaf({ ...oval, length: 0.98 - k * 0.09 }), finish: 'gloss', at: 0.1 + k * 0.15, yaw: (k % 2 ? 1.4 : -1.4) * side0 + k * 0.2, pitch: 0.6, roll: (k % 2 ? 0.6 : -0.6) * side0, closed: 1.45, from: 0.5 + late + k * 0.4, to: 2.6 + late + k * 0.32 }))
+  return {
+    id: 'hibiscus', name: 'Hibisco', height: 2.3, accent: ['#ff9db0', '#ffc83a'],
+    stalks: [
+      { geometry: stem(main, 0.07), curve: main, root: new Vector3(0.1, 0, 0), from: 0.3, to: 4.1, pieces: foliage(4, 1, 0), head: { tilt: 1.05, yaw: 0.1, pieces: [...sepals(0.2), ...flower(0.86)] } },
+      { geometry: stem(side, 0.05), curve: side, root: new Vector3(-0.2, 0, 0.12), from: 0.6, to: 4.1, pieces: foliage(3, -1, 0.4), head: { tilt: 1, yaw: -0.4, pieces: [...sepals(0.14), ...flower(0.56)] } },
+    ],
+  }
+}
+
 export const species: Record<SpeciesId, () => Species> = {
   gazania, cosmos, tulip, lavender, clusia, echeveria,
-  poppy, sunflower, rose, orchid, strelitzia, protea, daffodil,
+  poppy, sunflower, rose, orchid, strelitzia, protea, daffodil, calla, hibiscus,
 }

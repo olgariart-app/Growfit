@@ -1,6 +1,6 @@
 import { DotsThree, Plus } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import type { Exercise, Routine, RoutineExercise } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { joinMuscles, plural } from '@/core/lib/labels'
@@ -8,7 +8,7 @@ import { Button, IconButton, Screen, Tinted } from '@/design'
 import { ActivityScreen } from '@/features/activities/ActivityScreen'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
-import { useRoutine } from './data'
+import { newRoutine, useRoutine } from './data'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
 import { LeaveDialog, SaveButton } from './ui/EditorActions'
 import { RoutineItems } from './ui/RoutineItems'
@@ -42,8 +42,8 @@ function Summary({ routine, weekdays, exercises }: { routine: Routine; weekdays:
   )
 }
 
-function RoutineEditor({ routine: saved }: { routine: Routine }) {
-  const editor = useRoutineEditor(saved)
+function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: boolean }) {
+  const editor = useRoutineEditor(saved, isNew)
   const { routine, weekdays, change } = editor
   const exercises = useExercises()
   const training = useTraining()
@@ -161,6 +161,13 @@ function RoutineEditor({ routine: saved }: { routine: Routine }) {
       </Screen>
     </Tinted>
   )
+}
+
+/** Desde cero o con los ejercicios de una preparada, que llegan en la navegación. No se guarda hasta aceptarla. */
+export function NewRoutineScreen() {
+  const { state } = useLocation()
+  const [routine] = useState(() => (state as { routine?: Routine } | null)?.routine ?? newRoutine('Rutina nueva'))
+  return <RoutineEditor routine={routine} isNew />
 }
 
 export function RoutineScreen() {

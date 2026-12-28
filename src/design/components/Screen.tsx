@@ -2,6 +2,7 @@ import { CaretDown, CaretLeft } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { IconButton } from './Button'
+import { usePanel } from '../panel'
 import { paintStatusBar } from '../statusBar'
 import { useTint } from '../Tinted'
 import { cx } from './cx'
@@ -32,7 +33,11 @@ interface ScreenProps {
 }
 
 export function Screen({ title, rename, subtitle, action, back, footer, tone, eyebrow, top, header, children }: ScreenProps) {
-  const { pathname, key } = useLocation()
+  const location = useLocation()
+  const panel = usePanel()
+  // En las pestañas, la dirección es la de la que se ve; cada una tiene la suya.
+  const pathname = panel?.path ?? location.pathname
+  const shown = panel?.active ?? true
   const navigate = useNavigate()
   const returning = useNavigationType() === 'POP'
   const tint = useTint()
@@ -57,14 +62,16 @@ export function Screen({ title, rename, subtitle, action, back, footer, tone, ey
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar en la pantalla
   }, [pathname, back])
 
-  useEffect(() => paintStatusBar(tone ? '--white-top' : '--ground-top', root.current), [tone, tint.style?.['--hue' as never]])
+  useEffect(() => {
+    if (shown) paintStatusBar(tone ? '--white-top' : '--ground-top', root.current)
+  }, [shown, tone, tint.style?.['--hue' as never]])
 
   useEffect(() => {
-    document.title = `${title} · Growfit`
-  }, [title])
+    if (shown) document.title = `${title} · Growfit`
+  }, [shown, title])
 
   // «default» es la primera entrada del historial: no hay nada a lo que volver.
-  const goBack = () => (key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
+  const goBack = () => (location.key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
 
   return (
     <div ref={root} className={cx(css.screen, tone && css[tone], tint.className)} style={tint.style}>

@@ -1,6 +1,6 @@
 import { Check, Minus, Plus } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { spring } from '@/design/motion'
 import { cx } from './cx'
 import css from './Controls.module.css'
@@ -19,8 +19,23 @@ interface SegmentedProps<T extends string> {
 
 export function SegmentedControl<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   const id = useId()
+  const index = options.findIndex((option) => option.value === value)
   return (
-    <div role="radiogroup" aria-label={label} className={css.segmented}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={css.segmented}
+      style={{ '--count': options.length } as CSSProperties}
+    >
+      {/* Se mueve por su posición dentro del control, no por la de la pantalla: así no viaja al abrir una pantalla o desplazarla. */}
+      {index >= 0 && (
+        <motion.span
+          className={css.segmentThumb}
+          initial={false}
+          animate={{ x: `${index * 100}%` }}
+          transition={spring.indicator}
+        />
+      )}
       {options.map((option) => (
         <label key={option.value} className={css.segment}>
           <input
@@ -30,9 +45,6 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
             checked={option.value === value}
             onChange={() => onChange(option.value)}
           />
-          {option.value === value && (
-            <motion.span layoutId={id} className={css.segmentThumb} transition={spring.indicator} />
-          )}
           <span className={css.segmentText}>{option.label}</span>
         </label>
       ))}
