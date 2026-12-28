@@ -102,6 +102,9 @@ export function PlantView({ species, color, size, from = size, label, compact, o
   return (
     <div className={cx(css.view, compact && css.compact)} role="img" aria-label={label}>
       <div ref={host} className={cx(css.host, state === 'ready' && css.ready)} />
+      {/* Se gira tocando la planta. A los lados, el dedo cambia de pestaña. */}
+      {panel && <span className={css.side} />}
+      {panel && <span className={css.side} />}
       {state === 'failed' && (
         <div className={css.fallback}>
           <img src={size >= LAST_STAGE ? plantImage(species, color) : groundImage} alt="" width={400} height={400} />

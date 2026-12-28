@@ -1,6 +1,6 @@
 import { MotionConfig } from 'motion/react'
 import type { ReactNode } from 'react'
-import { createHashRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { usePreferences } from '@/core/db/settings'
 import { UpdatesProvider } from '@/core/pwa/updates'
@@ -32,6 +32,7 @@ import { TemplatesScreen } from '@/features/templates/TemplatesScreen'
 import { TrainingScreen } from '@/features/training/TrainingScreen'
 import { ErrorBoundary } from './ErrorBoundary'
 import { isTab, type TabPath } from './navigation'
+import { createAppRouter } from './router'
 import { ScreenTransition } from './ScreenTransition'
 import { TabBar } from './TabBar'
 import { TabPager } from './TabPager'
@@ -52,7 +53,7 @@ function Screens() {
   if (isTab(location.pathname)) {
     return (
       <ScreenTransition>
-        <TabPager path={location.pathname} screens={tabScreens} />
+        <TabPager location={location} screens={tabScreens} />
       </ScreenTransition>
     )
   }
@@ -102,7 +103,7 @@ function Shell() {
 
 // Una sola ruta: las pantallas las reparte `Screens`. Hace falta este tipo de enrutador para poder
 // avisar antes de salir con cambios sin guardar, también con el gesto de volver.
-const router = createHashRouter([{ path: '*', element: <Shell /> }])
+const router = createAppRouter([{ path: '*', element: <Shell /> }])
 
 export function App() {
   const preferences = usePreferences()

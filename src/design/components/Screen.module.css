@@ -89,6 +89,17 @@
   left: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
 }
 
+/* Cabe en el margen: no tapa nada que se pueda tocar. */
+.edge {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+  touch-action: pan-y;
+}
+
 .top {
   position: absolute;
   z-index: 11;

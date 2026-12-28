@@ -9,21 +9,21 @@ import css from './App.module.css'
 const SHIFT = 34
 const towards = (kind: TransitionKind) => (kind === 'tab-forward' ? 1 : -1)
 
+// Sin `filter`: aunque no cambie nada, obliga al iPhone a repintar las cinco pestañas enteras en cada paso del dedo.
 const variants: Variants = {
   enter: (kind: TransitionKind) => {
     if (kind === 'push') return { x: '100%' }
-    if (kind === 'pop') return { x: '-26%', filter: 'brightness(0.94)' }
+    if (kind === 'pop') return { x: '-26%' }
     if (kind === 'none') return {}
     return { opacity: 0, x: `${towards(kind) * SHIFT}%` }
   },
   center: (kind: TransitionKind) => ({
     x: 0,
     opacity: 1,
-    filter: 'brightness(1)',
     transition: kind === 'none' ? { duration: 0 } : kind === 'push' || kind === 'pop' ? timing.push : timing.tab,
   }),
   exit: (kind: TransitionKind) => {
-    if (kind === 'push') return { x: '-26%', filter: 'brightness(0.94)', transition: timing.push }
+    if (kind === 'push') return { x: '-26%', transition: timing.push }
     if (kind === 'pop') return { x: '100%', transition: timing.push }
     if (kind === 'none') return { opacity: 0, transition: { duration: 0 } }
     return { opacity: 0, x: `${-towards(kind) * SHIFT}%`, transition: { ...timing.tab, opacity: { duration: 0.16 } } }

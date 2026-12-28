@@ -1,6 +1,7 @@
 import { CaretDown, CaretLeft } from '@phosphor-icons/react'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
+import { ownsBackGesture } from '@/core/pwa/platform'
 import { IconButton } from './Button'
 import { usePanel } from '../panel'
 import { paintStatusBar } from '../statusBar'
@@ -11,6 +12,9 @@ import css from './Screen.module.css'
 
 /** Cada pestaña recuerda dónde estaba. Las pantallas abiertas encima, solo cuando se vuelve a ellas. */
 const scrollMemory = new Map<string, number>()
+
+/** Lo que hay que deslizar desde el borde para volver. */
+const BACK_DISTANCE = 44
 
 interface ScreenProps {
   title: string
@@ -73,6 +77,15 @@ export function Screen({ title, rename, subtitle, action, back, footer, tone, ey
   // «default» es la primera entrada del historial: no hay nada a lo que volver.
   const goBack = () => (location.key === 'default' ? navigate(back ?? '/', { replace: true }) : navigate(-1))
 
+  // Volver deslizando desde el borde izquierdo.
+  const edge = useRef<{ x: number; y: number } | null>(null)
+  const followEdge = (event: PointerEvent) => {
+    const start = edge.current
+    if (!start || event.clientX - start.x < BACK_DISTANCE) return
+    edge.current = null
+    if (Math.abs(event.clientY - start.y) < event.clientX - start.x) void goBack()
+  }
+
   return (
     <div ref={root} className={cx(css.screen, tone && css[tone], tint.className)} style={tint.style}>
       {back && (
@@ -81,6 +94,22 @@ export function Screen({ title, rename, subtitle, action, back, footer, tone, ey
             {top ? <CaretDown size={20} weight="bold" /> : <CaretLeft size={20} weight="bold" />}
           </IconButton>
         </div>
+      )}
+      {back && ownsBackGesture() && (
+        <div
+          className={css.edge}
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            edge.current = { x: event.clientX, y: event.clientY }
+          }}
+          onPointerMove={followEdge}
+          onPointerUp={() => {
+            edge.current = null
+          }}
+          onPointerCancel={() => {
+            edge.current = null
+          }}
+        />
       )}
       {top && <div className={css.top}>{top}</div>}
       <div ref={scroller} className={cx(css.scroller, Boolean(top) && css.belowTop)}>

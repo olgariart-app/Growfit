@@ -164,7 +164,6 @@
 
 .plot svg {
   display: block;
-  touch-action: pan-y;
 }
 
 .grid,

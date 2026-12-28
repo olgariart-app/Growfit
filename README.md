@@ -34,7 +34,7 @@ npm test           # pruebas automáticas
 npm run lint       # revisión del código
 npm run build      # comprueba tipos y compila en dist/
 npm run preview    # sirve la compilación, con modo sin conexión
-npm run assets     # regenera iconos y pantallas de carga desde assets-src/
+npm run assets     # regenera los iconos desde assets-src/
 ```
 
 El modo sin conexión solo funciona con `build` + `preview`, no con `dev`.
