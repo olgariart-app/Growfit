@@ -5,6 +5,7 @@ import { formatDay, fromDayKey } from '@/core/lib/dates'
 import { plural } from '@/core/lib/labels'
 import { Screen, toast } from '@/design'
 import { useChallenges } from '@/features/challenges/data'
+import { challengeFor } from '@/features/challenges/domain/challenges'
 import { species } from '@/features/growth/domain/species'
 import { plantImage } from '@/features/growth/images'
 import { addPiece, storePiece, useGarden } from './data'
@@ -75,6 +76,7 @@ export function CollectionScreen() {
               <li key={id} className={css.locked}>
                 <img src={plantImage(id)} alt="" width={400} height={400} />
                 <strong>{species[id].name}</strong>
+                {!unlocked.given.includes(id) && <span>{challengeFor(id)?.about.split('.')[0]}</span>}
               </li>
             ))}
           </ul>

@@ -10,7 +10,7 @@ import { readUnlocked } from '@/features/challenges/data'
 import { addPiece } from '@/features/garden/data'
 import { goalForWeek } from '@/features/goals/domain/goals'
 import { growthOf, newPlant, type Growth } from './domain/growth'
-import { species } from './domain/species'
+import { species, unlockedSpecies } from './domain/species'
 
 export interface Cultivation {
   /** La que está en Cultivo, si hay alguna. */
@@ -19,6 +19,8 @@ export interface Cultivation {
   completed: number
   /** Plantas completadas más las especies ganadas en retos: decide cuáles se pueden elegir. */
   unlocks: number
+  /** Las que se pueden plantar: por plantas completadas o por su reto. */
+  available: SpeciesId[]
   /** Objetivo de esta semana. Sin él, la planta no puede crecer. */
   goal: number | null
   /** Ya se ha cumplido: esta semana no crece más. */
@@ -27,7 +29,7 @@ export interface Cultivation {
 }
 
 export async function readCultivation(now = new Date(), database: GrowfitDatabase = db): Promise<Cultivation> {
-  const [plants, sessions, goals, { weekStart }, { species: bonus }] = await Promise.all([
+  const [plants, sessions, goals, { weekStart }, { species: bonus, given }] = await Promise.all([
     database.plants.toArray(),
     database.sessions.toArray(),
     database.goals.toArray(),
@@ -46,6 +48,7 @@ export async function readCultivation(now = new Date(), database: GrowfitDatabas
     garden: plants.filter(({ gardenOn }) => gardenOn).sort((a, b) => (b.gardenOn ?? '').localeCompare(a.gardenOn ?? '')),
     completed,
     unlocks: completed + bonus,
+    available: [...unlockedSpecies(completed + bonus), ...given],
     goal,
     weekDone: goal !== null && done >= goal,
     weekStart,

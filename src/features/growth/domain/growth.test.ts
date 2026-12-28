@@ -95,5 +95,6 @@ describe('semillas', () => {
     expect(unlockedSpecies(9)).toHaveLength(6)
     expect(plantsToUnlock('tulip')).toBe(0)
     expect(plantsToUnlock('echeveria')).toBe(3)
+    expect(plantsToUnlock('rose')).toBeNull()
   })
 })

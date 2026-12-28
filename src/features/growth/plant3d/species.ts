@@ -1,6 +1,6 @@
-import { CatmullRomCurve3, Vector3, type BufferGeometry } from 'three'
+import { CatmullRomCurve3, Color, Vector3, type BufferGeometry } from 'three'
 import type { SpeciesId } from '@/core/db/schema'
-import { blade, dome, tube, type BladeShape, type Tones } from './shapes'
+import { blade, dome, tube, turned, type BladeShape, type Tones } from './shapes'
 
 export type Finish = 'leaf' | 'petal' | 'gloss'
 
@@ -286,4 +286,248 @@ function echeveria(): Species {
   }
 }
 
-export const species: Record<SpeciesId, () => Species> = { gazania, cosmos, tulip, lavender, clusia, echeveria }
+/** Rehace una pieza ya creada, vértice a vértice. `move` devuelve cuánto se oscurece hacia `shade`, de 0 a 1. */
+function sculpt(geometry: BufferGeometry, shade: string, move: (point: Vector3) => number): BufferGeometry {
+  const positions = geometry.getAttribute('position')
+  const colors = geometry.getAttribute('color')
+  const point = new Vector3()
+  const color = new Color()
+  const dark = new Color(shade)
+  for (let i = 0; i < positions.count; i++) {
+    const tone = move(point.fromBufferAttribute(positions, i))
+    positions.setXYZ(i, point.x, point.y, point.z)
+    color.fromBufferAttribute(colors, i).lerp(dark, tone)
+    colors.setXYZ(i, color.r, color.g, color.b)
+  }
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+/** Pétalos anchos como papel arrugado y corazón oscuro. Una flor abierta, otra menor y un capullo que cabecea. */
+function poppy(): Species {
+  const petal = blade({ base: '#9c1420', main: '#e8392f', tip: '#fb6a4e', length: 0.74, width: 0.84, thickness: 0.17, widest: 0.7, point: 0.42, crease: 0, bend: 0.6, cup: 0.08, edge: 0.55 })
+  const heart = dome(0.2, 0.85, { base: '#2c3a2a', main: '#4d6b3a', tip: '#8fae5c' })
+  const stamen = dome(0.05, 0.9, { base: '#251a2b', main: '#33233b', tip: '#584064' }, 0.4).translate(0, 0.2, 0)
+  const flower = (size: number, late: number): Piece[] => [
+    ...crown(3, petal, { pitch: 0.2, alternate: 0, size, out: 0.08, from: 2.9 + late, to: 5 }),
+    ...crown(3, petal, { pitch: 0.36, alternate: 0, size: size * 0.94, out: 0.06, from: 2.9 + late, to: 5 }).map((piece) => ({ ...piece, yaw: piece.yaw + TAU / 6 })),
+    ...crown(13, stamen, { finish: 'gloss', pitch: 0, closed: 0, alternate: 0, size, out: 0.27 * size, from: 3.8, to: 4.8 }),
+    { ...button(heart), size },
+  ]
+  const fern = (length: number) => leaf({ base: '#2f6e3a', main: '#4d9449', tip: '#74b35c', length, width: length * 0.32, thickness: 0.13, widest: 0.42, point: 0.9, crease: 0.6, bend: -0.8, stalk: 0.12 })
+  const stalk = (x: number, z: number, lean: number, tall: number, late: number, head: Stalk['head'], leaves: number): Stalk => {
+    const curve = path([0, 0, 0], [lean * 0.1, tall * 0.35, 0], [lean * 0.5, tall * 0.72, 0], [lean, tall, 0.04])
+    return {
+      geometry: stem(curve, 0.046), curve, root: new Vector3(x, 0, z), from: 0.3 + late, to: 4.1, head,
+      pieces: Array.from({ length: leaves }, (_, k): Piece => ({ geometry: fern(0.95 - k * 0.1), finish: 'leaf', at: 0.04 + k * 0.05, yaw: (k % 2 ? 1.35 : -1.35) + k * 0.35 + x, pitch: 0.95 - k * 0.12, roll: k % 2 ? 0.5 : -0.5, closed: 1.45, from: 0.5 + late + k * 0.4, to: 2.6 + late + k * 0.35 })),
+    }
+  }
+  // Capullo cerrado, colgando de un tallo en gancho.
+  const hook = path([0, 0, 0], [0.12, 0.5, 0], [0.3, 0.98, 0], [0.5, 0.98, 0.04])
+  const closed = blade({ base: '#3b7a3a', main: '#5d9c4b', tip: '#e2432f', tipFrom: 0.78, length: 0.38, width: 0.25, thickness: 0.24, widest: 0.45, point: 0.5, detail: 0.7 })
+  return {
+    id: 'poppy', name: 'Amapola', height: 2.2, accent: ['#ff8d75', '#3a2a40'],
+    stalks: [
+      stalk(0.02, 0, 0.1, 1.55, 0, { tilt: 0.95, yaw: 0.05, pieces: [...sepals(0.26), ...flower(1, 0)] }, 4),
+      stalk(-0.28, 0.16, -0.4, 1.02, 0.3, { tilt: 0.95, yaw: -0.3, pieces: flower(0.7, 0.2) }, 3),
+      {
+        geometry: stem(hook, 0.036), curve: hook, root: new Vector3(0.26, 0, 0.1), from: 0.8, to: 4.2, bud: false,
+        pieces: [{ geometry: fern(0.7), finish: 'leaf', at: 0.05, yaw: 1.1, pitch: 0.7, closed: 1.4, from: 1.6, to: 3.6 }],
+        head: { tilt: 0, yaw: 0, pieces: [{ geometry: closed, finish: 'leaf', at: 0, yaw: 0.6, pitch: -1.2, from: 2.6, to: 4.4 }] },
+      },
+    ],
+  }
+}
+
+/** Dos coronas de pétalos finos alrededor de un corazón grande de semillas. */
+function sunflower(): Species {
+  const petal = blade({ base: '#e08a06', main: '#ffbe1c', tip: '#ffd84f', length: 0.52, width: 0.28, thickness: 0.15, widest: 0.5, point: 0.72, crease: 0.35, bend: 0.25, edge: 0.7, detail: 0.7 })
+  const seed = dome(0.052, 0.8, { base: '#4a2814', main: '#77451f', tip: '#a4682f' }, 0.36)
+  const curve = path([0, 0, 0], [0.05, 0.6, 0], [0.03, 1.25, 0], [-0.03, 1.86, 0.05])
+  const heart = { ...GREEN, width: 0.86, thickness: 0.19, widest: 0.36, point: 0.8, crease: 0.65, stalk: 0.24, bend: -0.55 }
+  const seeds: Piece[] = [[1, 0, 0.3], [7, 0.13, 0.27], [13, 0.25, 0.2]].flatMap(([count = 0, out = 0, up = 0]) => {
+    const geometry = seed.clone().translate(0, up, 0)
+    return Array.from({ length: count }, (_, k): Piece => ({ geometry, finish: 'gloss', at: 0, yaw: (TAU * k) / count, pitch: 0, out, from: 3.9, to: 4.8 }))
+  })
+  return {
+    id: 'sunflower', name: 'Girasol', height: 2.62, accent: ['#ffd23e', '#8a5324'],
+    stalks: [{
+      geometry: stem(curve, 0.09), curve, root: new Vector3(0, 0, 0), from: 0.3, to: 4.2,
+      pieces: [
+        { geometry: leaf({ ...heart, length: 1.1 }), finish: 'leaf', at: 0.12, yaw: -1.4, pitch: 0.72, roll: -0.7, closed: 1.45, from: 0.5, to: 2.6 },
+        { geometry: leaf({ ...heart, length: 1.1 }), finish: 'leaf', at: 0.2, yaw: 1.4, pitch: 0.75, roll: 0.7, closed: 1.45, from: 0.6, to: 2.9 },
+        { geometry: leaf({ ...heart, length: 0.78, width: 0.58 }), finish: 'leaf', at: 0.48, yaw: -1.2, pitch: 0.6, roll: -0.55, closed: 1.4, from: 2, to: 3.7 },
+        { geometry: leaf({ ...heart, length: 0.7, width: 0.52 }), finish: 'leaf', at: 0.56, yaw: 1.5, pitch: 0.65, roll: 0.5, closed: 1.4, from: 2.4, to: 4 },
+      ],
+      head: {
+        tilt: 1.2, yaw: 0.06,
+        pieces: [
+          ...sepals(0.5),
+          ...crown(13, petal, { pitch: 0.02, alternate: 0.08, out: 0.28 }),
+          ...crown(13, petal, { pitch: 0.26, alternate: 0.08, out: 0.27, size: 0.9 }).map((piece) => ({ ...piece, yaw: piece.yaw + TAU / 26 })),
+          button(dome(0.37, 0.62, { base: '#4a2814', main: '#6b3c1c', tip: '#7d4a22' })),
+          ...seeds,
+        ],
+      },
+    }],
+  }
+}
+
+/** Pétalos en espiral, del corazón cerrado a la falda abierta. */
+function rose(): Species {
+  const petal = blade({ base: '#8e1238', main: '#e0365f', tip: '#f7718c', tipFrom: 0.6, length: 0.62, width: 0.62, thickness: 0.13, widest: 0.62, point: 0.42, bend: 1.15, cup: 0.42, edge: 0.75, detail: 0.85 })
+  const skirt = blade({ base: '#8e1238', main: '#e0365f', tip: '#f7718c', tipFrom: 0.6, length: 0.62, width: 0.68, thickness: 0.13, widest: 0.64, point: 0.42, bend: 0.35, cup: 0.3, edge: 0.75, detail: 0.85 })
+  const bloom = (size: number): Piece[] =>
+    ([[petal, 3, 1.38, 0.5, 0.02], [petal, 3, 1.22, 0.68, 0.04], [petal, 4, 1.02, 0.85, 0.05], [petal, 5, 0.78, 1, 0.06], [skirt, 6, 0.4, 1.08, 0.07]] as const).flatMap(([geometry, count, pitch, scale, out], ring) =>
+      crown(count, geometry, { pitch, closed: Math.max(1.35, pitch), out, size: size * scale, alternate: 0.06, from: 2.9 + ring * 0.05, to: 5 }).map((piece) => ({ ...piece, yaw: piece.yaw + ring * 1.1 })),
+    )
+  const leaflet = leaf({ ...DEEP, length: 0.56, width: 0.38, thickness: 0.14, widest: 0.45, point: 0.75, stalk: 0.14, stalkRadius: 0.035, crease: 0.7, bend: -0.45, detail: 0.75 })
+  /** Hojas de tres foliolos. */
+  const spray = (at: number, yaw: number, from: number, size = 1): Piece[] =>
+    [-0.75, 0, 0.75].map((turn, k) => ({ geometry: leaflet, finish: 'leaf', at: at + (k === 1 ? 0.015 : 0), yaw: yaw + turn, pitch: k === 1 ? 0.55 : 0.35, roll: Math.sign(yaw) * 0.45, closed: 1.45, out: k === 1 ? 0.12 : 0.03, size: size * (k === 1 ? 1.25 : 1), from, to: from + 2 }))
+  const main = path([0, 0, 0], [0.06, 0.5, 0], [0, 1.05, 0], [0.06, 1.62, 0.04])
+  const side = path([0, 0, 0], [-0.06, 0.35, 0], [-0.24, 0.72, 0], [-0.36, 1.02, 0.05])
+  return {
+    id: 'rose', name: 'Rosa', height: 2.35, accent: ['#ff9db4', '#ffc83a'],
+    stalks: [
+      { geometry: stem(main, 0.066), curve: main, root: new Vector3(0.1, 0, 0), from: 0.3, to: 4.1, pieces: [...spray(0.12, 1.4, 0.6, 1.15), ...spray(0.2, -1.5, 1, 1.05), ...spray(0.45, 1.6, 1.7), ...spray(0.6, -1.3, 2.1, 0.85)], head: { tilt: 0.72, yaw: 0.06, pieces: [...sepals(0.36), ...bloom(1)] } },
+      { geometry: stem(side, 0.05), curve: side, root: new Vector3(-0.2, 0, 0.14), from: 0.6, to: 4.1, pieces: [...spray(0.12, -1.4, 0.9, 1.05), ...spray(0.5, -1.7, 2, 0.75)], head: { tilt: 0.75, yaw: -0.3, pieces: [...sepals(0.26), ...bloom(0.68)] } },
+    ],
+  }
+}
+
+/** Vara arqueada con flores que miran al frente, sobre hojas anchas y brillantes. */
+function orchid(): Species {
+  const tones: Tones = { base: '#8d3aa0', main: '#dc86dc', tip: '#f7c6f0' }
+  const wing = blade({ ...tones, length: 0.42, width: 0.5, thickness: 0.12, widest: 0.6, point: 0.42, crease: 0.15, bend: 0.2, edge: 0.6, detail: 0.7 })
+  const sepal = blade({ ...tones, length: 0.4, width: 0.26, thickness: 0.1, widest: 0.55, point: 0.6, bend: 0.15, edge: 0.6, detail: 0.65 })
+  const lip = blade({ base: '#7a1457', main: '#c2247d', tip: '#e85aa2', length: 0.25, width: 0.2, thickness: 0.13, widest: 0.6, point: 0.5, bend: 1.2, cup: 0.4, detail: 0.6 })
+  const nose = dome(0.05, 0.9, { base: '#e8a01c', main: '#ffcf45', tip: '#ffe58c' }, 0.6)
+  const arch = path([0, 0, 0], [-0.2, 0.85, 0], [-0.04, 1.62, 0.02], [0.52, 1.86, 0.06], [1.12, 1.4, 0.1])
+  const root = new Vector3(-0.22, 0, 0)
+  const strap = { base: '#2a6b35', main: '#46923f', tip: '#6db555', width: 0.46, thickness: 0.17, widest: 0.55, point: 0.55, crease: 0.65, stalk: 0.08, bend: -0.9 }
+  const flower = (at: number, size: number, late: number): Stalk => {
+    const short = path([0, 0, 0], [0, 0.01, 0.05], [0, 0.01, 0.09], [0, 0, 0.13])
+    const petal = (geometry: BufferGeometry, yaw: number, pitch: number): Piece => ({ geometry, finish: 'petal', at: 0, yaw, pitch, closed: 1.35, out: 0.03, size, from: 3.3 + late, to: 4.7 + late * 0.5 })
+    return {
+      geometry: stem(short, 0.022), curve: short, root: arch.getPointAt(at).add(root), from: 3.3 + late, to: 4, bud: false, pieces: [],
+      head: {
+        tilt: 1.4, yaw: 0.1,
+        pieces: [
+          petal(sepal, Math.PI, 0.05), petal(sepal, 0.72, 0.05), petal(sepal, -0.72, 0.05),
+          petal(wing, Math.PI / 2 + 0.18, 0.2), petal(wing, -Math.PI / 2 - 0.18, 0.2),
+          { geometry: lip, finish: 'gloss', at: 0, yaw: 0, pitch: 0.35, closed: 1.3, out: 0.03, size, from: 3.9 + late * 0.5, to: 4.9 },
+          { ...button(nose), size },
+        ],
+      },
+    }
+  }
+  return {
+    id: 'orchid', name: 'Orquídea', height: 2.3, accent: ['#f0b4ee', '#ffcf45'],
+    stalks: [
+      {
+        geometry: stem(arch, 0.042, { base: '#3a7a3a', main: '#5a9a48', tip: '#8a9a58' }), curve: arch, root, from: 0.9, to: 3.9, bud: false,
+        pieces: [
+          { geometry: leaf({ ...strap, length: 1.2 }), finish: 'gloss', at: 0.01, yaw: -1.35, pitch: 0.75, roll: -0.45, closed: 1.45, from: 0.3, to: 2.6 },
+          { geometry: leaf({ ...strap, length: 1.25 }), finish: 'gloss', at: 0.01, yaw: 1.4, pitch: 0.75, roll: 0.45, closed: 1.45, from: 0.4, to: 2.8 },
+          { geometry: leaf({ ...strap, length: 0.8, width: 0.38 }), finish: 'gloss', at: 0.015, yaw: 0.5, pitch: 0.5, closed: 1.4, from: 1.4, to: 3.3 },
+          { geometry: leaf({ ...strap, length: 0.9, width: 0.4 }), finish: 'gloss', at: 0.015, yaw: -2.7, pitch: 0.9, closed: 1.45, from: 1.6, to: 3.5 },
+          ...[0.97, 1].map((at, k): Piece => ({ geometry: blade({ base: '#6a8f45', main: '#b98cb4', tip: '#dc86dc', length: 0.17, width: 0.12, thickness: 0.12, widest: 0.5, point: 0.5, detail: 0.5 }), finish: 'petal', at, yaw: 1.2, pitch: -0.9, size: 1 - k * 0.25, from: 3.4, to: 4.6 })),
+        ],
+      },
+      flower(0.44, 0.76, 0), flower(0.6, 0.8, 0.1), flower(0.755, 0.74, 0.2), flower(0.89, 0.62, 0.3),
+    ],
+  }
+}
+
+/** Pico verde del que asoma un abanico naranja con una lengua azul. */
+function strelitzia(): Species {
+  const flame = blade({ base: '#e0560c', main: '#ff9420', tip: '#ffbe45', length: 0.82, width: 0.25, thickness: 0.14, widest: 0.5, point: 0.8, crease: 0.4, edge: 0.5, detail: 0.8 })
+  const tongue = blade({ base: '#24349a', main: '#3d5be0', tip: '#7d97ff', length: 0.62, width: 0.15, thickness: 0.12, widest: 0.66, point: 0.7, detail: 0.7 })
+  const beak = blade({ base: '#2f7a45', main: '#4d9a58', tip: '#d8486a', tipFrom: 0.5, length: 1, width: 0.24, thickness: 0.27, widest: 0.24, point: 0.95, bend: 0.12, detail: 0.9 })
+  const paddle = { base: '#1f5c3a', main: '#3a8a4e', tip: '#5cab61', width: 0.56, thickness: 0.17, widest: 0.52, point: 0.62, crease: 0.75, stalk: 0.32, stalkRadius: 0.055, bend: -0.25 }
+  const fan = (side: number, size: number): Piece[] => [
+    { geometry: beak, finish: 'leaf', at: 0, yaw: side * 1.4, pitch: 0.14, size, from: 2.6, to: 4.2 },
+    ...[1.0, 1.4, 1.8, 2.2].map((pitch, k): Piece => ({ geometry: flame, finish: 'petal', at: 0, yaw: side * (1.4 + (k % 2 ? 0.14 : -0.14)), pitch, closed: 0.3, roll: Math.PI / 2, out: 0.1, size: size * (1.02 - Math.abs(k - 1.5) * 0.07), from: 3.1 + k * 0.1, to: 5 })),
+    { geometry: tongue, finish: 'gloss', at: 0, yaw: side * 1.3, pitch: 0.62, closed: 0.2, roll: Math.PI / 2, out: 0.16, size, from: 3.8, to: 4.9 },
+  ]
+  const make = (x: number, z: number, lean: number, tall: number, late: number, side: number, size: number): Stalk => {
+    const curve = path([0, 0, 0], [lean * 0.2, tall * 0.4, 0], [lean * 0.6, tall * 0.75, 0], [lean, tall, 0.04])
+    return {
+      geometry: stem(curve, 0.066, { base: '#1f5c3a', main: '#3a8a4e', tip: '#4d9a58' }), curve, root: new Vector3(x, 0, z), from: 0.4 + late, to: 4, bud: false, head: { tilt: 0, yaw: 0, pieces: fan(side, size) },
+      pieces: [
+        { geometry: leaf({ ...paddle, length: 1.55 * size }), finish: 'leaf', at: 0.02, yaw: side * -1.35, pitch: 1.08, roll: side * -0.85, closed: 1.5, from: 0.3 + late, to: 2.8 + late },
+        { geometry: leaf({ ...paddle, length: 1.2 * size, width: 0.48 }), finish: 'leaf', at: 0.02, yaw: side * 1.5, pitch: 0.8, roll: side * 0.8, closed: 1.5, from: 1 + late, to: 3.3 + late },
+        { geometry: leaf({ ...paddle, length: 1.4 * size }), finish: 'leaf', at: 0.02, yaw: side * -2.6, pitch: 1.2, roll: side * -0.4, closed: 1.5, from: 1.6 + late, to: 3.7 + late * 0.5 },
+      ],
+    }
+  }
+  return {
+    id: 'strelitzia', name: 'Ave del paraíso', height: 2.45, accent: ['#ffb04a', '#3d5be0'],
+    stalks: [make(-0.06, 0, -0.14, 1.55, 0, 1, 1), make(0.24, 0.2, 0.2, 0.92, 0.5, -1, 0.72)],
+  }
+}
+
+/** Cáliz de brácteas puntiagudas alrededor de un corazón de filamentos claros. */
+function protea(): Species {
+  const bract = blade({ base: '#a02a58', main: '#ec6f92', tip: '#ffb7bf', length: 0.74, width: 0.3, thickness: 0.15, widest: 0.5, point: 0.85, crease: 0.2, bend: 0.4, cup: 0.25, edge: 0.65, detail: 0.7 })
+  const thread = blade({ base: '#e7c7b4', main: '#fff1e4', tip: '#f3a9b8', tipFrom: 0.75, length: 0.5, width: 0.1, thickness: 0.09, widest: 0.6, point: 0.6, bend: 0.5, detail: 0.36 })
+  const curve = path([0, 0, 0], [-0.05, 0.4, 0], [0.02, 0.85, 0], [0, 1.28, 0.03])
+  const tough = leaf({ base: '#2c6b4a', main: '#569a68', tip: '#8dbf85', length: 0.78, width: 0.36, thickness: 0.17, widest: 0.6, point: 0.55, stalk: 0.08, crease: 0.5, bend: -0.25, detail: 0.8 })
+  return {
+    id: 'protea', name: 'Protea', height: 2.15, accent: ['#ffb9c6', '#fff1e4'],
+    stalks: [{
+      geometry: stem(curve, 0.095, { base: '#5d4a34', main: '#6f8a4e', tip: '#7fae5c' }), curve, root: new Vector3(0, 0, 0), from: 0.3, to: 4,
+      // Las hojas suben en espiral por el tallo.
+      pieces: Array.from({ length: 11 }, (_, k): Piece => ({ geometry: tough, finish: 'leaf', at: 0.06 + k * 0.075, yaw: k * 2.4 + 1.2, pitch: 0.42 + k * 0.035, closed: 1.45, out: 0.05, size: 1.12 - k * 0.035, from: 0.5 + k * 0.2, to: 2.5 + k * 0.16 })),
+      head: {
+        tilt: 0.62, yaw: 0,
+        pieces: [
+          ...([[11, 0.42, 1, 0.17], [11, 0.72, 1.04, 0.16], [10, 0.98, 0.98, 0.14]] as const).flatMap(([count, pitch, size, out], ring) =>
+            crown(count, bract, { pitch, closed: 1.45, size, out, alternate: 0.06, from: 2.8 + ring * 0.08 }).map((piece) => ({ ...piece, yaw: piece.yaw + (ring * Math.PI) / count })),
+          ),
+          ...([[14, 1.05, 0.13], [10, 1.25, 0.08], [6, 1.42, 0.03]] as const).flatMap(([count, pitch, out]) => crown(count, thread, { finish: 'gloss', pitch, closed: 1.5, out, alternate: 0.05, from: 3.5, to: 4.8 })),
+          button(dome(0.17, 1.2, { base: '#d99a92', main: '#f6d9cc', tip: '#fff1e4' }, 0.7)),
+        ],
+      },
+    }],
+  }
+}
+
+/** Seis pétalos y una trompeta de borde ondulado. */
+function daffodil(): Species {
+  const petal = blade({ base: '#e8b81c', main: '#ffe04e', tip: '#fff09a', length: 0.52, width: 0.36, thickness: 0.15, widest: 0.52, point: 0.68, crease: 0.25, bend: 0.12, edge: 0.6, detail: 0.85 })
+  const cup: [number, number][] = [[0, 0], [0.1, 0], [0.15, 0.08], [0.17, 0.2], [0.2, 0.32], [0.27, 0.4], [0.285, 0.43], [0.25, 0.43], [0.17, 0.33], [0.13, 0.22], [0.1, 0.17], [0, 0.15]]
+  const trumpet = sculpt(turned(cup, { base: '#d9660a', main: '#ff9a22', tip: '#ffb54a' }, 60), '#b9500a', (point) => {
+    const radius = Math.hypot(point.x, point.z)
+    const rim = Math.min(1, Math.max(0, (point.y - 0.28) / 0.14))
+    const wave = 1 + rim * 0.1 * Math.cos(Math.atan2(point.x, point.z) * 9)
+    point.x *= wave
+    point.z *= wave
+    return radius < 0.12 ? 0.6 : 0
+  })
+  const strap = (length: number) => leaf({ base: '#2f7a4a', main: '#4f9e5e', tip: '#7cbf74', length, width: 0.2, thickness: 0.12, stalk: 0, widest: 0.5, point: 0.5, crease: 0.5, cup: 0.2, bend: -0.55 })
+  const make = (x: number, z: number, lean: number, tall: number, late: number, size: number, yaw: number): Stalk => {
+    const curve = path([0, 0, 0], [lean * 0.15, tall * 0.4, 0], [lean * 0.55, tall * 0.75, 0], [lean, tall, 0.05])
+    return {
+      geometry: stem(curve, 0.05), curve, root: new Vector3(x, 0, z), from: 0.3 + late, to: 4.1,
+      pieces: [0, 1, 2, 3].map((k): Piece => ({ geometry: strap(1.25 * size - k * 0.1), finish: 'leaf', at: 0.02, yaw: ([-1.3, 1.4, 2.7, -0.3][k] ?? 0) + x, pitch: 1.18 - (k % 2) * 0.12, closed: 1.52, out: 0.04, from: 0.4 + late + k * 0.3, to: 2.7 + late + k * 0.3 })),
+      head: {
+        tilt: 1.15, yaw,
+        pieces: [
+          ...crown(6, petal, { pitch: 0.05, alternate: 0.12, out: 0.08, size, from: 2.9 + late * 0.4 }),
+          { geometry: trumpet, finish: 'gloss', at: 0, yaw: 0, pitch: 0, size, from: 3.4, to: 4.9 },
+        ],
+      },
+    }
+  }
+  return {
+    id: 'daffodil', name: 'Narciso', height: 2.15, accent: ['#ffec8a', '#ff9a22'],
+    stalks: [make(0.05, 0, 0.04, 1.52, 0, 1.08, 0.1), make(-0.3, 0.14, -0.32, 1.08, 0.3, 0.9, -0.3), make(0.36, 0.2, 0.3, 0.84, 0.5, 0.82, 0.4)],
+  }
+}
+
+export const species: Record<SpeciesId, () => Species> = {
+  gazania, cosmos, tulip, lavender, clusia, echeveria,
+  poppy, sunflower, rose, orchid, strelitzia, protea, daffodil,
+}

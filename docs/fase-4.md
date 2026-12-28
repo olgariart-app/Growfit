@@ -2,7 +2,7 @@
 
 ## Qué funciona
 
-- **Elegir planta:** seis especies. Tres están disponibles desde el principio y cada planta completada desbloquea la siguiente. Las bloqueadas se ven como siluetas y dicen qué piden.
+- **Elegir planta:** trece especies. Tres están disponibles desde el principio, tres se desbloquean completando plantas y siete tienen su propio reto (0.20.0). Las bloqueadas se ven como siluetas y dicen qué piden.
 - **Color (0.18.0):** cuatro por especie (`growth/domain/colors.ts`). Tiñe la yema, el tallo y las hojas desde el brote, y los pétalos al florecer.
 - **Crecer:** empieza como tierra vacía y pasa por brote, pequeña, en desarrollo, adulta y florecida. Al abrir Cultivo se ve crecer desde la última vez que se miró.
 - **Completar:** la planta espera en Cultivo hasta que se lleva al jardín. Entonces se puede plantar otra.

@@ -7,11 +7,12 @@ import { formatDayInText, fromDayKey } from '@/core/lib/dates'
 import { plural } from '@/core/lib/labels'
 import { Button, ConfirmDialog, Screen, cx, toast } from '@/design'
 import { spring } from '@/design/motion'
+import { useChallenges } from '@/features/challenges/data'
 import { GoalSheet } from '@/features/goals/ui/GoalEditor'
 import { markSeen, moveToGarden, plantSeed, useCultivation, type Cultivation } from './data'
 import { plantColor, plantColors } from './domain/colors'
 import { LAST_STAGE, STAGES, sessionsToNextStage, type Growth } from './domain/growth'
-import { FIRST_SPECIES, species, stageNames } from './domain/species'
+import { species, speciesAt, stageNames } from './domain/species'
 import { plantImage, groundImage } from './images'
 import css from './GrowthScreen.module.css'
 import note from './ui/GrowthNote.module.css'
@@ -48,7 +49,7 @@ function GoalPrompt({ weekStart, text }: { weekStart: Cultivation['weekStart']; 
   )
 }
 
-function Choosing({ cultivation: { garden, unlocks, goal, weekStart } }: { cultivation: Cultivation }) {
+function Choosing({ cultivation: { garden, unlocks, available, goal, weekStart } }: { cultivation: Cultivation }) {
   const [chosen, setChosen] = useState<SpeciesId>(SPECIES_IDS[0])
   const [colorId, setColor] = useState(plantColors[chosen][0].id)
   const [confirming, setConfirming] = useState(false)
@@ -71,7 +72,7 @@ function Choosing({ cultivation: { garden, unlocks, goal, weekStart } }: { culti
           {about}. Florece con {plural(weeks, 'semana', 'semanas')} de objetivo cumplido, seguidas o no.
         </p>
       </div>
-      <SpeciesPicker value={chosen} unlocks={unlocks} onChange={choose} />
+      <SpeciesPicker value={chosen} unlocks={unlocks} available={available} onChange={choose} />
       <section className={css.color}>
         <h2>Color</h2>
         <p>Se nota desde el brote, y del todo al florecer.</p>
@@ -130,7 +131,7 @@ function Growing({ cultivation }: { cultivation: Cultivation & { current: { plan
   const { name } = species[plant.species]
   const navigate = useNavigate()
   const done = growth.completedOn
-  const unlocked = plant.completedOn ? SPECIES_IDS[FIRST_SPECIES + unlocks - 1] : undefined
+  const unlocked = plant.completedOn ? speciesAt(unlocks) : undefined
 
   const toGarden = () =>
     void moveToGarden(plant.id).then(() => {
@@ -194,6 +195,8 @@ function Growing({ cultivation }: { cultivation: Cultivation & { current: { plan
 }
 
 export function GrowthScreen() {
+  // Deja guardados los retos recién cumplidos: algunos dan una especie que elegir aquí.
+  useChallenges()
   const cultivation = useCultivation()
   if (!cultivation) return <Screen tone="white" title="Cultivo">{null}</Screen>
   const { current } = cultivation

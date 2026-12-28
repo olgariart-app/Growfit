@@ -1,4 +1,4 @@
-import { SPECIES_IDS, type SpeciesId } from '@/core/db/schema'
+import type { SpeciesId } from '@/core/db/schema'
 import type { Stage } from './growth'
 
 export interface Species {
@@ -15,6 +15,13 @@ export const species: Record<SpeciesId, Species> = {
   lavender: { name: 'Lavanda', about: 'Espigas aromáticas', weeks: 5 },
   clusia: { name: 'Clusia', about: 'Hojas gruesas y lisas', weeks: 5 },
   echeveria: { name: 'Echeveria', about: 'Suculenta en roseta', weeks: 6 },
+  poppy: { name: 'Amapola', about: 'Pétalos finos como el papel', weeks: 3 },
+  sunflower: { name: 'Girasol', about: 'Alto y con el corazón lleno de semillas', weeks: 4 },
+  rose: { name: 'Rosa', about: 'Pétalos en espiral', weeks: 5 },
+  orchid: { name: 'Orquídea', about: 'Una vara arqueada llena de flores', weeks: 6 },
+  strelitzia: { name: 'Ave del paraíso', about: 'Un abanico de colores vivos', weeks: 5 },
+  protea: { name: 'Protea', about: 'Una corona de puntas suaves', weeks: 5 },
+  daffodil: { name: 'Narciso', about: 'Una trompeta entre seis pétalos', weeks: 3 },
 }
 
 export const stageNames: Record<Stage, string> = {
@@ -29,8 +36,16 @@ export const stageNames: Record<Stage, string> = {
 /** Con cuántas se empieza, para que la primera ya sea una elección. */
 export const FIRST_SPECIES = 3
 
-/** Cada planta completada desbloquea la especie siguiente. */
-export const unlockedSpecies = (completed: number): SpeciesId[] => SPECIES_IDS.slice(0, FIRST_SPECIES + completed)
+/** Las que se consiguen en este orden, una por planta completada. Las demás las da un reto propio. */
+const BY_COMPLETING: SpeciesId[] = ['gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria']
 
-/** Cuántas plantas hay que completar para tener esa especie. */
-export const plantsToUnlock = (id: SpeciesId) => Math.max(0, SPECIES_IDS.indexOf(id) - FIRST_SPECIES + 1)
+export const unlockedSpecies = (completed: number): SpeciesId[] => BY_COMPLETING.slice(0, FIRST_SPECIES + completed)
+
+/** La que se acaba de conseguir con ese número de plantas, si quedaba alguna. */
+export const speciesAt = (completed: number): SpeciesId | undefined => BY_COMPLETING[FIRST_SPECIES + completed - 1]
+
+/** Cuántas plantas hay que completar para tener esa especie. `null` si la da un reto. */
+export const plantsToUnlock = (id: SpeciesId): number | null => {
+  const position = BY_COMPLETING.indexOf(id)
+  return position < 0 ? null : Math.max(0, position - FIRST_SPECIES + 1)
+}
