@@ -15,6 +15,18 @@ export const species: Record<SpeciesId, Species> = {
   lavender: { name: 'Lavanda', about: 'Espigas aromáticas', weeks: 5 },
   clusia: { name: 'Clusia', about: 'Hojas gruesas y lisas', weeks: 5 },
   echeveria: { name: 'Echeveria', about: 'Suculenta en roseta', weeks: 6 },
+  poppy: { name: 'Amapola', about: 'Pétalos finos como el papel', weeks: 3 },
+  sunflower: { name: 'Girasol', about: 'Alto y con el corazón lleno de semillas', weeks: 4 },
+  cactus: { name: 'Cactus', about: 'Redondo, con flores en lo alto', weeks: 4 },
+  calla: { name: 'Cala', about: 'Un solo pétalo en forma de embudo', weeks: 4 },
+  rose: { name: 'Rosa', about: 'Pétalos en espiral', weeks: 5 },
+  orchid: { name: 'Orquídea', about: 'Una vara arqueada llena de flores', weeks: 6 },
+  strelitzia: { name: 'Ave del paraíso', about: 'Un abanico de colores vivos', weeks: 5 },
+  protea: { name: 'Protea', about: 'Una corona de puntas suaves', weeks: 5 },
+  hydrangea: { name: 'Hortensia', about: 'Bolas de florecillas', weeks: 5 },
+  hibiscus: { name: 'Hibisco', about: 'Flor grande y tropical', weeks: 4 },
+  anthurium: { name: 'Anturio', about: 'Corazones brillantes', weeks: 4 },
+  daffodil: { name: 'Narciso', about: 'Una trompeta entre seis pétalos', weeks: 3 },
 }
 
 export const stageNames: Record<Stage, string> = {

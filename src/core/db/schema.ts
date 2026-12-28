@@ -313,8 +313,12 @@ export interface Session extends Example {
   rest?: RestTimer
 }
 
-/** Especies de cultivo, en el orden en que se desbloquean. Se guardan en los datos: no se renombran. */
-export const SPECIES_IDS = ['gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria'] as const
+/** Especies de cultivo. Se guardan en los datos: no se renombran. */
+export const SPECIES_IDS = [
+  'gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria',
+  'poppy', 'sunflower', 'cactus', 'calla', 'rose', 'orchid', 'strelitzia', 'protea',
+  'hydrangea', 'hibiscus', 'anthurium', 'daffodil',
+] as const
 export type SpeciesId = (typeof SPECIES_IDS)[number]
 
 /** Una planta. Solo puede haber una en Cultivo: la que no tiene `gardenOn`. Su progreso sale de las sesiones. */

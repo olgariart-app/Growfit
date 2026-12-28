@@ -72,6 +72,78 @@ export const plantColors: Record<SpeciesId, [PlantColor, ...PlantColor[]]> = {
       tones: { petal: ['#e08a1c', '#ffbe45', '#ffe08a'], foliage: '#8a4a48', leaf: ['#5f1f2c', '#b2434f', '#ee8f7c'] },
     },
   ],
+  poppy: [
+    { id: 'red', name: 'Roja', swatch: '#e8392f' },
+    { id: 'orange', name: 'Naranja', swatch: '#ff9636', tones: { petal: ['#c8500c', '#ff9636', '#ffbd6b'], foliage: '#a88a3c' } },
+    { id: 'pink', name: 'Rosa', swatch: '#f78fb0', tones: { petal: ['#c8457a', '#f78fb0', '#ffc2d2'], foliage: '#b08a92' } },
+    { id: 'white', name: 'Blanca', swatch: '#fbf7f2', tones: { petal: ['#cfc8c0', '#fbf7f2', '#ffffff'], foliage: '#a9cf9a' } },
+  ],
+  sunflower: [
+    { id: 'yellow', name: 'Amarillo', swatch: '#ffbe1c' },
+    { id: 'rust', name: 'Cobre', swatch: '#c4501f', tones: { petal: ['#6e1f10', '#c4501f', '#ee8a3a'], foliage: '#8a5230' } },
+    { id: 'lemon', name: 'Limón', swatch: '#fff08a', tones: { petal: ['#d9b830', '#fff08a', '#fffac9'], foliage: '#b9c878' } },
+    { id: 'wine', name: 'Granate', swatch: '#8f2338', tones: { petal: ['#4a0d1c', '#8f2338', '#c25060'], foliage: '#6b3034' } },
+  ],
+  cactus: [
+    { id: 'pink', name: 'Flor rosa', swatch: '#f562a4' },
+    { id: 'yellow', name: 'Flor amarilla', swatch: '#ffcf38', tones: { petal: ['#e09a18', '#ffcf38', '#ffec9c'], foliage: '#8fa83c' } },
+    { id: 'red', name: 'Flor roja', swatch: '#e23c3c', tones: { petal: ['#971a22', '#e23c3c', '#ff8468'], foliage: '#4a6b3c' } },
+    { id: 'white', name: 'Flor blanca', swatch: '#fbf7f4', tones: { petal: ['#d3c6d0', '#fbf7f4', '#ffffff'], foliage: '#8fc0ac' } },
+  ],
+  calla: [
+    { id: 'white', name: 'Blanca', swatch: '#fbf6ea' },
+    { id: 'pink', name: 'Rosa', swatch: '#f283ac', tones: { petal: ['#b8447a', '#f283ac', '#ffc0d4'], foliage: '#b08a92' } },
+    { id: 'yellow', name: 'Amarilla', swatch: '#ffce3a', tones: { petal: ['#c79a1c', '#ffce3a', '#ffe98c'], foliage: '#b3b83c' } },
+    { id: 'plum', name: 'Ciruela', swatch: '#6d2f6b', tones: { petal: ['#35123a', '#6d2f6b', '#a35c9c'], foliage: '#5a4380' } },
+  ],
+  rose: [
+    { id: 'red', name: 'Roja', swatch: '#e0365f' },
+    { id: 'white', name: 'Blanca', swatch: '#fbf5ee', tones: { petal: ['#d8c6b4', '#fbf5ee', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'peach', name: 'Melocotón', swatch: '#ffae7e', tones: { petal: ['#dc6f4c', '#ffae7e', '#ffd2b0'], foliage: '#a88a5c' } },
+    { id: 'yellow', name: 'Amarilla', swatch: '#ffd34a', tones: { petal: ['#dc9a18', '#ffd34a', '#ffeb9c'], foliage: '#b3b83c' } },
+  ],
+  orchid: [
+    { id: 'lilac', name: 'Lila', swatch: '#dc86dc' },
+    { id: 'white', name: 'Blanca', swatch: '#fbf8fc', tones: { petal: ['#cfc3d8', '#fbf8fc', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'yellow', name: 'Amarilla', swatch: '#f7d654', tones: { petal: ['#bf9a22', '#f7d654', '#fff0a6'], foliage: '#b3b83c' } },
+    { id: 'fuchsia', name: 'Fucsia', swatch: '#d42e90', tones: { petal: ['#861560', '#d42e90', '#f47abb'], foliage: '#7d3f6e' } },
+  ],
+  strelitzia: [
+    { id: 'orange', name: 'Naranja', swatch: '#ff9420' },
+    { id: 'white', name: 'Blanca', swatch: '#fbf7ee', tones: { petal: ['#cfc8b4', '#fbf7ee', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'yellow', name: 'Amarilla', swatch: '#ffd63c', tones: { petal: ['#dc9a10', '#ffd63c', '#ffec90'], foliage: '#b3b83c' } },
+    { id: 'red', name: 'Roja', swatch: '#e8453a', tones: { petal: ['#9c1a20', '#e8453a', '#ff8a66'], foliage: '#8a5230' } },
+  ],
+  protea: [
+    { id: 'pink', name: 'Rosa', swatch: '#ec6f92' },
+    { id: 'cream', name: 'Crema', swatch: '#fbeec4', tones: { petal: ['#cdb474', '#fbeec4', '#fffae6'], foliage: '#b9c878' } },
+    { id: 'red', name: 'Roja', swatch: '#cf2f3c', tones: { petal: ['#75121f', '#cf2f3c', '#f27a68'], foliage: '#6b3034' } },
+    { id: 'apricot', name: 'Albaricoque', swatch: '#ffa564', tones: { petal: ['#cc5f2a', '#ffa564', '#ffd0a0'], foliage: '#a88a3c' } },
+  ],
+  hydrangea: [
+    { id: 'blue', name: 'Azul', swatch: '#7fa4f4' },
+    { id: 'pink', name: 'Rosa', swatch: '#f48db4', tones: { petal: ['#b8447a', '#f48db4', '#ffc6da'], foliage: '#b08a92' } },
+    { id: 'lilac', name: 'Lila', swatch: '#b493ea', tones: { petal: ['#7650bd', '#b493ea', '#dccbfb'], foliage: '#5b4b93' } },
+    { id: 'white', name: 'Blanca', swatch: '#fbf8f2', tones: { petal: ['#cdd4b4', '#fbf8f2', '#ffffff'], foliage: '#a9cf9a' } },
+  ],
+  hibiscus: [
+    { id: 'pink', name: 'Rosa', swatch: '#f2557a' },
+    { id: 'yellow', name: 'Amarillo', swatch: '#ffce3a', tones: { petal: ['#c4422a', '#ffce3a', '#ffe98c'], foliage: '#b3b83c' } },
+    { id: 'white', name: 'Blanco', swatch: '#fbf5f2', tones: { petal: ['#d0486e', '#fbf5f2', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'coral', name: 'Coral', swatch: '#ff7a4a', tones: { petal: ['#a8261c', '#ff7a4a', '#ffab7e'], foliage: '#8a5230' } },
+  ],
+  anthurium: [
+    { id: 'red', name: 'Rojo', swatch: '#e52c3c' },
+    { id: 'white', name: 'Blanco', swatch: '#fbf6ee', tones: { petal: ['#ccd2b0', '#fbf6ee', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'pink', name: 'Rosa', swatch: '#f585ac', tones: { petal: ['#b8447a', '#f585ac', '#ffc0d4'], foliage: '#b08a92' } },
+    { id: 'plum', name: 'Ciruela', swatch: '#7a2f5c', tones: { petal: ['#3c1230', '#7a2f5c', '#b05c8c'], foliage: '#5a4380' } },
+  ],
+  daffodil: [
+    { id: 'yellow', name: 'Amarillo', swatch: '#ffe04e' },
+    { id: 'white', name: 'Blanco', swatch: '#fdfaf0', tones: { petal: ['#d3d0b4', '#fdfaf0', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'peach', name: 'Melocotón', swatch: '#ffbd8c', tones: { petal: ['#dc7f4c', '#ffbd8c', '#ffdcc0'], foliage: '#a88a5c' } },
+    { id: 'orange', name: 'Naranja', swatch: '#ffa52e', tones: { petal: ['#cc5f0c', '#ffa52e', '#ffc873'], foliage: '#a88a3c' } },
+  ],
 }
 
 export const plantColor = (species: SpeciesId, id?: string): PlantColor =>

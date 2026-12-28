@@ -5,7 +5,11 @@ import { withDetail } from '@/features/growth/plant3d/shapes'
 import { Builder, type Model } from './build'
 
 /** Las piezas de la lavanda ya son sencillas; las demás admiten más recorte. */
-const DETAIL: Record<SpeciesId, number> = { gazania: 0.42, cosmos: 0.46, tulip: 0.42, lavender: 0.42, clusia: 0.44, echeveria: 0.42 }
+const DETAIL: Record<SpeciesId, number> = {
+  gazania: 0.42, cosmos: 0.46, tulip: 0.42, lavender: 0.42, clusia: 0.44, echeveria: 0.42,
+  poppy: 0.42, sunflower: 0.42, cactus: 0.42, calla: 0.42, rose: 0.42, orchid: 0.42, strelitzia: 0.42, protea: 0.42,
+  hydrangea: 0.42, hibiscus: 0.42, anthurium: 0.42, daffodil: 0.42,
+}
 
 /** La planta florecida de Cultivo, sin peana y con mucho menos detalle. Al natural: la escala la pone el jardín. */
 export function plantModel(species: SpeciesId, color?: string): Model {
