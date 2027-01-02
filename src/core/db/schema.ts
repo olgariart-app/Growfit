@@ -327,7 +327,7 @@ export interface Session extends Example {
 /** Especies de cultivo. Se guardan en los datos: no se renombran. */
 export const SPECIES_IDS = [
   'gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria',
-  'poppy', 'sunflower', 'rose', 'orchid', 'strelitzia', 'protea', 'daffodil', 'calla', 'hibiscus',
+  'poppy', 'sunflower', 'rose', 'orchid', 'strelitzia', 'protea', 'daffodil', 'calla', 'hibiscus', 'hydrangea',
 ] as const
 export type SpeciesId = (typeof SPECIES_IDS)[number]
 

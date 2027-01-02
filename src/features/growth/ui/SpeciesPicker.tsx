@@ -1,9 +1,9 @@
 import { Check, LockSimple } from '@phosphor-icons/react'
-import { SPECIES_IDS, type SpeciesId } from '@/core/db/schema'
+import type { SpeciesId } from '@/core/db/schema'
 import { plural } from '@/core/lib/labels'
 import { cx } from '@/design'
 import { challengeFor } from '@/features/challenges/domain/challenges'
-import { byEffort, plantsToUnlock, species } from '../domain/species'
+import { byEffort, offeredSpecies, plantsToUnlock, species } from '../domain/species'
 import { plantImage } from '../images'
 import css from './SpeciesPicker.module.css'
 
@@ -17,7 +17,7 @@ interface SpeciesPickerProps {
 
 /** Las que faltan por desbloquear se ven como siluetas y dicen qué piden. */
 export function SpeciesPicker({ value, unlocks, available, onChange }: SpeciesPickerProps) {
-  const locked = SPECIES_IDS.filter((id) => !available.includes(id)).sort(byEffort)
+  const locked = offeredSpecies.filter((id) => !available.includes(id)).sort(byEffort)
   const missing = (id: SpeciesId) => {
     const plants = plantsToUnlock(id)
     return plants === null ? challengeFor(id)?.about.split('.')[0] : `Completa ${plural(plants - unlocks, 'planta', 'plantas')} más`
@@ -27,7 +27,7 @@ export function SpeciesPicker({ value, unlocks, available, onChange }: SpeciesPi
       <header>
         <h2>Elige tu planta</h2>
         <span>
-          {available.length} de {SPECIES_IDS.length} disponibles
+          {available.length} de {offeredSpecies.length} disponibles
         </span>
       </header>
       <ul className={css.grid} aria-label="Plantas disponibles">

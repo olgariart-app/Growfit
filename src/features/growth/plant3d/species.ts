@@ -1,4 +1,5 @@
-import { CatmullRomCurve3, Color, Vector3, type BufferGeometry } from 'three'
+import { CatmullRomCurve3, Color, Object3D, Vector3, type BufferGeometry } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { SpeciesId } from '@/core/db/schema'
 import { blade, dome, tube, turned, type BladeShape, type Tones } from './shapes'
 
@@ -590,7 +591,51 @@ function hibiscus(): Species {
   }
 }
 
+/** Bolas hechas de florecillas de cuatro pétalos, sobre hojas anchas. */
+function hydrangea(): Species {
+  const tones: Tones = { base: '#3c56b4', main: '#6f93ea', tip: '#b3caff' }
+  const ball = (radius: number, count: number) => {
+    const petal = blade({ ...tones, tipFrom: 0.5, length: 0.215, width: 0.22, thickness: 0.07, widest: 0.6, point: 0.42, bend: 0.25, edge: 0.5, detail: 0.34 })
+    const heart = dome(0.035, 0.9, { base: '#e9f0ff', main: '#f4f8ff', tip: '#ffffff' }, 0.3).translate(0, 0.045, 0)
+    const parts: BufferGeometry[] = [dome(radius * 0.9, 1, { base: '#34489a', main: '#4560bd', tip: '#4f6cca' }, 0.8)]
+    const node = new Object3D()
+    for (let i = 0; i < count; i++) {
+      // Reparto en espiral: las florecillas quedan a la misma distancia unas de otras.
+      const up = 1 - (1.86 * (i + 0.5)) / count
+      const around = i * 2.39996
+      const side = Math.sqrt(1 - up * up)
+      const out = new Vector3(Math.cos(around) * side, up, Math.sin(around) * side)
+      // Cada una sale un poco más o menos, como en una hortensia de verdad.
+      node.position.copy(out).multiplyScalar(radius * (0.95 + 0.05 * Math.sin(i * 5.3)))
+      node.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), out)
+      node.rotateY(i * 1.7)
+      node.updateMatrix()
+      for (let k = 0; k < 4; k++) parts.push(petal.clone().rotateY((TAU * k) / 4).applyMatrix4(node.matrix))
+      parts.push(heart.clone().applyMatrix4(node.matrix))
+    }
+    return mergeGeometries(parts).scale(1, 0.9, 1)
+  }
+  const big = ball(0.6, 36)
+  const wide = { ...DEEP, width: 0.74, thickness: 0.18, widest: 0.44, point: 0.78, crease: 0.75, stalk: 0.16, stalkRadius: 0.045, bend: -0.5 }
+  const make = (x: number, z: number, lean: number, tall: number, late: number, size: number, leaves: [at: number, yaw: number, length: number][]): Stalk => {
+    const curve = path([0, 0, 0], [lean * 0.15, tall * 0.35, 0], [lean * 0.55, tall * 0.72, 0], [lean, tall, 0.03])
+    return {
+      geometry: stem(curve, 0.066), curve, root: new Vector3(x, 0, z), from: 0.3 + late, to: 4,
+      pieces: leaves.map(([at, yaw, length], k): Piece => ({ geometry: leaf({ ...wide, length, width: length * 0.66 }), finish: 'leaf', at, yaw, pitch: 0.5, roll: Math.sign(yaw) * 0.55, closed: 1.45, from: 0.5 + late + k * 0.4, to: 2.6 + late + k * 0.35 })),
+      head: { tilt: 0.12 - lean * 0.2, yaw: x * 2, pieces: [{ geometry: big.clone().translate(0, 0.4, 0), finish: 'petal', at: 0, yaw: 0, pitch: 0, size, from: 2.7 + late * 0.3, to: 5 }] },
+    }
+  }
+  return {
+    id: 'hydrangea', name: 'Hortensia', height: 2, accent: ['#b3caff', '#ffe08a'],
+    stalks: [
+      make(0.04, -0.06, 0.06, 1.02, 0, 1, [[0.16, 1.35, 1.1], [0.28, -1.4, 1.05], [0.62, 0.25, 0.85], [0.7, 2.6, 0.8]]),
+      make(-0.24, 0.16, -0.42, 0.66, 0.4, 0.66, [[0.2, -1.5, 0.85], [0.5, -0.3, 0.68]]),
+      make(0.28, 0.18, 0.44, 0.52, 0.6, 0.58, [[0.2, 1.5, 0.82], [0.5, 0.45, 0.62]]),
+    ],
+  }
+}
+
 export const species: Record<SpeciesId, () => Species> = {
   gazania, cosmos, tulip, lavender, clusia, echeveria,
-  poppy, sunflower, rose, orchid, strelitzia, protea, daffodil, calla, hibiscus,
+  poppy, sunflower, rose, orchid, strelitzia, protea, daffodil, calla, hibiscus, hydrangea,
 }

@@ -98,3 +98,4 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - **Nombres de ejercicio:** los otros nombres por los que se busca van en `aliases`; el buscador ignora tildes y plurales.
 - **Especies bloqueadas:** se ordenan de más fácil a más difícil con `byEffort` (`growth/domain/species.ts`), en Cultivo y en la colección. Una especie nueva necesita su sitio en `BY_EFFORT`.
 - **Retos y flores:** ninguna flor se consigue contando sesiones. Un reto publicado no cambia de flor: se pasa a `retired` (`challenges/domain/challenges.ts`) y el nuevo lleva otro `id`, así nadie pierde lo que ya tenía.
+- **Especies retiradas:** una especie publicada no se borra. Pasa a `RETIRED` (`growth/domain/species.ts`): deja de ofrecerse, y quien la tuviera la conserva. Así se cambió la gazania por la hortensia.

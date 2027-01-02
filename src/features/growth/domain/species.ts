@@ -1,4 +1,4 @@
-import type { SpeciesId } from '@/core/db/schema'
+import { SPECIES_IDS, type SpeciesId } from '@/core/db/schema'
 import type { Stage } from './growth'
 
 export interface Species {
@@ -10,7 +10,7 @@ export interface Species {
 
 export const species: Record<SpeciesId, Species> = {
   gazania: { name: 'Gazania', about: 'Se abre con el sol', weeks: 3 },
-  cosmos: { name: 'Cosmos', about: 'Tallo fino y pétalos anchos', weeks: 4 },
+  cosmos: { name: 'Cosmos', about: 'Tallo fino y pétalos anchos', weeks: 2 },
   tulip: { name: 'Tulipán', about: 'Tres flores en forma de copa', weeks: 4 },
   lavender: { name: 'Lavanda', about: 'Espigas aromáticas', weeks: 5 },
   clusia: { name: 'Clusia', about: 'Hojas gruesas y lisas', weeks: 5 },
@@ -23,6 +23,7 @@ export const species: Record<SpeciesId, Species> = {
   protea: { name: 'Protea', about: 'Una corona de puntas suaves', weeks: 5 },
   calla: { name: 'Cala', about: 'Un solo pétalo en forma de embudo', weeks: 4 },
   hibiscus: { name: 'Hibisco', about: 'Flor grande y tropical', weeks: 4 },
+  hydrangea: { name: 'Hortensia', about: 'Bolas de florecillas pequeñas', weeks: 4 },
   daffodil: { name: 'Narciso', about: 'Una trompeta entre seis pétalos', weeks: 3 },
 }
 
@@ -35,11 +36,17 @@ export const stageNames: Record<Stage, string> = {
   bloom: 'Florecida',
 }
 
+/** Las que ya no se pueden plantar. Siguen existiendo para quien las tenga en Cultivo o en el jardín. */
+const RETIRED: SpeciesId[] = ['gazania']
+
+/** Las que se pueden conseguir. */
+export const offeredSpecies = SPECIES_IDS.filter((id) => !RETIRED.includes(id))
+
 /** Con cuántas se empieza, para que la primera ya sea una elección. */
 export const FIRST_SPECIES = 3
 
 /** Las que se consiguen en este orden, una por planta completada. Las demás las da un reto propio. */
-const BY_COMPLETING: SpeciesId[] = ['gazania', 'cosmos', 'tulip', 'lavender', 'clusia', 'echeveria']
+const BY_COMPLETING: SpeciesId[] = ['cosmos', 'hydrangea', 'tulip', 'lavender', 'clusia', 'echeveria']
 
 export const unlockedSpecies = (completed: number): SpeciesId[] => BY_COMPLETING.slice(0, FIRST_SPECIES + completed)
 
@@ -57,7 +64,7 @@ export const plantsToUnlock = (id: SpeciesId): number | null => {
  * las semanas que lleva lo que pide cada una entrenando unas tres veces por semana; una racha cuesta más que las mismas semanas sueltas.
  */
 const BY_EFFORT: SpeciesId[] = [
-  'gazania', 'cosmos', 'tulip', // Se tienen desde el principio.
+  'cosmos', 'hydrangea', 'tulip', // Se tienen desde el principio.
   'daffodil', 'poppy', 'sunflower', 'rose', 'lavender', 'hibiscus', 'calla', 'clusia', 'strelitzia', 'echeveria', 'protea', 'orchid',
 ]
 

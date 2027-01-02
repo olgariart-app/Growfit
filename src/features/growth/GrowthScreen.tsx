@@ -2,7 +2,7 @@ import { CaretRight, LockSimpleOpen } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { SPECIES_IDS, type Plant, type SpeciesId } from '@/core/db/schema'
+import type { Plant, SpeciesId } from '@/core/db/schema'
 import { formatDayInText, fromDayKey } from '@/core/lib/dates'
 import { plural } from '@/core/lib/labels'
 import { Button, ConfirmDialog, Screen, cx, toast } from '@/design'
@@ -50,7 +50,7 @@ function GoalPrompt({ weekStart, text }: { weekStart: Cultivation['weekStart']; 
 }
 
 function Choosing({ cultivation: { garden, unlocks, available, goal, weekStart } }: { cultivation: Cultivation }) {
-  const [chosen, setChosen] = useState<SpeciesId>(SPECIES_IDS[0])
+  const [chosen, setChosen] = useState<SpeciesId>(available[0] ?? 'cosmos')
   const [colorId, setColor] = useState(plantColors[chosen][0].id)
   const [confirming, setConfirming] = useState(false)
   const { name, about, weeks } = species[chosen]

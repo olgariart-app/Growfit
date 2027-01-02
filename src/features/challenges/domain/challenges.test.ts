@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { SPECIES_IDS, type Goal, type Session, type SessionExercise } from '@/core/db/schema'
+import type { Goal, Session, SessionExercise } from '@/core/db/schema'
 import { ITEM_IDS, STARTERS } from '@/features/garden/domain/catalog'
 import { PLOTS } from '@/features/garden/domain/placement'
-import { plantsToUnlock } from '@/features/growth/domain/species'
+import { offeredSpecies, plantsToUnlock } from '@/features/growth/domain/species'
 import { challengeStates, challenges, unlockedBy } from './challenges'
 import type { ChallengeData } from './facts'
 
@@ -75,7 +75,7 @@ describe('recompensas', () => {
     expect(new Set(challenges.map(({ id }) => id)).size).toBe(challenges.length)
   })
   it('cada especie se consigue completando plantas o con un único reto', () => {
-    expect([...unlockedBy(challenges).given].sort()).toEqual(SPECIES_IDS.filter((id) => plantsToUnlock(id) === null).sort())
+    expect([...unlockedBy(challenges).given].sort()).toEqual(offeredSpecies.filter((id) => plantsToUnlock(id) === null).sort())
   })
   it('sin retos hay una parcela y lo básico', () => expect(unlockedBy([])).toEqual({ items: STARTERS, plots: 1, species: 0, given: [] }))
   it('ninguna flor pide contar sesiones', () =>

@@ -126,6 +126,12 @@ export const plantColors: Record<SpeciesId, [PlantColor, ...PlantColor[]]> = {
     { id: 'white', name: 'Blanco', swatch: '#fbf5f2', tones: { petal: ['#d0486e', '#fbf5f2', '#ffffff'], foliage: '#a9cf9a' } },
     { id: 'coral', name: 'Coral', swatch: '#ff7a4a', tones: { petal: ['#a8261c', '#ff7a4a', '#ffab7e'], foliage: '#8a5230' } },
   ],
+  hydrangea: [
+    { id: 'blue', name: 'Azul', swatch: '#6f93ea' },
+    { id: 'pink', name: 'Rosa', swatch: '#f08cb4', tones: { petal: ['#b8447c', '#f08cb4', '#ffc9dc'], foliage: '#b08a92' } },
+    { id: 'white', name: 'Blanca', swatch: '#fbf8f2', tones: { petal: ['#b9c9a0', '#fbf8f2', '#ffffff'], foliage: '#a9cf9a' } },
+    { id: 'purple', name: 'Morada', swatch: '#9a6fd0', tones: { petal: ['#5b3596', '#9a6fd0', '#d0b2f5'], foliage: '#5a4380' } },
+  ],
 }
 
 export const plantColor = (species: SpeciesId, id?: string): PlantColor =>

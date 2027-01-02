@@ -90,7 +90,7 @@ describe('semillas', () => {
   })
 
   it('cada planta completada desbloquea una especie', () => {
-    expect(unlockedSpecies(0)).toEqual(['gazania', 'cosmos', 'tulip'])
+    expect(unlockedSpecies(0)).toEqual(['cosmos', 'hydrangea', 'tulip'])
     expect(unlockedSpecies(1)).toContain('lavender')
     expect(unlockedSpecies(9)).toHaveLength(6)
     expect(plantsToUnlock('tulip')).toBe(0)

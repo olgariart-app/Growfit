@@ -88,7 +88,7 @@ const STRONG = ['glutes', 'quads', 'hamstrings']
 
 /** Cuántos días hace que se plantó cada una. La última sigue creciendo. */
 const PLANTED = [
-  { id: 'gazania', ago: 150 },
+  { id: 'hydrangea', ago: 150 },
   { id: 'cosmos', ago: 90 },
   { id: 'lavender', ago: 17 },
 ] as const
