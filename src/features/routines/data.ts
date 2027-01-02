@@ -5,9 +5,11 @@ import { fromDayKey, toDayKey } from '@/core/lib/dates'
 import { newId } from '@/core/lib/id'
 import type { Plan } from './domain/calendar'
 
-const byCreation = (a: Routine, b: Routine) => a.createdAt.localeCompare(b.createdAt)
+/** Primero las que tienen sitio y después las nuevas, por fecha de creación. */
+export const byPlace = (a: Routine, b: Routine) =>
+  (a.order ?? Infinity) === (b.order ?? Infinity) ? a.createdAt.localeCompare(b.createdAt) : (a.order ?? Infinity) - (b.order ?? Infinity)
 
-export const useRoutines = () => useLiveQuery(async () => (await db.routines.toArray()).sort(byCreation), [])
+export const useRoutines = () => useLiveQuery(async () => (await db.routines.toArray()).sort(byPlace), [])
 /** `null` si no existe y `undefined` mientras se lee. */
 export const useRoutine = (id: string) => useLiveQuery(async () => (await db.routines.get(id)) ?? null, [id])
 
@@ -86,11 +88,18 @@ export async function duplicateRoutine(routine: Routine, database: GrowfitDataba
     createdAt: new Date().toISOString(),
     // La copia ya es de quien la hace.
     example: undefined,
+    order: undefined,
     exercises: routine.exercises.map((item) => ({ ...item, id: newId() })),
   }
   await database.routines.add(copy)
   return copy.id
 }
+
+/** Guarda el orden de Mis rutinas. */
+export const orderRoutines = (ids: string[], database: GrowfitDatabase = db) =>
+  database.transaction('rw', database.routines, () =>
+    Promise.all(ids.map((id, order) => database.routines.update(id, { order }))),
+  )
 
 export async function deleteRoutine(id: string, database: GrowfitDatabase = db) {
   await database.transaction('rw', database.routines, database.schedule, database.dayPlans, async () => {

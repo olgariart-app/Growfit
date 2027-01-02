@@ -1,4 +1,4 @@
-import { Check, Equals, Minus, Plus, PushPin, TrendDown, TrendUp } from '@phosphor-icons/react'
+import { ArrowFatLinesDown, Check, Equals, Minus, Plus, PushPin, TrendDown, TrendUp } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import type { Exercise, SessionExercise, SetRecord, TrainingProfile, WeightUnit } from '@/core/db/schema'
 import { daysAgo } from '@/core/lib/dates'
@@ -115,6 +115,18 @@ export function FocusEntry(props: FocusEntryProps) {
           {note}
         </p>
       )}
+      {entry.plan?.note && (
+        <p className={css.note}>
+          <PushPin size={18} weight="fill" aria-hidden="true" />
+          {entry.plan.note}
+        </p>
+      )}
+      {entry.plan?.dropSet && (
+        <p className={css.note}>
+          <ArrowFatLinesDown size={18} weight="fill" aria-hidden="true" />
+          Drop set: al acabar la última serie, baja el peso y sigue sin descansar.
+        </p>
+      )}
       <Advice {...props} />
 
       <div className={css.sets} role="group" aria-label="Series">
@@ -166,7 +178,7 @@ export function FocusEntry(props: FocusEntryProps) {
                   whole={column.whole}
                   onChange={(next) => onChangeSets((sets) => writeSet(sets, selected, column, next))}
                 />
-                {column.key === 'weightKg' && <span>{unit}</span>}
+                {column.key === 'weightKg' && <span>{unit}, toca para escribir</span>}
                 {column.key === 'reps' && (
                   <span>
                     {target
@@ -174,14 +186,17 @@ export function FocusEntry(props: FocusEntryProps) {
                       : 'hechas'}
                   </span>
                 )}
-                <div className={css.steps}>
-                  <button type="button" aria-label={`Bajar ${title.toLowerCase()}`} onClick={() => change(value - step)}>
-                    <Minus size={24} weight="bold" />
-                  </button>
-                  <button type="button" aria-label={`Subir ${title.toLowerCase()}`} onClick={() => change(value + step)}>
-                    <Plus size={24} weight="bold" />
-                  </button>
-                </div>
+                {/* El peso se escribe: tocar la cifra abre el teclado. */}
+                {column.key !== 'weightKg' && (
+                  <div className={css.steps}>
+                    <button type="button" aria-label={`Bajar ${title.toLowerCase()}`} onClick={() => change(value - step)}>
+                      <Minus size={24} weight="bold" />
+                    </button>
+                    <button type="button" aria-label={`Subir ${title.toLowerCase()}`} onClick={() => change(value + step)}>
+                      <Plus size={24} weight="bold" />
+                    </button>
+                  </div>
+                )}
               </div>
             )
           })}

@@ -19,6 +19,14 @@ interface Context {
   unit: WeightUnit
 }
 
+/** Se ha escrito un peso en la rutina después de la última vez que se hizo. */
+const setByHand = (item: RoutineExercise, history: PastExercise[]) =>
+  item.weightSetAt !== undefined && (!history[0] || item.weightSetAt > history[0].startedAt)
+
+/** El peso con el que toca ahora: el escrito a mano o, si no, el de la primera serie de la última vez. */
+export const currentWeight = (item: RoutineExercise, history: PastExercise[]) =>
+  (!setByHand(item, history) && history[0] && effectiveSets(history[0].exercise)[0]?.weightKg) || item.weightKg
+
 /**
  * Prepara las series de hoy con lo último que se hizo, para que baste con confirmarlas. El peso nunca cambia solo:
  * lo que convenga cambiar se recomienda aparte (`suggestWeight`).
@@ -27,14 +35,15 @@ export function planExercise(exercise: Exercise, item: RoutineExercise, context:
   const { history, unit } = context
   const last = history[0] ? effectiveSets(history[0].exercise) : []
   const weighted = exercise.measure === 'load' || exercise.measure === 'assisted'
+  const byHand = weighted && setByHand(item, history)
 
   const sets = Array.from({ length: item.sets }, (_, index): SetRecord => {
     const before = last[index] ?? last.at(-1)
-    const weightKg = !weighted ? 0 : (before?.weightKg ?? item.weightKg)
+    const weightKg = !weighted ? 0 : byHand ? item.weightKg : (before?.weightKg ?? item.weightKg)
     return {
       kind: 'normal',
       weightKg,
-      reps: item.seconds > 0 ? 0 : (before?.reps ?? item.repsMin),
+      reps: item.seconds > 0 ? 0 : byHand ? item.repsMin : (before?.reps ?? item.repsMin),
       ...(item.seconds > 0 && { seconds: before?.seconds ?? item.seconds }),
       ...(exercise.measure === 'cardio' && { meters: before?.meters ?? 0 }),
       done: false,
@@ -69,7 +78,11 @@ export function planExercise(exercise: Exercise, item: RoutineExercise, context:
       seconds: item.seconds,
       weightKg: item.weightKg,
       restSeconds: item.restSeconds,
+      ...(item.dropSet && { dropSet: true }),
+      ...(item.note && { note: item.note }),
     },
+    // Acaba de decidir el peso: no hace falta proponerle otro.
+    ...(byHand && history.length > 0 && { advice: 'ignored' as const }),
     sets: [...warmups, ...sets],
   }
 }

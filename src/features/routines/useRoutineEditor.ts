@@ -67,6 +67,17 @@ export function useRoutineEditor(saved: Routine, isNew = false) {
         return { ...before, weekdays: sorted(days.includes(weekday) ? days.filter((day) => day !== weekday) : [...days, weekday]) }
       }),
     dirty,
+    /** Guarda sin salir. Una rutina nueva se guarda entera al aceptarla. */
+    keep: async () => {
+      if (isNew || !dirty) return true
+      try {
+        await saveRoutine(saved.id, draft)
+        return true
+      } catch {
+        toast.error('No se han podido guardar los cambios.')
+        return false
+      }
+    },
     /** Se va sin preguntar: la rutina se ha eliminado. */
     leave: () => {
       leaving.current = true

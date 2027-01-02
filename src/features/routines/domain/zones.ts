@@ -24,6 +24,7 @@ const zoneOf: Record<MuscleGroup, Zone> = {
   triceps: 'arms',
   quads: 'legs',
   hamstrings: 'legs',
+  adductors: 'legs',
   calves: 'legs',
   glutes: 'glutes',
   core: 'core',

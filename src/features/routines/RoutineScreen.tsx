@@ -4,11 +4,14 @@ import { useLocation, useParams } from 'react-router'
 import type { Exercise, Routine, RoutineExercise } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { joinMuscles, plural } from '@/core/lib/labels'
-import { Button, IconButton, Screen, Tinted } from '@/design'
+import { Button, IconButton, Screen, Tinted, toast } from '@/design'
 import { ActivityScreen } from '@/features/activities/ActivityScreen'
 import { useExercises, type ExerciseMap } from '@/features/exercises/data'
 import { ExercisePicker } from '@/features/exercises/ui/ExercisePicker'
 import { newRoutine, useRoutine } from './data'
+import { useSessions } from '@/features/session/data'
+import { exerciseHistory } from '@/features/session/domain/history'
+import { currentWeight } from '@/features/session/domain/session'
 import { newRoutineExercise, routineMinutes, routineMuscles } from './domain/routine'
 import { LeaveDialog, SaveButton } from './ui/EditorActions'
 import { RoutineItems } from './ui/RoutineItems'
@@ -48,6 +51,7 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
   const exercises = useExercises()
   const training = useTraining()
   const unit = usePreferences()?.weightUnit
+  const sessions = useSessions()
   const [options, setOptions] = useState(false)
   const [picking, setPicking] = useState<'add' | 'swap' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -57,7 +61,7 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
   /** Si se desmarca por error y se vuelve a marcar, recupera sus series y su peso. */
   const removed = useRef(new Map<string, RoutineExercise>())
 
-  if (!exercises || !training || !unit) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
+  if (!exercises || !training || !unit || !sessions) return <Screen title="Rutina" back="/entrenamientos">{null}</Screen>
 
   const update = (next: (current: Pick<Routine, 'exercises'>) => Routine['exercises']) =>
     change((current) => ({ exercises: next(current) }))
@@ -65,6 +69,16 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
   const index = routine.exercises.findIndex((item) => item.id === openId)
   const open = routine.exercises[index]
   const swapping = exercises.map.get(routine.exercises.find((item) => item.id === swapId)?.exerciseId ?? '')
+
+  const weightOf = (item: RoutineExercise) => {
+    const measure = exercises.map.get(item.exerciseId)?.measure
+    return measure === 'load' || measure === 'assisted' ? currentWeight(item, exerciseHistory(sessions, item.exerciseId)) : 0
+  }
+  const keepItem = async () => {
+    if (!(await editor.keep())) return
+    setOpenId(null)
+    toast.success(editor.isNew ? 'Listo. Falta guardar la rutina' : 'Ejercicio guardado')
+  }
 
   const pick = (exercise: Exercise) => {
     const fresh = newRoutineExercise(exercise, training.objective, training.level)
@@ -117,6 +131,8 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
         <div className={css.stack}>
           <RoutineItems
             items={routine.exercises}
+            unit={unit}
+            weightOf={weightOf}
             exercises={exercises.map}
             onOpen={setOpenId}
             onReorder={(ids) =>
@@ -132,6 +148,7 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
           item={open}
           exercise={exercises.map.get(open?.exerciseId ?? '')}
           unit={unit}
+          weightKg={open ? weightOf(open) : 0}
           position={{ first: index === 0, last: index === routine.exercises.length - 1 }}
           onChange={(changes) =>
             update((current) => current.exercises.map((item) => (item.id === openId ? { ...item, ...changes } : item)))
@@ -146,6 +163,7 @@ function RoutineEditor({ routine: saved, isNew }: { routine: Routine; isNew?: bo
             update((current) => current.exercises.filter((item) => item.id !== openId))
             setOpenId(null)
           }}
+          onSave={() => void keepItem()}
           onClose={() => setOpenId(null)}
         />
         <ExercisePicker

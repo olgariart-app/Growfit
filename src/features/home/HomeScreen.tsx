@@ -17,6 +17,7 @@ import { setsText } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { ActivityCheck } from './ActivityCheck'
+import { HomeMessage } from './HomeMessage'
 import { StartOther } from './StartOther'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
@@ -72,6 +73,12 @@ export function HomeScreen() {
 
   return (
     <Screen eyebrow={formatLongDate(now)} title={title} subtitle={weekMessage(progress, isToday)}>
+      <HomeMessage
+        now={now}
+        trainsToday={isToday || asking}
+        trainedToday={sessions.some(({ day, finishedAt }) => finishedAt && day === toDayKey(now))}
+        paused={Boolean(progress.pause)}
+      />
       <ExamplesNotice />
       <WeekCards
         now={now}

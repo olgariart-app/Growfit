@@ -25,8 +25,11 @@ const plain = (text: string) =>
     .replace(/\p{M}/gu, '')
     .toLowerCase()
 
+/** «búlgaras» encuentra «búlgara», y «aductores», «aductor». */
+const singular = (word: string) => (word.length > 4 ? word.replace(/e?s$/, '') : word)
+
 export function filterExercises(exercises: Exercise[], filters: Filters): Exercise[] {
-  const words = plain(filters.text).split(/\s+/).filter(Boolean)
+  const words = plain(filters.text).split(/\s+/).filter(Boolean).map(singular)
   return exercises.filter(
     (exercise) =>
       (!filters.muscle || exercise.primaryMuscle === filters.muscle) &&
@@ -34,7 +37,7 @@ export function filterExercises(exercises: Exercise[], filters: Filters): Exerci
       (!filters.equipment || exercise.equipment === filters.equipment) &&
       (!filters.difficulty || exercise.difficulty === filters.difficulty) &&
       (!filters.level || LEVEL_ORDER[exercise.level] <= LEVEL_ORDER[filters.level]) &&
-      words.every((word) => plain(exercise.name).includes(word)),
+      words.every((word) => plain([exercise.name, ...(exercise.aliases ?? [])].join(' ')).includes(word)),
   )
 }
 

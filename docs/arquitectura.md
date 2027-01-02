@@ -57,7 +57,7 @@ Una funcionalidad puede tener `domain/` (reglas puras, con pruebas), `data/` (De
 
 ## Navegación
 
-La ventana de una rutina trabaja sobre un borrador (`routines/useRoutineEditor.ts`): nada se guarda hasta «Guardar cambios», y al salir con cambios pendientes se pregunta.
+La ventana de una rutina trabaja sobre un borrador (`routines/useRoutineEditor.ts`): nada se guarda hasta «Guardar cambios» o hasta «Guardar» en el panel de un ejercicio, que guarda la rutina entera sin salir. Al salir con cambios pendientes se pregunta.
 
 Las rutas usan `#` porque GitHub Pages no redirige rutas internas. Hay dos niveles: pestañas (Inicio, Entrenar, Cultivo, Progreso y Perfil, con fundido lateral) y pantallas que se abren encima (rutina, ejercicio, sesión, Jardín…; entran desde la derecha). Si el sistema ya ha animado el gesto de volver, la app no lo repite (`hasUAVisualTransition`).
 
@@ -91,3 +91,8 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - **Historial:** en la app instalada en el iPhone lo lleva el enrutador en memoria (`app/router.ts`), no el navegador. Así iOS no lanza su gesto de volver, que arrastraba la página entera y a veces dejaba la pantalla en negro. Si la app arrastra entradas de una versión anterior a la 0.21.1, volver a ellas no mueve nada y los bordes se protegen hasta que se cierra del todo. A cambio, `Screen` pone el suyo en el borde izquierdo de las pantallas con «Volver».
 - **Rutina nueva:** `/entrenamientos/rutina/nueva` trabaja con una rutina que solo está en memoria (vacía o la de una preparada, en el estado de la navegación). No se guarda hasta «Guardar rutina»; al volver atrás se avisa de que se descartará.
 - **Deslizar entre pestañas:** `app/TabPager.tsx`. Las cinco están montadas una al lado de otra en un desplazamiento horizontal nativo con `scroll-snap`, así que la página va pegada al dedo; la burbuja de la barra sigue la misma posición (`tabProgress`). Solo la elegida es interactiva (`inert` en las demás). La pestaña a la vista (`shownTab`) cambia al cruzar la mitad; la dirección se actualiza al encajar y con `replace`, para que el gesto de volver no recorra pestañas. Ningún antecesor del paginador puede llevar `filter`: iOS lo repintaría entero en cada paso. Dentro de una pestaña, `usePanel()` dice si se ve (`active`) y si ya puede preparar lo que cuesta (`near`): el 3D de Cultivo no se crea antes. Una zona nueva que se arrastre en horizontal necesita `touch-action: pan-y`; si se desplaza en horizontal, `overscroll-behavior-x: contain`.
+- **Peso escrito a mano:** `RoutineExercise.weightSetAt` guarda cuándo se escribió. Si es posterior a la última vez que se hizo el ejercicio, la siguiente sesión usa ese peso y no propone otro; después vuelve a mandar lo último que se hizo (`currentWeight` y `planExercise`).
+- **Observaciones y drop set:** viven en el ejercicio de la rutina (`note`, `dropSet`) y se copian en `SessionExercise.plan`. El drop set es un aviso: las series rebajadas no se cuentan aparte.
+- **Orden de Mis rutinas:** `Routine.order`, escrito al soltar una tarjeta (`routines/ui/useGridDrag.ts`). Hay que mantenerla pulsada para cogerla: así no compite con el desplazamiento ni con el paso entre pestañas. Las nuevas van al final.
+- **Mensaje de Inicio:** `home/domain/message.ts`. Cambia cada día y solo dice de la planta cosas que se cumplen.
+- **Nombres de ejercicio:** los otros nombres por los que se busca van en `aliases`; el buscador ignora tildes y plurales.

@@ -77,6 +77,7 @@ export const MUSCLE_GROUPS = [
   'glutes',
   'quads',
   'hamstrings',
+  'adductors',
   'calves',
   'back',
   'chest',
@@ -149,6 +150,8 @@ export interface Exercise {
   about: string
   steps: string[]
   mistakes: string[]
+  /** Otras formas de llamarlo, para el buscador. */
+  aliases?: string[]
   /** Número de posturas dibujadas. Los ejercicios propios no tienen imagen. */
   frames: 0 | 1 | 2
   custom?: boolean
@@ -169,9 +172,15 @@ export interface RoutineExercise {
   repsMax: number
   /** Objetivo de cada serie en los ejercicios por tiempo y en el cardio. */
   seconds: number
-  /** Peso de referencia. Siempre en kilos. */
+  /** Peso de partida o el escrito a mano. Siempre en kilos. */
   weightKg: number
+  /** Cuándo se escribió a mano: manda sobre lo que se levantó antes de ese momento. */
+  weightSetAt?: string
   restSeconds: number
+  /** Al acabar la última serie se baja el peso y se sigue sin descansar. */
+  dropSet?: boolean
+  /** Observaciones de este ejercicio en esta rutina. */
+  note?: string
   /** Por qué lo eligió el diseñador. */
   reason?: string
 }
@@ -221,6 +230,8 @@ export interface Routine extends Example {
   name: string
   exercises: RoutineExercise[]
   createdAt: string
+  /** Sitio en Mis rutinas. Sin él, va detrás, por fecha de creación. */
+  order?: number
   /** El elegido a mano. Sin él, el color sale de los músculos (`routineColors`). */
   tint?: Tint
   /** Natación, senderismo o un deporte: se planifica igual que una rutina, pero no lleva ejercicios. */
@@ -283,7 +294,7 @@ export interface SessionExercise {
   primaryMuscles: MuscleGroup[]
   secondaryMuscles: MuscleGroup[]
   /** Lo que pedía la rutina ese día. */
-  plan?: Pick<RoutineExercise, 'sets' | 'repsMin' | 'repsMax' | 'seconds' | 'weightKg' | 'restSeconds'>
+  plan?: Pick<RoutineExercise, 'sets' | 'repsMin' | 'repsMax' | 'seconds' | 'weightKg' | 'restSeconds' | 'dropSet' | 'note'>
   sets: SetRecord[]
   comment?: string
   /** Cuántas repeticiones más habría podido hacer en la última serie. 4 significa «4 o más». */

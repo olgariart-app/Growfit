@@ -71,7 +71,7 @@ export function setsByMuscle(sessions: Session[]): MuscleShare[] {
 export const weeklySets = (sessions: Session[], weeks: number): MuscleShare[] =>
   setsByMuscle(sessions).map(({ muscle, sets }) => ({ muscle, sets: sets / weeks }))
 
-const SMALL: MuscleGroup[] = ['calves', 'biceps', 'triceps', 'core']
+const SMALL: MuscleGroup[] = ['adductors', 'calves', 'biceps', 'triceps', 'core']
 
 /** Series semanales orientativas para ganar músculo con experiencia previa. El cardio no se mide en series. */
 export function weeklyReference(muscle: MuscleGroup): { min: number; max: number } | null {

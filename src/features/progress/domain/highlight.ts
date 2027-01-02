@@ -32,7 +32,7 @@ const isRise = (rise: number) => rise >= RISE.min && rise <= RISE.max
 const percent = (rise: number) => `${Math.round(rise * 100)} %`
 
 const areas: { muscles: MuscleGroup[]; name: string }[] = [
-  { muscles: ['quads', 'hamstrings', 'calves', 'glutes'], name: 'piernas y glúteos' },
+  { muscles: ['quads', 'hamstrings', 'adductors', 'calves', 'glutes'], name: 'piernas y glúteos' },
   { muscles: ['back'], name: 'espalda' },
   { muscles: ['chest', 'shoulders'], name: 'hombro y pecho' },
   { muscles: ['biceps', 'triceps'], name: 'brazos' },

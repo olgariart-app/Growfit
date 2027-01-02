@@ -5,57 +5,23 @@ import {
   PersonSimpleSwim,
   Plus,
   SlidersHorizontal,
-  Trash,
 } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { MUSCLE_GROUPS, type Exercise, type Routine, type TrainingProfile } from '@/core/db/schema'
+import { MUSCLE_GROUPS, type Routine } from '@/core/db/schema'
 import { usePreferences, useTraining } from '@/core/db/settings'
 import { useNow } from '@/core/lib/useNow'
 import { Button, Screen } from '@/design'
-import { planText } from '@/features/activities/domain/activities'
 import { useExercises } from '@/features/exercises/data'
 import { BodyShape } from '@/features/exercises/map/BodyShape'
 import { usePlan, useRoutines } from '@/features/routines/data'
-import { routineMinutes } from '@/features/routines/domain/routine'
 import { DeleteRoutineDialog } from '@/features/routines/ui/DeleteRoutineDialog'
-import { routineColors, routineZone, zoneNames, type RoutineColor } from '@/features/routines/domain/zones'
 import { PlanCalendar } from '@/features/routines/ui/PlanCalendar'
-import { routineStyle } from '@/features/routines/ui/routineColor'
-import { ZoneIcon } from '@/features/routines/ui/ZoneIcon'
+import { RoutineGrid } from '@/features/routines/ui/RoutineGrid'
 import css from '@/features/routines/ui/Routines.module.css'
 import { useSessions } from '@/features/session/data'
 
 const everyMuscle = Object.fromEntries(MUSCLE_GROUPS.map((muscle) => [muscle, 0.6]))
-
-interface RoutineCardProps {
-  routine: Routine
-  color: RoutineColor
-  exercises: Map<string, Exercise>
-  figure: TrainingProfile['bodyFigure']
-  onDelete: () => void
-}
-
-function RoutineCard({ routine, color, exercises, figure, onDelete }: RoutineCardProps) {
-  const { activity, exercises: items } = routine
-  const detail = activity
-    ? planText(activity)
-    : items.length === 0
-      ? 'Sin ejercicios'
-      : `${zoneNames[routineZone(items, exercises)]}, ${routineMinutes(items)}\u00a0min`
-  return (
-    <li className={css.square} style={routineStyle(color)}>
-      <Link to={`/entrenamientos/rutina/${routine.id}`}>
-        <ZoneIcon routine={routine} exercises={exercises} figure={figure} />
-        <strong>{routine.name}</strong>
-        <span>{detail}</span>
-      </Link>
-      <button type="button" aria-label={`Eliminar ${routine.name}`} onClick={onDelete}>
-        <Trash size={20} />
-      </button>
-    </li>
-  )
-}
 
 export function TrainingScreen() {
   const now = useNow()
@@ -69,7 +35,6 @@ export function TrainingScreen() {
   const addSection = useRef<HTMLElement>(null)
 
   if (!weekStart || !plan || !training || !sessions || !routines || !exercises) return <Screen title="Entrenar">{null}</Screen>
-  const colors = routineColors(routines, exercises.map)
 
   return (
     <Screen title="Entrenar" subtitle="Prepara tus rutinas y decide qué días tocan. Para empezar a entrenar, ve a Inicio.">
@@ -96,21 +61,10 @@ export function TrainingScreen() {
         <p className={css.small}>
           {routines.length === 0
             ? 'Aún no tienes ninguna. Más abajo puedes añadir la primera.'
-            : 'Toca una para editarla. Su color y sus días están dentro, en los tres puntos.'}
+            : 'Toca una para editarla. Mantenla pulsada y arrástrala para cambiar el orden.'}
         </p>
         {routines.length > 0 && (
-          <ul className={css.squares}>
-            {routines.map((routine) => (
-              <RoutineCard
-                key={routine.id}
-                routine={routine}
-                color={colors.get(routine.id) ?? { tint: null, shade: 0 }}
-                exercises={exercises.map}
-                figure={training.bodyFigure}
-                onDelete={() => setDeleting(routine)}
-              />
-            ))}
-          </ul>
+          <RoutineGrid routines={routines} exercises={exercises.map} figure={training.bodyFigure} onDelete={setDeleting} />
         )}
       </section>
 

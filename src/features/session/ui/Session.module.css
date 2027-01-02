@@ -205,8 +205,10 @@
   gap: var(--s3);
 }
 
+/* La del peso no lleva botones: la cifra queda centrada. */
 .bigCard {
   display: grid;
+  align-content: center;
   justify-items: center;
   gap: 2px;
   padding: 14px 14px 16px;

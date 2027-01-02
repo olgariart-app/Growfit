@@ -9,6 +9,7 @@ interface Traits {
   level?: Level
   measure?: Measure
   frames?: 1 | 2
+  aliases?: string[]
 }
 
 /** El identificador coincide con el nombre del dibujo en public/exercises. */
@@ -30,6 +31,7 @@ export const define = (
   level: traits.level ?? 'beginner',
   measure: traits.measure ?? 'load',
   frames: traits.frames ?? 2,
+  ...(traits.aliases && { aliases: traits.aliases }),
   about,
   steps,
   mistakes,

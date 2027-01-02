@@ -6,6 +6,7 @@ export const effectiveSets = (exercise: Pick<SessionExercise, 'sets'>): SetRecor
 
 export interface PastExercise {
   day: string
+  startedAt: string
   exercise: SessionExercise
 }
 
@@ -20,6 +21,6 @@ export function exerciseHistory(sessions: Session[], exerciseId: string, before?
     .flatMap((session) =>
       session.exercises
         .filter((exercise) => exercise.exerciseId === exerciseId && effectiveSets(exercise).length > 0)
-        .map((exercise) => ({ day: session.day, exercise })),
+        .map((exercise) => ({ day: session.day, startedAt: session.startedAt, exercise })),
     )
 }

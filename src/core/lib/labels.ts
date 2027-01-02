@@ -1,6 +1,7 @@
 import type {
   Difficulty,
   Equipment,
+  Exercise,
   ExerciseRole,
   Level,
   MuscleGroup,
@@ -31,6 +32,7 @@ export const muscleNames: Record<MuscleGroup, string> = {
   glutes: 'Glúteos',
   quads: 'Cuádriceps',
   hamstrings: 'Femoral',
+  adductors: 'Aductores',
   calves: 'Gemelos',
   back: 'Espalda',
   chest: 'Pecho',
@@ -60,6 +62,12 @@ export const roleNames: Record<ExerciseRole, string> = {
   isolation: 'Aislamiento',
   accessory: 'Complementario',
   cardio: 'Cardio',
+}
+
+/** Mueve más de una articulación o solo una. */
+export const mechanicName = ({ role, secondaryMuscles }: Pick<Exercise, 'role' | 'secondaryMuscles'>) => {
+  if (role === 'cardio') return 'Cardio'
+  return role === 'main' || (role === 'accessory' && secondaryMuscles.length > 0) ? 'Compuesto' : 'Aislado'
 }
 
 export const themeNames: Record<ThemePreference, string> = {

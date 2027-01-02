@@ -1,21 +1,23 @@
 import { DotsSixVertical } from '@phosphor-icons/react'
 import { Reorder, useDragControls } from 'motion/react'
 import { useEffect, useState } from 'react'
-import type { RoutineExercise } from '@/core/db/schema'
-import { formatClock } from '@/core/lib/dates'
+import type { RoutineExercise, WeightUnit } from '@/core/db/schema'
+import { mechanicName, muscleNames } from '@/core/lib/labels'
+import { formatWeight } from '@/core/lib/units'
 import type { ExerciseMap } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
-import { setsText } from '../domain/routine'
 import css from './Routines.module.css'
 
 interface RowProps {
   item: RoutineExercise
+  unit: WeightUnit
+  weightKg: number
   exercises: ExerciseMap
   onOpen: () => void
   onDrop: () => void
 }
 
-function Row({ item, exercises, onOpen, onDrop }: RowProps) {
+function Row({ item, unit, weightKg, exercises, onOpen, onDrop }: RowProps) {
   const controls = useDragControls()
   const exercise = exercises.get(item.exerciseId)
   return (
@@ -31,10 +33,16 @@ function Row({ item, exercises, onOpen, onDrop }: RowProps) {
         <ExerciseThumb exercise={exercise} />
         <span className={css.itemText}>
           <strong>{exercise?.name ?? 'Ejercicio borrado'}</strong>
-          <span>
-            {setsText(item)}
-            {item.restSeconds > 0 && `, descanso ${formatClock(item.restSeconds)}`}
-          </span>
+          {exercise && (
+            <span>
+              {weightKg > 0 && <b>{formatWeight(weightKg, unit)}</b>}
+              <span>
+                {mechanicName(exercise)}
+                {exercise.role !== 'cardio' && `, ${muscleNames[exercise.primaryMuscle].toLowerCase()}`}
+              </span>
+              {item.dropSet && <i>Drop set</i>}
+            </span>
+          )}
         </span>
       </button>
       {/* Con teclado se reordena desde el panel del ejercicio, con «Subir» y «Bajar». */}
@@ -47,12 +55,15 @@ function Row({ item, exercises, onOpen, onDrop }: RowProps) {
 
 interface RoutineItemsProps {
   items: RoutineExercise[]
+  unit: WeightUnit
+  /** Peso actual de cada uno. */
+  weightOf: (item: RoutineExercise) => number
   exercises: ExerciseMap
   onOpen: (id: string) => void
   onReorder: (ids: string[]) => void
 }
 
-export function RoutineItems({ items, exercises, onOpen, onReorder }: RoutineItemsProps) {
+export function RoutineItems({ items, unit, weightOf, exercises, onOpen, onReorder }: RoutineItemsProps) {
   // Mientras se arrastra manda el orden local; al soltar se guarda.
   const [order, setOrder] = useState(items)
   useEffect(() => setOrder(items), [items])
@@ -63,6 +74,8 @@ export function RoutineItems({ items, exercises, onOpen, onReorder }: RoutineIte
         <Row
           key={item.id}
           item={item}
+          unit={unit}
+          weightKg={weightOf(item)}
           exercises={exercises}
           onOpen={() => onOpen(item.id)}
           onDrop={() => onReorder(order.map(({ id }) => id))}

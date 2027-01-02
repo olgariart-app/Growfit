@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Routine, Session, SessionExercise } from '@/core/db/schema'
-import { CATALOG } from '@/features/exercises/domain/library'
+import { byPlace } from '@/features/routines/data'
+import { CATALOG, filterExercises } from '@/features/exercises/domain/library'
 import { newRoutineExercise } from '@/features/routines/domain/routine'
 import { exerciseHistory, type PastExercise } from './history'
-import { buildPastSession, buildSession, finishTime, previousOfRoutine, sessionMinutes, sessionRecords, sessionVolume } from './session'
+import { buildPastSession, buildSession, currentWeight, finishTime, previousOfRoutine, sessionMinutes, sessionRecords, sessionVolume } from './session'
 import { applySuggestion, suggestWeight, targetReps } from './suggest'
 
 const exercises = new Map(CATALOG.map((exercise) => [exercise.id, exercise]))
@@ -19,7 +20,7 @@ const entry = (kg: number, reps: number[], extra: Partial<SessionExercise> = {})
   sets: reps.map((count) => ({ kind: 'normal', weightKg: kg, reps: count, done: true })),
   ...extra,
 })
-const past = (...entries: SessionExercise[]): PastExercise[] => entries.map((exercise) => ({ day: '2026-12-01', exercise }))
+const past = (...entries: SessionExercise[]): PastExercise[] => entries.map((exercise) => ({ day: '2026-12-01', startedAt: '2026-12-01T10:00:00.000Z', exercise }))
 const suggest = (...entries: SessionExercise[]) => suggestWeight(past(...entries), range, 'barbell', 'kg')
 
 describe('sugerencia de peso', () => {
@@ -95,6 +96,14 @@ describe('sesión', () => {
 
   it('prepara lo mismo que la última vez aunque toque subir: el peso no cambia solo', () =>
     expect(values(today)).toEqual([['warmup', 20, 8], ...Array.from({ length: 3 }, () => ['normal', 40, 12])]))
+  it('un peso escrito en la rutina manda en la siguiente sesión, y después vuelve a mandar lo hecho', () => {
+    const at = (weightSetAt: string) => ({ ...routine.exercises[0]!, warmupSets: 0, weightKg: 47.5, weightSetAt })
+    const plan = (weightSetAt: string) => buildSession({ ...routine, exercises: [at(weightSetAt)] }, exercises, [before], 'kg', now).exercises[0]!
+    const history = exerciseHistory([before], 'bench-press')
+    expect(values(plan('2026-12-08T09:00:00.000Z'))).toEqual(Array.from({ length: 3 }, () => ['normal', 47.5, routine.exercises[0]!.repsMin]))
+    expect(values(plan('2026-12-06T09:00:00.000Z'))[0]).toEqual(['normal', 40, 12])
+    expect([currentWeight(at('2026-12-08'), history), currentWeight(at('2026-12-06'), history)]).toEqual([47.5, 40])
+  })
   it('al aceptar cambian el peso y las repeticiones de lo que falta, y no lo ya hecho', () => {
     const suggestion = suggestWeight(exerciseHistory([before], 'bench-press'), today.plan!, 'barbell', 'kg')!
     const started = { ...today, sets: today.sets.map((set, index) => (index < 2 ? { ...set, done: true } : set)) }
@@ -136,5 +145,17 @@ describe('entreno apuntado después', () => {
   it('no pasa por delante de sesiones más recientes', () => {
     const history = exerciseHistory([before, draft, after], 'bench-press').map(({ day }) => day)
     expect(history).toEqual(['2026-12-12', '2026-12-08', '2026-12-01'])
+  })
+})
+
+describe('lista de ejercicios y orden de rutinas', () => {
+  const search = (text: string) => filterExercises(CATALOG, { text } as Parameters<typeof filterExercises>[1]).map(({ id }) => id)
+  it('encuentra las búlgaras y el cerrar aductores con cualquiera de sus nombres', () => {
+    for (const text of ['búlgaras', 'bulgara', 'sentadilla búlgara']) expect(search(text)).toContain('bulgarian-split-squat')
+    for (const text of ['cerrar aductores', 'aductor', 'aducción']) expect(search(text)).toContain('hip-adduction-machine')
+  })
+  it('las rutinas sin sitio van al final, por fecha', () => {
+    const at = (id: string, createdAt: string, order?: number): Routine => ({ id, name: id, createdAt, exercises: [], ...(order !== undefined && { order }) })
+    expect([at('nueva', '3'), at('b', '1', 1), at('otra', '2'), at('a', '2', 0)].sort(byPlace).map(({ id }) => id)).toEqual(['a', 'b', 'otra', 'nueva'])
   })
 })

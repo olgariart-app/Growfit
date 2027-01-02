@@ -85,7 +85,7 @@ describe('evolución', () => {
   })
 
   it('la mejor marca es la primera vez que se logró, y en la asistida la ayuda más baja', () => {
-    const past = (day: string, kg: number, measure: Measure = 'load') => ({ day, exercise: entry([set(kg, 8)], measure) })
+    const past = (day: string, kg: number, measure: Measure = 'load') => ({ day, startedAt: `${day}T10:00:00.000Z`, exercise: entry([set(kg, 8)], measure) })
     expect(bestPoint([past('2026-12-20', 45), past('2026-12-10', 45), past('2026-12-01', 40)], 'weight')?.day).toBe('2026-12-10')
     expect(bestPoint([past('2026-12-10', 20, 'assisted'), past('2026-12-01', 15, 'assisted')], 'weight')?.day).toBe('2026-12-01')
     expect(bestPoint([], 'weight')).toBeNull()
