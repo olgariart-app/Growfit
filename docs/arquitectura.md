@@ -94,5 +94,5 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - **Peso escrito a mano:** `RoutineExercise.weightSetAt` guarda cuándo se escribió. Si es posterior a la última vez que se hizo el ejercicio, la siguiente sesión usa ese peso y no propone otro; después vuelve a mandar lo último que se hizo (`currentWeight` y `planExercise`).
 - **Observaciones y drop set:** viven en el ejercicio de la rutina (`note`, `dropSet`) y se copian en `SessionExercise.plan`. El drop set es un aviso: las series rebajadas no se cuentan aparte.
 - **Orden de Mis rutinas:** `Routine.order`, escrito al soltar una tarjeta (`routines/ui/useGridDrag.ts`). Hay que mantenerla pulsada para cogerla: así no compite con el desplazamiento ni con el paso entre pestañas. Las nuevas van al final.
-- **Mensaje de Inicio:** `home/domain/message.ts`. Cambia cada día y solo dice de la planta cosas que se cumplen.
+- **Cabecera de Inicio:** `home/domain/message.ts`. La frase cambia cada día; la planta de ahora va a la derecha del nombre, con un estado que siempre es cierto, y sin planta no se muestra nada.
 - **Nombres de ejercicio:** los otros nombres por los que se busca van en `aliases`; el buscador ignora tildes y plurales.

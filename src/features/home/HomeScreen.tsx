@@ -17,7 +17,8 @@ import { setsText } from '@/features/routines/domain/routine'
 import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { ActivityCheck } from './ActivityCheck'
-import { HomeMessage } from './HomeMessage'
+import { cheer } from './domain/message'
+import { HomePlant } from './HomePlant'
 import { StartOther } from './StartOther'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
@@ -66,19 +67,28 @@ export function HomeScreen() {
   const isToday = next !== null && key === toDayKey(now)
   const day = key === toDayKey(addDays(now, 1)) ? 'mañana' : `el ${(weekdayNames[date.getDay()] ?? '').toLowerCase()}`
   const progress = weekProgress(now, weekStart, { sessions, goals, pauses })
+  const moment = {
+    trainsToday: isToday || asking,
+    trainedToday: sessions.some(({ day, finishedAt }) => finishedAt && day === toDayKey(now)),
+    paused: Boolean(progress.pause),
+  }
   const latest = sessions
     .filter(({ finishedAt }) => finishedAt)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
     .slice(0, LATEST)
 
   return (
-    <Screen eyebrow={formatLongDate(now)} title={title} subtitle={weekMessage(progress, isToday)}>
-      <HomeMessage
-        now={now}
-        trainsToday={isToday || asking}
-        trainedToday={sessions.some(({ day, finishedAt }) => finishedAt && day === toDayKey(now))}
-        paused={Boolean(progress.pause)}
-      />
+    <Screen
+      eyebrow={formatLongDate(now)}
+      title={title}
+      subtitle={
+        <>
+          <span className={css.cheer}>{cheer(now, moment)}</span>
+          {weekMessage(progress, isToday)}
+        </>
+      }
+      action={<HomePlant moment={moment} />}
+    >
       <ExamplesNotice />
       <WeekCards
         now={now}

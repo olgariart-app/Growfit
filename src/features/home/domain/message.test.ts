@@ -1,24 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { homeMessage } from './message'
+import { cheer, plantState } from './message'
 
-const now = new Date(2027, 0, 4, 10)
-const plant = { name: 'lavanda', finished: false }
-const base = { now, trainsToday: true, trainedToday: false, paused: false, weekDone: false, hasGoal: true, plant }
+const today = { trainsToday: true, trainedToday: false, paused: false }
+const growing = { finished: false, weekDone: false, hasGoal: true }
 
-describe('mensaje de Inicio', () => {
-  it('nombra la planta según el momento', () => {
-    expect(homeMessage(base).text).toBe('Tu lavanda crecerá con la sesión de hoy.')
-    expect(homeMessage({ ...base, trainsToday: false, trainedToday: true }).text).toBe('Tu lavanda ha crecido con tu sesión de hoy.')
-    expect(homeMessage({ ...base, weekDone: true, trainedToday: true }).text).toContain('ya ha crecido todo lo que podía')
-    expect(homeMessage({ ...base, plant: { name: 'rosa', finished: true } }).text).toContain('Tu rosa ha florecido')
-    expect(homeMessage({ ...base, plant: null }).text).toContain('Elige una planta')
+describe('saludo de Inicio', () => {
+  it('dice cómo va la planta sin prometer lo que no pasará', () => {
+    expect(plantState(growing, today)).toBe('Hoy crece')
+    expect(plantState(growing, { ...today, trainedToday: true })).toBe('Ha crecido hoy')
+    expect(plantState({ ...growing, weekDone: true }, today)).toBe('Semana completa')
+    expect(plantState({ ...growing, hasGoal: false }, today)).toBe('Te espera')
+    expect(plantState({ ...growing, finished: true }, today)).toBe('Ha florecido')
   })
 
-  it('no promete crecer sin objetivo semanal', () =>
-    expect(homeMessage({ ...base, hasGoal: false }).text).toBe('Tu lavanda te espera en Cultivo.'))
-
-  it('es el mismo todo el día y cambia al siguiente', () => {
-    expect(homeMessage({ ...base, now: new Date(2027, 0, 4, 23) }).title).toBe(homeMessage(base).title)
-    expect(homeMessage({ ...base, now: new Date(2027, 0, 5, 1) }).title).not.toBe(homeMessage(base).title)
+  it('la frase es la misma todo el día y cambia al siguiente', () => {
+    const at = (day: number, hour: number) => cheer(new Date(2027, 0, day, hour), today)
+    expect(at(4, 23)).toBe(at(4, 10))
+    expect(at(5, 1)).not.toBe(at(4, 10))
   })
 })

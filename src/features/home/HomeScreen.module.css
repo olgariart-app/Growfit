@@ -1,3 +1,38 @@
+/* Cabecera */
+.cheer {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.plant {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: center;
+  width: 104px;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  text-align: center;
+  transition: transform var(--t-base) var(--ease-out);
+}
+
+.plant:active {
+  transform: scale(0.96);
+}
+
+.plant img {
+  width: 88px;
+  height: auto;
+}
+
+.plant strong {
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
+}
+
 /* Semana */
 .week {
   display: grid;

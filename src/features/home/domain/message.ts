@@ -1,16 +1,18 @@
 interface Moment {
-  now: Date
   /** Hoy toca entrenar y aún no se ha hecho. */
   trainsToday: boolean
   trainedToday: boolean
   /** La semana está en pausa. */
   paused: boolean
+}
+
+interface Growing {
+  /** Ya ha florecido. */
+  finished: boolean
   /** Objetivo semanal cumplido: la planta ya no crece hasta la próxima. */
   weekDone: boolean
   /** Sin objetivo semanal, la planta no crece. */
   hasGoal: boolean
-  /** La que está en Cultivo, con el nombre en minúscula. */
-  plant: { name: string; finished: boolean } | null
 }
 
 const AHEAD = [
@@ -37,21 +39,16 @@ const ofDay = (texts: string[], now: Date) => {
   return texts[day % texts.length]!
 }
 
-function plantText({ plant, paused, hasGoal, weekDone, trainedToday, trainsToday }: Moment): string {
-  if (!plant) return 'Elige una planta en Cultivo y crecerá contigo.'
-  const yours = `Tu ${plant.name}`
-  if (plant.finished) return `${yours} ha florecido gracias a tu constancia.`
-  if (!hasGoal) return `${yours} te espera en Cultivo.`
-  if (paused) return `${yours} te espera sin prisa.`
-  if (weekDone) return `${yours} ya ha crecido todo lo que podía esta semana.`
-  if (trainedToday) return `${yours} ha crecido con tu sesión de hoy.`
-  if (trainsToday) return `${yours} crecerá con la sesión de hoy.`
-  return `${yours} sigue creciendo contigo.`
-}
+/** Frase de ánimo de Inicio. Nunca reprocha nada. */
+export const cheer = (now: Date, { paused, trainedToday, trainsToday }: Moment) =>
+  ofDay(trainedToday ? DONE : trainsToday && !paused ? AHEAD : REST, now)
 
-/** El saludo de Inicio: una frase de ánimo y cómo va la planta. Nunca reprocha nada. */
-export function homeMessage(moment: Moment): { title: string; text: string } {
-  const { now, paused, trainedToday, trainsToday } = moment
-  const texts = trainedToday ? DONE : trainsToday && !paused ? AHEAD : REST
-  return { title: ofDay(texts, now), text: plantText(moment) }
+/** Cómo va la planta, en dos o tres palabras: va debajo de su dibujo. */
+export function plantState({ finished, weekDone, hasGoal }: Growing, { paused, trainedToday, trainsToday }: Moment): string {
+  if (finished) return 'Ha florecido'
+  if (!hasGoal) return 'Te espera'
+  if (paused) return 'En pausa'
+  if (weekDone) return 'Semana completa'
+  if (trainedToday) return 'Ha crecido hoy'
+  return trainsToday ? 'Hoy crece' : 'Creciendo'
 }
