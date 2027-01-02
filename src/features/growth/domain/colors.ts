@@ -130,3 +130,22 @@ export const plantColors: Record<SpeciesId, [PlantColor, ...PlantColor[]]> = {
 
 export const plantColor = (species: SpeciesId, id?: string): PlantColor =>
   plantColors[species].find((color) => color.id === id) ?? plantColors[species][0]
+
+/** Por debajo de este croma, la flor es blanca y no da tono. */
+const WHITE = 0.03
+const LEAF_HUE = 140
+
+/** El tono de la flor, en oklch, para teñir un fondo. Una flor blanca lo toma de las hojas, y así resalta. */
+export function petalHue(species: SpeciesId, id?: string): number {
+  const hex = /#([\da-f]{6})/.exec(plantColor(species, id).swatch)![1]!
+  const [r, g, b] = [0, 2, 4].map((at) => {
+    const value = parseInt(hex.slice(at, at + 2), 16) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+  const y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  return Math.hypot(x, y) < WHITE ? LEAF_HUE : Math.round((Math.atan2(y, x) * 180) / Math.PI + 360) % 360
+}

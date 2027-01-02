@@ -6,15 +6,6 @@ interface Moment {
   paused: boolean
 }
 
-interface Growing {
-  /** Ya ha florecido. */
-  finished: boolean
-  /** Objetivo semanal cumplido: la planta ya no crece hasta la próxima. */
-  weekDone: boolean
-  /** Sin objetivo semanal, la planta no crece. */
-  hasGoal: boolean
-}
-
 const AHEAD = [
   'Hoy es un buen día para moverte',
   'Cada sesión cuenta, también las cortas',
@@ -42,13 +33,3 @@ const ofDay = (texts: string[], now: Date) => {
 /** Frase de ánimo de Inicio. Nunca reprocha nada. */
 export const cheer = (now: Date, { paused, trainedToday, trainsToday }: Moment) =>
   ofDay(trainedToday ? DONE : trainsToday && !paused ? AHEAD : REST, now)
-
-/** Cómo va la planta, en dos o tres palabras: va debajo de su dibujo. */
-export function plantState({ finished, weekDone, hasGoal }: Growing, { paused, trainedToday, trainsToday }: Moment): string {
-  if (finished) return 'Ha florecido'
-  if (!hasGoal) return 'Te espera'
-  if (paused) return 'En pausa'
-  if (weekDone) return 'Semana completa'
-  if (trainedToday) return 'Ha crecido hoy'
-  return trainsToday ? 'Hoy crece' : 'Creciendo'
-}

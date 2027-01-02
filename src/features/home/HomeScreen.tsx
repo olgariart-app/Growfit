@@ -10,6 +10,7 @@ import { useExercises } from '@/features/exercises/data'
 import { ExerciseThumb } from '@/features/exercises/ui/ExerciseArt'
 import { useGoals, usePauses } from '@/features/goals/data'
 import { weekProgress, type WeekProgress } from '@/features/goals/domain/goals'
+import { useCultivation } from '@/features/growth/data'
 import { usePlan, useRoutines } from '@/features/routines/data'
 import { pendingActivities } from '@/features/activities/domain/pending'
 import { nextWorkout, routineOn } from '@/features/routines/domain/calendar'
@@ -18,7 +19,7 @@ import { useSessions } from '@/features/session/data'
 import { SessionRows } from '@/features/session/ui/SessionRows'
 import { ActivityCheck } from './ActivityCheck'
 import { cheer } from './domain/message'
-import { HomePlant } from './HomePlant'
+import { PlantHeader } from './PlantHeader'
 import { StartOther } from './StartOther'
 import { TodayCard } from './TodayCard'
 import { WeekCards } from './WeekCards'
@@ -47,9 +48,10 @@ export function HomeScreen() {
   const exercises = useExercises()
   const goals = useGoals()
   const pauses = usePauses()
+  const cultivation = useCultivation()
 
   const title = name ? `Hola, ${name}` : greeting(now)
-  if (!preferences || !sessions || !plan || !routines || !exercises || !goals || !pauses) {
+  if (!preferences || !sessions || !plan || !routines || !exercises || !goals || !pauses || !cultivation) {
     return (
       <Screen eyebrow={formatLongDate(now)} title={title}>
         {null}
@@ -67,11 +69,13 @@ export function HomeScreen() {
   const isToday = next !== null && key === toDayKey(now)
   const day = key === toDayKey(addDays(now, 1)) ? 'mañana' : `el ${(weekdayNames[date.getDay()] ?? '').toLowerCase()}`
   const progress = weekProgress(now, weekStart, { sessions, goals, pauses })
-  const moment = {
+  const plant = cultivation.current?.plant
+  const phrase = cheer(now, {
     trainsToday: isToday || asking,
     trainedToday: sessions.some(({ day, finishedAt }) => finishedAt && day === toDayKey(now)),
     paused: Boolean(progress.pause),
-  }
+  })
+  const week = weekMessage(progress, isToday)
   const latest = sessions
     .filter(({ finishedAt }) => finishedAt)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
@@ -83,11 +87,11 @@ export function HomeScreen() {
       title={title}
       subtitle={
         <>
-          <span className={css.cheer}>{cheer(now, moment)}</span>
-          {weekMessage(progress, isToday)}
+          <span className={css.cheer}>{phrase}</span>
+          {week}
         </>
       }
-      action={<HomePlant moment={moment} />}
+      header={plant && <PlantHeader plant={plant} date={formatLongDate(now)} title={title} cheer={phrase} week={week} />}
     >
       <ExamplesNotice />
       <WeekCards
