@@ -97,3 +97,4 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - **Cabecera de Inicio:** con una planta en Cultivo, el saludo va en una tarjeta teñida con el tono de su flor (`petalHue`, calculado de la muestra de `plantColors`, así que una flor nueva no necesita nada más). Sin planta, es la cabecera normal. La frase (`home/domain/message.ts`) cambia cada día.
 - **Nombres de ejercicio:** los otros nombres por los que se busca van en `aliases`; el buscador ignora tildes y plurales.
 - **Especies bloqueadas:** se ordenan de más fácil a más difícil con `byEffort` (`growth/domain/species.ts`), en Cultivo y en la colección. Una especie nueva necesita su sitio en `BY_EFFORT`.
+- **Retos y flores:** ninguna flor se consigue contando sesiones. Un reto publicado no cambia de flor: se pasa a `retired` (`challenges/domain/challenges.ts`) y el nuevo lleva otro `id`, así nadie pierde lo que ya tenía.

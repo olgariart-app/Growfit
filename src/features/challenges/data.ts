@@ -33,7 +33,7 @@ export async function settleChallenges(now = new Date(), database: GrowfitDataba
   if (fresh.length === 0) return
   // Lo conseguido gracias a los datos de ejemplo se irá con ellos.
   const real = { ...data, sessions: own(data.sessions), goals: own(data.goals), pauses: own(data.pauses), plants: own(data.plants) }
-  const earned = challengeStates(real, saved, now).filter(isNew)
+  const earned = challengeStates(real, own(saved), now).filter(isNew)
   await database.challenges.bulkPut(
     fresh.map(({ done }): ChallengeDone => earned.find((state) => state.done?.id === done!.id)?.done ?? { ...done!, example: true }),
   )
@@ -43,10 +43,10 @@ export async function settleChallenges(now = new Date(), database: GrowfitDataba
 export function useChallenges(): ChallengeState[] | undefined {
   const now = useNow()
   const result = useLiveQuery(async () => {
-    const [states, saved] = await Promise.all([readChallenges(now), db.challenges.count()])
+    const [states, saved] = await Promise.all([readChallenges(now), db.challenges.toCollection().primaryKeys()])
     return { states, saved }
   }, [now])
-  const unsettled = result !== undefined && result.states.filter(({ done }) => done).length > result.saved
+  const unsettled = result !== undefined && result.states.some(({ done }) => done && !result.saved.includes(done.id))
   useEffect(() => {
     if (unsettled) void settleChallenges()
   }, [unsettled])

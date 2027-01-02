@@ -53,12 +53,12 @@ export const plantsToUnlock = (id: SpeciesId): number | null => {
 }
 
 /**
- * De la más fácil de conseguir a la más difícil, según las semanas que lleva lo que pide cada una entrenando unas tres
- * veces por semana. Una racha cuesta más que las mismas semanas sueltas.
+ * De la más fácil de conseguir a la más difícil: primero las flores más típicas y al final las exóticas y delicadas. Sale de
+ * las semanas que lleva lo que pide cada una entrenando unas tres veces por semana; una racha cuesta más que las mismas semanas sueltas.
  */
 const BY_EFFORT: SpeciesId[] = [
   'gazania', 'cosmos', 'tulip', // Se tienen desde el principio.
-  'poppy', 'daffodil', 'calla', 'lavender', 'rose', 'sunflower', 'strelitzia', 'clusia', 'protea', 'hibiscus', 'echeveria', 'orchid',
+  'daffodil', 'poppy', 'sunflower', 'rose', 'lavender', 'hibiscus', 'calla', 'clusia', 'strelitzia', 'echeveria', 'protea', 'orchid',
 ]
 
 export const byEffort = (a: SpeciesId, b: SpeciesId) => BY_EFFORT.indexOf(a) - BY_EFFORT.indexOf(b)

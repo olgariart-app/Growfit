@@ -39,7 +39,7 @@ describe('retos', () => {
   it('se cumplen el día de la sesión que los completa', () => {
     const sessions = Array.from({ length: 12 }, (_, i) => session(`2026-02-${String(i + 1).padStart(2, '0')}`))
     expect(state('sessions-10', { sessions })).toMatchObject({ progress: 10, done: { completedOn: '2026-02-10' } })
-    expect(state('sessions-20', { sessions })).toMatchObject({ progress: 12, done: null })
+    expect(state('twenty-sessions', { sessions })).toMatchObject({ progress: 12, done: null })
   })
   it('no cuenta lo que está en curso ni lo que aún no ha llegado', () => {
     const sessions = [session('2026-02-01', [], { finishedAt: undefined }), session('2026-04-01')]
@@ -78,4 +78,18 @@ describe('recompensas', () => {
     expect([...unlockedBy(challenges).given].sort()).toEqual(SPECIES_IDS.filter((id) => plantsToUnlock(id) === null).sort())
   })
   it('sin retos hay una parcela y lo básico', () => expect(unlockedBy([])).toEqual({ items: STARTERS, plots: 1, species: 0, given: [] }))
+  it('ninguna flor pide contar sesiones', () =>
+    expect(challenges.filter(({ fact, reward }) => fact === 'sessions' && (reward.plant || reward.species))).toEqual([]))
+
+  const old = (id: string) => ({ id, completedOn: '2026-01-10' })
+  it('las flores de los retos antiguos se conservan', () => {
+    const saved = ['sessions-5', 'sessions-30', 'sessions-100', 'weeks-4', 'streak-8', 'full-routine-5', 'activities-5'].map(old)
+    expect(unlockedBy(saved).given.sort()).toEqual(['calla', 'daffodil', 'hibiscus', 'orchid', 'protea', 'strelitzia', 'sunflower'])
+    expect(unlockedBy([old('sessions-20')])).toMatchObject({ species: 1, items: expect.arrayContaining(['pine']) })
+  })
+  it('un reto antiguo cuenta para el que lo sustituye, sin salir dos veces', () => {
+    const states = challengeStates({ sessions: [], goals, pauses: [], plants: [], weekStart: 'monday' }, [old('weeks-4'), old('sessions-5')], now)
+    const done = states.filter((each) => each.done)
+    expect(done.map(({ done }) => done)).toEqual([old('goal-weeks-4'), old('sessions-5')])
+  })
 })
