@@ -8,13 +8,16 @@
 
 /* La tarjeta del saludo toma el tono de la flor (`--hue`); la claridad es siempre la misma, así el texto se lee igual. */
 .plantHeader {
-  --art: clamp(128px, 42vw, 172px);
+  /* Los dibujos llevan un octavo de aire a cada lado: se descuenta para que el margen sea el que se ve. */
+  --art: clamp(128px, 39vw, 164px);
 
   position: relative;
-  min-height: 190px;
-  margin: -8px calc(8px - var(--gutter)) 0;
-  padding: 22px 20px;
-  border-radius: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s5);
+  border-radius: 32px;
   background: linear-gradient(
     135deg,
     oklch(0.975 0.015 var(--hue)),
@@ -25,20 +28,13 @@
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     0 18px 32px -16px oklch(0.45 0.12 var(--hue) / 0.45);
   color: oklch(0.38 0.05 var(--hue));
+  font-size: var(--text-small);
+  line-height: 1.35;
   transition: transform var(--t-base) var(--ease-out);
 }
 
 .plantHeader:has(a:active) {
   transform: scale(0.985);
-}
-
-.plantHeader > div {
-  width: calc(100% - var(--art) + 22px);
-}
-
-.plantHeader span {
-  display: block;
-  margin-bottom: 2px;
 }
 
 .plantHeader strong,
@@ -48,26 +44,34 @@
 
 .plantHeader strong {
   display: block;
-  margin-bottom: var(--s1);
+  margin-top: 2px;
   overflow-wrap: anywhere;
-  font-size: clamp(1.625rem, 8vw, 2rem);
+  font-size: clamp(1.625rem, 7.6vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
-.plantHeader a {
+.plantHeader .cheer {
+  margin: var(--s3) 0 var(--s1);
+  font-size: var(--text-body);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Toda la tarjeta se puede tocar. */
+.plantHeader a::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  content: '';
 }
 
 .plantHeader img {
-  position: absolute;
-  right: 0;
-  bottom: 4px;
+  display: block;
   width: var(--art);
   height: auto;
+  margin: -6px calc(var(--art) / -8);
 }
 
 :root[data-theme='dark'] .plantHeader {

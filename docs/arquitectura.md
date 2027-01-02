@@ -96,3 +96,4 @@ Los valores viven en `design/styles/tokens.css` (medidas y tipografía), `design
 - **Orden de Mis rutinas:** `Routine.order`, escrito al soltar una tarjeta (`routines/ui/useGridDrag.ts`). Hay que mantenerla pulsada para cogerla: así no compite con el desplazamiento ni con el paso entre pestañas. Las nuevas van al final.
 - **Cabecera de Inicio:** con una planta en Cultivo, el saludo va en una tarjeta teñida con el tono de su flor (`petalHue`, calculado de la muestra de `plantColors`, así que una flor nueva no necesita nada más). Sin planta, es la cabecera normal. La frase (`home/domain/message.ts`) cambia cada día.
 - **Nombres de ejercicio:** los otros nombres por los que se busca van en `aliases`; el buscador ignora tildes y plurales.
+- **Especies bloqueadas:** se ordenan de más fácil a más difícil con `byEffort` (`growth/domain/species.ts`), en Cultivo y en la colección. Una especie nueva necesita su sitio en `BY_EFFORT`.

@@ -6,7 +6,7 @@ import { plural } from '@/core/lib/labels'
 import { Screen, toast } from '@/design'
 import { useChallenges } from '@/features/challenges/data'
 import { challengeFor } from '@/features/challenges/domain/challenges'
-import { species } from '@/features/growth/domain/species'
+import { byEffort, species } from '@/features/growth/domain/species'
 import { plantImage } from '@/features/growth/images'
 import { addPiece, storePiece, useGarden } from './data'
 import { ITEM_IDS, items } from './domain/catalog'
@@ -23,7 +23,7 @@ export function CollectionScreen() {
   const [open, setOpen] = useState<Plant | null>(null)
   if (!garden || !states) return <Screen tone="white" title="Colección" back="/jardin">{null}</Screen>
   const { plants, pieces, unlocked } = garden
-  const missing = SPECIES_IDS.filter((id) => !plants.some((plant) => plant.species === id))
+  const missing = SPECIES_IDS.filter((id) => !plants.some((plant) => plant.species === id)).sort(byEffort)
   const locked = ITEM_IDS.filter((id) => !unlocked.items.includes(id))
   const source = (id: (typeof ITEM_IDS)[number]) => states.find(({ challenge }) => challenge.reward.items?.includes(id))?.challenge
   const placed = open && pieces.find(({ plantId }) => plantId === open.id)

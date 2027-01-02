@@ -10,6 +10,10 @@
   gap: var(--s3);
 }
 
+.grid + header {
+  margin-top: var(--s4);
+}
+
 .plants h2 {
   font-size: var(--text-heading);
 }
